@@ -1,0 +1,22 @@
+# command: the two machines, from ch10-replay.txt, ch10-java-replay*.txt, ch10-live.txt, ch10-java-live.txt and the same ch10-x86-*.txt
+# machine: Apple M4 Pro, 12 cores (8 P + 4 E), 48 GiB, page 16384 B, line 128 B, macOS 27.2.1 (arm64), model Mac16,8
+# rust: rustc 1.100.1 (20ddd0171 2026-11-25)
+# build: cargo build --release -j 2, profile release (opt-level 3, codegen-units 1)
+# java: Temurin-25.0.5.1+2
+# seed: BRISK_SEED=fennick
+# date: 2026-12-18
+# x86: Google Cloud c4-standard-4, Intel Xeon (Emerald Rapids), 2 cores / 4 threads, Ubuntu 26.04.1 LTS; INTEL(R) XEON(R) PLATINUM 8581C CPU @ 2.30GHz, 4 cores, 14 GiB, page 4096 B, line 64 B, Ubuntu 26.04.1 LTS, Linux 7.0.0-1021-gcp (x86_64)
+# rows 1 to 8 and 10: ns per tick, the median of 7 runs after a warm-up; row 9: the p99 wait in ns, played live
+# on x86 rows 5 to 8 use chapter 5's 8-byte scan (no NEON there) and row 10 the 32-byte AVX2 scan; Java's row 10 is -Dbrisk.scan=widest
+| Row | Mac, Rust | Mac, Java | x86, Rust | x86, Java |
+|---|---|---|---|---|
+| 1 | 185 | 191 | 296 | 342 |
+| 2 | 161 | 189 | 280 | 328 |
+| 3 | 72.3 | 85.9 | 147 | 148 |
+| 4 | 61.4 | 77.5 | 113 | 135 |
+| 5 | 47.9 | 74.7 | 114 | 116 |
+| 6 | 14.2 | 22.4 | 50.5 | 67.6 |
+| 7 | 12.8 | 25.4 | 43.9 | 60.2 |
+| 8 | 13.3 | 25.8 | 44.3 | 60.4 |
+| 9 | 251 | 295 | 575 | 391 |
+| 10 | 13.3 | 24.8 | 41.5 | 58.9 |

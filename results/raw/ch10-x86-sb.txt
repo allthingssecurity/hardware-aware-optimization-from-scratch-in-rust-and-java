@@ -1,0 +1,11 @@
+# command: cargo run -q --release --example ch10_sb (in code/)
+# machine: Google Cloud c4-standard-4, Intel Xeon (Emerald Rapids), 2 cores / 4 threads, Ubuntu 26.04.1 LTS; INTEL(R) XEON(R) PLATINUM 8581C CPU @ 2.30GHz, 4 cores, 14 GiB, page 4096 B, line 64 B, Ubuntu 26.04.1 LTS, Linux 7.0.0-1021-gcp (x86_64)
+# rust: rustc 1.100.1 (20ddd0171 2026-11-25)
+# build: cargo build --release -j 4, profile release (opt-level 3, codegen-units 1)
+# java: Temurin-25.0.5.1+2
+# seed: BRISK_SEED=fennick
+# date: 2026-12-18
+1,000,000 rounds a run; each round, both threads read 0?
+stores Relaxed, loads Relaxed: both read 0 in 53,402 rounds (5.3402 %)
+stores Release, loads Acquire: both read 0 in 56,519 rounds (5.6519 %)
+stores SeqCst, loads SeqCst: both read 0 in 0 rounds (0.0000 %)

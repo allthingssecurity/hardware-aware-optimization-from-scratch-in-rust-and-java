@@ -1,0 +1,22 @@
+# command: objdump -d -C --no-show-raw-insn of ch10_sb's three tests (in the book's folder)
+# machine: Apple M4 Pro, 12 cores (8 P + 4 E), 48 GiB, page 16384 B, line 128 B, macOS 27.2.1 (arm64), model Mac16,8
+# rust: rustc 1.100.1 (20ddd0171 2026-11-25)
+# build: cargo build --release -j 2, profile release (opt-level 3, codegen-units 1)
+# java: Temurin-25.0.5.1+2
+# seed: BRISK_SEED=fennick
+# date: 2026-12-18
+<ch10_sb::relaxed>:
+    mov	w8, #0x1
+    str	x8, [x0]
+    ldr	x0, [x1]
+    ret
+<ch10_sb::release_acquire>:
+    mov	w8, #0x1
+    stlr	x8, [x0]
+    ldapr	x0, [x1]
+    ret
+<ch10_sb::seq_cst>:
+    mov	w8, #0x1
+    stlr	x8, [x0]
+    ldar	x0, [x1]
+    ret

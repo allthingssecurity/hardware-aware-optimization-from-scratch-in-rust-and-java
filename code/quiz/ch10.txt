@@ -1,0 +1,140 @@
+# Chapter 10, "The full replay, on two machines": the questions `brisk quiz
+# ch10` asks. By-hand answers come from code/brisk/examples/ch10_byhand.rs
+# (-- --answers); measured ones from the results/raw/ch10-*.txt files named
+# in `from:`, on an M4 Pro Mac and the book's x86 Linux server. No time is
+# ever an answer.
+
+id: ch10-1
+ask: `lscpu -e` on a Linux server lists CPUs 0, 1, 2 and 3, with CORE 0, 1,
+  0, 1. How many cores does it have, and which two CPUs would you give two
+  threads that must not share a core's L1?
+hint: Two CPUs with the same CORE number are the two hardware threads of
+  one core.
+hint: CPUs 0 and 2 are core 0; CPUs 1 and 3 are core 1.
+answer: 2 cores, each with 2 hardware threads. Pin the threads to CPUs on
+  different cores, 0 and 1 (or 2 and 3, 0 and 3, 1 and 2): taskset -c 0,1.
+accept: words 0,1|0 and 1|0, 1|2,3|2 and 3|0,3|0 and 3|1,2|1 and 2
+from: results/raw/ch10-x86-machine.txt
+skill: I can tell a machine's cores from its hardware threads before I count threads.
+
+id: ch10-2
+ask: The x86 server's lines are 64 bytes. How many 8-byte counters share
+  one line, and how far apart must two threads' counters be so that they
+  never share one?
+hint: Divide the line by the counter.
+hint: On the Mac, with 128-byte blocks, chapter 6 needed 128 bytes.
+answer: 64 / 8 = 8 counters a line; 64 bytes apart (measured: 8 bytes apart
+  5.8 times slower than 64 on two cores, and 128 no better than 64).
+accept: number 64
+from: results/raw/ch10-x86-share.txt
+skill: I can work out from a machine's line size how far apart two threads' counters must be.
+
+id: ch10-3
+ask: Two threads each add to a counter of their own, 8 bytes apart, pinned
+  to the two hardware threads of one core. Then 64 bytes apart. Which is
+  true?
+  (a) 8 bytes apart is several times slower, as on two cores
+  (b) about the same both ways
+  (c) 64 bytes apart is several times slower
+hint: Chapter 6's slowdown comes from a line moving between two cores'
+  caches. How many L1s do one core's two threads have?
+answer: (b): one core's two threads share one L1, so the line never moves
+  (measured 14.9 and 15.5 ns a round); both are slower than one thread
+  alone, because they share one core's adders.
+accept: choice b
+from: results/raw/ch10-x86-share.txt
+skill: I can predict false sharing on hardware threads that share a core.
+
+id: ch10-4
+ask: AVX2's registers hold 32 bytes, NEON's 16, and chapter 5's u64 scan
+  takes 8 a step. The day is 4,290,693 bytes. How many whole 32-byte steps
+  does the AVX2 scan take, and how many bytes are left for the tail?
+hint: 4,290,693 / 32, rounded down.
+hint: 134,084 × 32 = 4,290,688.
+answer: 134,084 whole steps (4,290,688 bytes); 5 bytes left, found one at a
+  time by the tail loop.
+accept: number 134084
+from: code/brisk/examples/ch10_byhand.rs
+skill: I can work out how many steps a SIMD loop takes and what its tail handles.
+
+id: ch10-5
+ask: On the x86 server the u64 scan ran 198 of row 8's 1,422 instructions
+  a tick. AVX2 made the scan alone 1.80 times faster and saved 107 of them.
+  In one line: why did the whole replay gain only about 1.07 times?
+hint: How much of a tick's work is the scan?
+hint: 198 of 1,422 instructions is about 14 %. What is left if the scan
+  takes no time at all?
+answer: The scan is a small part of each tick: 198 of 1,422 instructions,
+  14 %, so even a free scan could save at most 14 %. AVX2 saved about half
+  of it, 107 instructions, 7.5 % of the tick; the rest of the tick did not
+  change.
+accept: words small part|part of|share|fraction|rest of|only part|14 %|14%|7.5|most of the|other work|not the slow|at most
+from: results/raw/ch10-x86-replay.txt
+skill: I can estimate a whole program's gain from the share of its work a change speeds up.
+
+id: ch10-6
+ask: Chapter 7's message-passing test, with Relaxed stores and loads, ran
+  on the x86 server: about 11.5 million reads. How many saw FLAG ahead of
+  DATA, and does that make Relaxed right for a ring?
+hint: x86 keeps one thread's stores in order, and its loads in order.
+hint: What does the compiler, or an Arm processor, promise about Relaxed?
+answer: 0. x86's TSO keeps stores in order and loads in order, but Relaxed
+  still lets the compiler move them, and the same code reorders on the Mac
+  and any Arm server: a ring still needs Release and Acquire.
+accept: number 0
+from: results/raw/ch10-x86-litmus.txt
+skill: I can say why a lock-free test that passes on x86 proves little.
+
+id: ch10-7
+ask: Store then load: thread A writes 1 to X and reads Y; thread B writes
+  1 to Y and reads X. On x86, which orderings let both read 0?
+  (a) Relaxed only
+  (b) Relaxed, and Release with Acquire
+  (c) none of them
+  (d) all three, SeqCst too
+hint: On x86, Release and Acquire compile to the same plain mov as
+  Relaxed.
+hint: The store buffer lets a load be answered before an earlier store
+  reaches the cache. Which instruction waits for the buffer to empty?
+answer: (b): Release and Acquire are plain movs on x86, and the store
+  buffer lets each load pass its own earlier store; SeqCst makes the store
+  an xchg, which waits for the buffer (measured 0 both-zero rounds in a
+  million).
+accept: choice b
+from: results/raw/ch10-x86-sb.txt
+skill: I can say which memory orderings stop a load passing an earlier store.
+
+id: ch10-8
+ask: A walk of 16,384 nodes, one to a 4 KiB page, covers 64 MiB. How many
+  2 MiB huge pages cover the same memory, and how many 4 KiB pages?
+hint: 64 MiB / 2 MiB.
+hint: 64 MiB / 4 KiB = 65,536 KiB / 4 KiB.
+answer: 32 huge pages, against 16,384 pages of 4 KiB: each TLB entry now
+  covers 512 times as much (measured 3.7 times faster a step in huge
+  pages).
+accept: number 32
+from: code/brisk/examples/ch10_byhand.rs
+skill: I can work out how much memory a TLB covers with small and huge pages.
+
+id: ch10-9
+ask: `perf stat` on the naive replay: 360,240,367 instructions and
+  90,766,886 cycles. What was its IPC, to one decimal place?
+hint: IPC is instructions / cycles.
+answer: 360,240,367 / 90,766,886 = 3.97, about 4.0 instructions a cycle.
+accept: number 3.97 ±0.05
+from: results/raw/ch10-x86-perf.txt
+skill: I can read IPC and miss counts from perf stat.
+
+id: ch10-10
+ask: perf stat prints `<not supported>` for cache-misses on one machine.
+  What does that say about the program's cache misses?
+  (a) the program had none
+  (b) nothing: that machine cannot count them
+  (c) they were too few to count
+hint: Which counters a machine offers depends on the chip and, in a
+  virtual machine, on what the cloud passes through.
+answer: (b): the counter is missing on that machine, not zero; read the
+  ones it has (`perf list`).
+accept: choice b
+from: results/raw/ch10-x86-perf.txt
+skill: I can check which counters a machine has before reading their numbers.

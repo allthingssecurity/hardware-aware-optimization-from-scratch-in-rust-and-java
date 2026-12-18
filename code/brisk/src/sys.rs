@@ -25,6 +25,54 @@ pub fn page_size() -> usize {
     if p > 0 { p as usize } else { 4096 }
 }
 
+/// Ask Linux to back the pages of `mem` with huge pages of 2 MiB (`on`),
+/// or never to (`MADV_HUGEPAGE` or `MADV_NOHUGEPAGE`, Linux's transparent
+/// huge pages, chapter 10). Only the whole pages inside `mem` are named.
+/// Takes effect for pages not yet touched. true if Linux took the advice;
+/// false on other systems, and on a Linux whose setting is `never`.
+pub fn huge_pages(mem: &[u32], on: bool) -> bool {
+    #[cfg(target_os = "linux")]
+    {
+        unsafe extern "C" {
+            fn madvise(
+                addr: *mut std::ffi::c_void,
+                len: usize,
+                advice: std::ffi::c_int,
+            ) -> std::ffi::c_int;
+        }
+        const MADV_HUGEPAGE: std::ffi::c_int = 14;
+        const MADV_NOHUGEPAGE: std::ffi::c_int = 15;
+        let page = page_size();
+        let start = mem.as_ptr() as usize;
+        let first = start.next_multiple_of(page);
+        let end = (start + std::mem::size_of_val(mem)) / page * page;
+        if end <= first {
+            return false;
+        }
+        let advice = if on { MADV_HUGEPAGE } else { MADV_NOHUGEPAGE };
+        // SAFETY: [first, end) is whole pages inside `mem`, which this
+        // process owns. These two advices change only the size of the
+        // pages Linux maps there, never what the memory holds.
+        let rc = unsafe { madvise(first as *mut _, end - first, advice) };
+        rc == 0
+    }
+    #[cfg(not(target_os = "linux"))]
+    {
+        let _ = (mem, on);
+        false
+    }
+}
+
+/// How many bytes of this process's memory Linux has mapped with huge
+/// pages right now (`AnonHugePages` in /proc/self/smaps_rollup), or None
+/// where there is no such file.
+pub fn huge_page_bytes() -> Option<u64> {
+    let t = std::fs::read_to_string("/proc/self/smaps_rollup").ok()?;
+    let line = t.lines().find(|l| l.starts_with("AnonHugePages:"))?;
+    let kb: u64 = line.split_whitespace().nth(1)?.parse().ok()?;
+    Some(kb * 1024)
+}
+
 /// The CPU time this process has used so far, all its threads together,
 /// in nanoseconds: the time its threads ran its own code (user time) plus
 /// the time the kernel ran on their behalf (system time), from POSIX's

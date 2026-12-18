@@ -1,0 +1,27 @@
+# command: java -XX:+UseG1GC -Xmx512m java/LiveReplay.java code/day.txt (in the book's folder)
+# machine: Apple M4 Pro, 12 cores (8 P + 4 E), 48 GiB, page 16384 B, line 128 B, macOS 27.2.1 (arm64), model Mac16,8
+# rust: rustc 1.100.1 (20ddd0171 2026-11-25)
+# build: cargo build --release -j 2, profile release (opt-level 3, codegen-units 1)
+# java: Temurin-25.0.5.1+2
+# seed: BRISK_SEED=fennick
+# input: code/lab/out/ch10/day.txt (4290693 bytes, sha256 6cf314cd3719)
+# date: 2026-12-18
+# runs: 7 after a warm-up (the median, and the fastest and slowest; BRISK_RUNS)
+# timing: measured on one machine with other programs running; a reader's numbers will differ, the shape should not
+OpenJDK 64-Bit Server VM 25.0.5.1, flags [-XX:+UseG1GC, -Xmx512m, --add-modules=ALL-DEFAULT]
+100,000 ticks, one due every 1,000 ns; each line: 7 runs after 3 warm-up runs, all their ticks in one histogram
+digest a66bc139e9923bdb (published every 64, scan)
+published every 64, scan: p50 33.79 µs, p99 63.49 µs, p99.9 63.49 µs, max 79.33 µs, mean 33.39 µs (700,000 ticks)
+  p99.9 of each run: 63.49 µs 63.49 µs 63.49 µs 63.49 µs 63.49 µs 63.49 µs 63.49 µs
+  max of each run: 75.46 µs 68.08 µs 70.58 µs 69.29 µs 71.00 µs 69.58 µs 79.33 µs
+  timed runs from 0.67 s to 1.41 s; the parser allocated 0 bytes a tick
+digest a66bc139e9923bdb (published at once, scan)
+published at once, scan: p50 125 ns, p99 295 ns, p99.9 2.18 µs, max 20.79 µs, mean 131 ns (700,000 ticks)
+  p99.9 of each run: 423 ns 1.50 µs 2.11 µs 1.47 µs 1.50 µs 4.48 µs 3.33 µs
+  max of each run: 14.21 µs 13.67 µs 11.75 µs 15.58 µs 20.79 µs 18.79 µs 20.04 µs
+  timed runs from 1.71 s to 2.42 s; the parser allocated 0 bytes a tick
+digest a66bc139e9923bdb (published at once, naive parse)
+published at once, naive parse: p50 423 ns, p99 192.51 µs, p99.9 1.933 ms, max 2.236 ms, mean 11.54 µs (700,000 ticks)
+  p99.9 of each run: 1.442 ms 4.86 µs 11.52 µs 2.163 ms 11.52 µs 30.72 µs 2.064 ms
+  max of each run: 1.493 ms 12.38 µs 26.04 µs 2.236 ms 23.83 µs 68.08 µs 2.139 ms
+  timed runs from 2.73 s to 3.43 s; the parser allocated 1192 bytes a tick

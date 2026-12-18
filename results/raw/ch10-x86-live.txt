@@ -1,0 +1,64 @@
+# command: cargo run -q --release -- live --bench day.txt; then live --wait spin day.txt, not pinned and under taskset, with the timer interrupts of each CPU from /proc/interrupts (in code/)
+# machine: Google Cloud c4-standard-4, Intel Xeon (Emerald Rapids), 2 cores / 4 threads, Ubuntu 26.04.1 LTS; INTEL(R) XEON(R) PLATINUM 8581C CPU @ 2.30GHz, 4 cores, 14 GiB, page 4096 B, line 64 B, Ubuntu 26.04.1 LTS, Linux 7.0.0-1021-gcp (x86_64)
+# rust: rustc 1.100.1 (20ddd0171 2026-11-25)
+# build: cargo build --release -j 4, profile release (opt-level 3, codegen-units 1)
+# java: Temurin-25.0.5.1+2
+# seed: BRISK_SEED=fennick
+# input: code/lab/out/ch10/day.txt (4290693 bytes, sha256 6cf314cd3719)
+# date: 2026-12-18
+# runs: 7 after a warm-up (the median, and the fastest and slowest; BRISK_RUNS)
+# timing: measured on one machine with other programs running; a reader's numbers will differ, the shape should not
+100,000 ticks, one due every 1,000 ns; each line: 7 runs after a warm-up, all their ticks in one histogram
+digest a66bc139e9923bdb (published every 64, spin)
+published every 64, spin: p50 33.79 µs, p99 63.49 µs, p99.9 64.51 µs, max 167.35 µs, mean 33.43 µs (700,000 ticks)
+  p99.9 of each run: 63.49 µs 64.51 µs 110.59 µs 63.49 µs 64.51 µs 64.51 µs 63.49 µs
+  max of each run: 67.72 µs 78.89 µs 167.35 µs 69.56 µs 72.04 µs 78.65 µs 69.17 µs
+digest a66bc139e9923bdb (published at once, spin)
+published at once, spin: p50 407 ns, p99 575 ns, p99.9 8.45 µs, max 263.26 µs, mean 493 ns (700,000 ticks)
+  p99.9 of each run: 180.22 µs 7.55 µs 7.17 µs 8.06 µs 6.66 µs 6.78 µs 7.29 µs
+  max of each run: 263.26 µs 49.29 µs 28.29 µs 31.55 µs 22.70 µs 31.90 µs 47.66 µs
+digest a66bc139e9923bdb (published at once, yield)
+published at once, yield: p50 399 ns, p99 487 ns, p99.9 8.19 µs, max 336.52 µs, mean 522 ns (700,000 ticks)
+  p99.9 of each run: 6.66 µs 6.66 µs 6.27 µs 6.01 µs 6.53 µs 253.95 µs 11.52 µs
+  max of each run: 36.18 µs 25.25 µs 23.39 µs 22.11 µs 22.52 µs 336.52 µs 83.99 µs
+digest a66bc139e9923bdb (published at once, park)
+published at once, park: p50 4.22 µs, p99 8.19 µs, p99.9 13.82 µs, max 45.78 µs, mean 4.07 µs (700,000 ticks)
+  p99.9 of each run: 13.05 µs 14.08 µs 14.85 µs 13.31 µs 13.05 µs 14.59 µs 14.08 µs
+  max of each run: 30.78 µs 31.26 µs 42.10 µs 44.91 µs 31.90 µs 45.78 µs 41.02 µs
+digest a66bc139e9923bdb (at once, spin, naive parse)
+at once, spin, naive parse: p50 527 ns, p99 815 ns, p99.9 8.19 µs, max 38.58 µs, mean 553 ns (700,000 ticks)
+  p99.9 of each run: 7.68 µs 8.19 µs 8.45 µs 8.19 µs 8.06 µs 7.93 µs 8.19 µs
+  max of each run: 36.74 µs 27.06 µs 26.03 µs 25.23 µs 38.58 µs 24.80 µs 27.25 µs
+digest a66bc139e9923bdb (a 1 ms stall, timed from due)
+a 1 ms stall, timed from due: p50 407 ns, p99 46.08 µs, p99.9 917.50 µs, max 1.001 ms, mean 5.66 µs (700,000 ticks)
+  p99.9 of each run: 917.50 µs 917.50 µs 917.50 µs 917.50 µs 917.50 µs 917.50 µs 917.50 µs
+  max of each run: 1.000 ms 1.000 ms 1.000 ms 1.001 ms 1.001 ms 1.000 ms 1.000 ms
+digest a66bc139e9923bdb (a 1 ms stall, timed from sent)
+a 1 ms stall, timed from sent: p50 375 ns, p99 439 ns, p99.9 655 ns, max 1.000 ms, mean 367 ns (700,000 ticks)
+  p99.9 of each run: 575 ns 655 ns 767 ns 783 ns 655 ns 623 ns 655 ns
+  max of each run: 1.000 ms 1.000 ms 1.000 ms 1.000 ms 1.000 ms 1.000 ms 1.000 ms
+# not pinned
+digest a66bc139e9923bdb (this run)
+this run: p50 375 ns, p99 639 ns, p99.9 47.10 µs, max 240.28 µs, mean 522 ns (700,000 ticks)
+  max of each run: 12.92 µs 30.63 µs 240.28 µs 124.97 µs 182.55 µs 11.68 µs 12.86 µs
+  timer interrupts meanwhile, CPU 0 to 3: 17 341 822 537
+# taskset -c 0,1 (two cores)
+digest a66bc139e9923bdb (this run)
+this run: p50 399 ns, p99 479 ns, p99.9 6.91 µs, max 237.00 µs, mean 463 ns (700,000 ticks)
+  max of each run: 24.52 µs 35.22 µs 26.78 µs 24.69 µs 23.31 µs 22.95 µs 237.00 µs
+  timer interrupts meanwhile, CPU 0 to 3: 821 822 40 18
+# taskset -c 0,2 (one core, two threads)
+digest a66bc139e9923bdb (this run)
+this run: p50 287 ns, p99 399 ns, p99.9 8.45 µs, max 56.39 µs, mean 330 ns (700,000 ticks)
+  max of each run: 26.11 µs 12.85 µs 32.66 µs 56.39 µs 30.50 µs 29.48 µs 28.95 µs
+  timer interrupts meanwhile, CPU 0 to 3: 822 41 821 8
+# taskset -c 1,3 (one core, two threads), with systemd's services kept to CPUs 0,2
+digest a66bc139e9923bdb (this run)
+this run: p50 287 ns, p99 367 ns, p99.9 8.06 µs, max 43.43 µs, mean 324 ns (700,000 ticks)
+  max of each run: 12.12 µs 11.94 µs 43.43 µs 31.60 µs 30.03 µs 25.05 µs 27.61 µs
+  timer interrupts meanwhile, CPU 0 to 3: 82 822 75 824
+# taskset -c 1,3 (one core, two threads), with nothing kept off it
+digest a66bc139e9923bdb (this run)
+this run: p50 287 ns, p99 359 ns, p99.9 7.93 µs, max 35.08 µs, mean 322 ns (700,000 ticks)
+  max of each run: 35.08 µs 30.78 µs 27.76 µs 24.95 µs 25.82 µs 23.76 µs 25.99 µs
+  timer interrupts meanwhile, CPU 0 to 3: 34 822 44 821

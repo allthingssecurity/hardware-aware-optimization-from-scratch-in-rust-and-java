@@ -339,13 +339,16 @@ impl Kind {
 /// the book and the statistics split (`owner.rs`), its rings waiting with
 /// the strategy named (none: chapter 7's loop); with `--bench`, every
 /// strategy is timed after chapter 7's `--rings` and the replays that
-/// share the ledger, each with the cores it kept busy.
+/// share the ledger, each with the cores it kept busy. `--bench --all`
+/// (chapter 10) times every row of the running table in one process.
 pub fn main(args: &[String]) -> Result<(), String> {
     let usage = "usage: brisk replay [--bench | --background] \
                  [--in-place | --store aos|soa | --lookup | --scan | \
                  --threads N | --rings | --owner [spin|yield|park]] FILE \
-                 (a text file from brisk gen --text)";
+                 (a text file from brisk gen --text), or \
+                 brisk replay --bench --all FILE";
     let (mut mode, mut kind, mut path) = ("once", Kind::Naive, None);
+    let mut all = false;
     let mut it = args.iter();
     while let Some(a) = it.next() {
         match a.as_str() {
@@ -358,6 +361,7 @@ pub fn main(args: &[String]) -> Result<(), String> {
                     _ => return Err("--store takes aos or soa".into()),
                 }
             }
+            "--all" if kind == Kind::Naive && !all => all = true,
             "--lookup" if kind == Kind::Naive => kind = Kind::Lookup,
             "--scan" if kind == Kind::Naive => kind = Kind::Scan,
             "--rings" if kind == Kind::Naive => kind = Kind::Rings,
@@ -378,6 +382,9 @@ pub fn main(args: &[String]) -> Result<(), String> {
             _ => return Err(usage.into()),
         }
     }
+    if all && (mode != "--bench" || kind != Kind::Naive) {
+        return Err(usage.into());
+    }
     let Some(path) = path else {
         return Err(usage.into());
     };
@@ -387,6 +394,9 @@ pub fn main(args: &[String]) -> Result<(), String> {
             "{path} is a binary tick file; this replay reads the text \
              format (brisk gen --text)"
         ));
+    }
+    if all {
+        return bench_all(path, &bytes);
     }
     if mode == "--bench" {
         return bench(path, &bytes, kind);
@@ -609,6 +619,53 @@ fn bench_owner(path: &str, bytes: &[u8]) -> Result<(), String> {
         });
         print_busy(&report, ticks);
     }
+    Ok(())
+}
+
+/// The rows of the running table that time the whole replay, with the
+/// replay each runs (row 9 times each tick's wait instead: `brisk live`).
+/// Row 10 is row 8's replay with chapter 10's scan: on x86-64 with AVX2,
+/// 32 bytes at a time; rows 5 to 8 run as their chapters did there, 8.
+pub const ROWS: [(u32, Kind); 9] = [
+    (1, Kind::Naive),
+    (2, Kind::InPlace),
+    (3, Kind::Soa),
+    (4, Kind::Lookup),
+    (5, Kind::Scan),
+    (6, Kind::Split(4)),
+    (7, Kind::Rings),
+    (8, Kind::Owner(Some(crate::seq::Wait::Yield))),
+    (10, Kind::Owner(Some(crate::seq::Wait::Yield))),
+];
+
+/// `brisk replay --bench --all FILE` (chapter 10): every row of the
+/// running table, in order, in one process: each checked against the
+/// naive replay's answer first, then each timed, with the cores it kept
+/// busy.
+fn bench_all(path: &str, bytes: &[u8]) -> Result<(), String> {
+    use crate::simd::X86_WIDE;
+    use std::sync::atomic::Ordering::Relaxed;
+    let summary = replay_text(bytes).map_err(|e| format!("{path}: {e}"))?;
+    print_counts(&summary);
+    for (row, kind) in ROWS {
+        X86_WIDE.store(row == 10, Relaxed);
+        let s = kind.run(bytes).map_err(|e| format!("{path}: {e}"))?;
+        println!("digest row {row} {:016x}", s.digest());
+        if s != summary {
+            return Err(format!("row {row}'s answer differs"));
+        }
+    }
+    let ticks = summary.ticks;
+    let bench = Bench::from_env();
+    for (row, kind) in ROWS {
+        X86_WIDE.store(row == 10, Relaxed);
+        let name = format!("row {row}, {}", kind.name());
+        let report = bench.run_unflagged(&name, ticks, || {
+            kind.run(black_box(bytes)).map(|s| s.ticks)
+        });
+        print_busy(&report, ticks);
+    }
+    X86_WIDE.store(true, Relaxed);
     Ok(())
 }
 

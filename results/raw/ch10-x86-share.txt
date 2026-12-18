@@ -1,0 +1,30 @@
+# command: taskset -c 0,1 ../target/release/examples/ch06_share 2 GAP, and taskset -c 0,2; then with no taskset (in code/)
+# machine: Google Cloud c4-standard-4, Intel Xeon (Emerald Rapids), 2 cores / 4 threads, Ubuntu 26.04.1 LTS; INTEL(R) XEON(R) PLATINUM 8581C CPU @ 2.30GHz, 4 cores, 14 GiB, page 4096 B, line 64 B, Ubuntu 26.04.1 LTS, Linux 7.0.0-1021-gcp (x86_64)
+# rust: rustc 1.100.1 (20ddd0171 2026-11-25)
+# build: cargo build --release -j 4, profile release (opt-level 3, codegen-units 1)
+# java: Temurin-25.0.5.1+2
+# seed: BRISK_SEED=fennick
+# date: 2026-12-18
+# runs: 7 after a warm-up (the median, and the fastest and slowest; BRISK_RUNS)
+# timing: measured on one machine with other programs running; a reader's numbers will differ, the shape should not
+# CPUs 0 and 1: two cores; CPUs 0 and 2: the two threads of one core
+1 thread alone: 5.58 ns/op (min 5.49, max 5.72, 7 runs), 18.0 cycles/op, 1.25 instructions/op, IPC 0.07
+runs in order, ns per add: 5.61 5.50 5.49 5.72 5.58 5.58 5.58
+two cores, 8 bytes apart: 33.1 ns/op (min 32.4, max 34.1, 7 runs), 211 cycles/op, 2.50 instructions/op, IPC 0.01
+runs in order, ns per add: 33.20 32.76 33.09 32.39 33.06 34.12 33.57
+two cores, 64 bytes apart: 5.66 ns/op (min 5.56, max 5.75, 7 runs), 36.0 cycles/op, 2.50 instructions/op, IPC 0.07
+runs in order, ns per add: 5.60 5.75 5.66 5.56 5.73 5.62 5.72
+two cores, 128 bytes apart: 5.65 ns/op (min 5.49, max 5.75, 7 runs), 36.0 cycles/op, 2.50 instructions/op, IPC 0.07
+runs in order, ns per add: 5.61 5.65 5.75 5.55 5.49 5.65 5.67
+two cores, 256 bytes apart: 5.63 ns/op (min 5.50, max 5.71, 7 runs), 36.0 cycles/op, 2.50 instructions/op, IPC 0.07
+runs in order, ns per add: 5.61 5.71 5.62 5.63 5.64 5.50 5.67
+one core, two threads, 8 bytes apart: 14.9 ns/op (min 14.8, max 15.1, 7 runs), 95.9 cycles/op, 2.50 instructions/op, IPC 0.03
+runs in order, ns per add: 14.88 15.09 15.06 14.76 14.97 14.78 14.82
+one core, two threads, 64 bytes apart: 15.5 ns/op (min 15.4, max 15.8, 7 runs), 100 cycles/op, 2.50 instructions/op, IPC 0.03
+runs in order, ns per add: 15.43 15.69 15.66 15.75 15.53 15.47 15.41
+not pinned (try 1), 8 bytes apart: 31.9 ns/op (min 31.7, max 32.6, 7 runs), 205 cycles/op, 2.50 instructions/op, IPC 0.01
+runs in order, ns per add: 32.25 31.73 31.73 31.95 32.09 31.77 32.58
+not pinned (try 2), 8 bytes apart: 30.0 ns/op (min 29.6, max 30.6, 7 runs), 193 cycles/op, 2.50 instructions/op, IPC 0.01
+runs in order, ns per add: 29.57 29.98 30.12 30.55 30.02 30.28 29.81
+not pinned (try 3), 8 bytes apart: 32.6 ns/op (min 32.4, max 33.4, 7 runs), 210 cycles/op, 2.50 instructions/op, IPC 0.01
+runs in order, ns per add: 32.54 32.53 32.43 32.61 32.65 32.73 33.37

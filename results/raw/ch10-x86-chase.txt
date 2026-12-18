@@ -1,0 +1,30 @@
+# command: cargo run -q --release --example ch02_chase (in code/)
+# machine: Google Cloud c4-standard-4, Intel Xeon (Emerald Rapids), 2 cores / 4 threads, Ubuntu 26.04.1 LTS; INTEL(R) XEON(R) PLATINUM 8581C CPU @ 2.30GHz, 4 cores, 14 GiB, page 4096 B, line 64 B, Ubuntu 26.04.1 LTS, Linux 7.0.0-1021-gcp (x86_64)
+# rust: rustc 1.100.1 (20ddd0171 2026-11-25)
+# build: cargo build --release -j 4, profile release (opt-level 3, codegen-units 1)
+# java: Temurin-25.0.5.1+2
+# seed: BRISK_SEED=fennick
+# date: 2026-12-18
+# runs: 7 after a warm-up (the median, and the fastest and slowest; BRISK_RUNS)
+# timing: measured on one machine with other programs running; a reader's numbers will differ, the shape should not
+chase 16 KiB: 1.52 ns/op (min 1.52, max 1.59, 7 runs), 5.00 cycles/op, 6.00 instructions/op, IPC 1.20
+chase 32 KiB: 1.54 ns/op (min 1.52, max 1.59, 7 runs), 5.01 cycles/op, 6.00 instructions/op, IPC 1.20
+chase 64 KiB: 4.95 ns/op (min 4.87, max 5.01, 7 runs), 16.0 cycles/op, 6.00 instructions/op, IPC 0.37
+chase 96 KiB: 4.92 ns/op (min 4.87, max 4.99, 7 runs), 16.0 cycles/op, 6.00 instructions/op, IPC 0.37
+chase 128 KiB: 4.92 ns/op (min 4.88, max 4.95, 7 runs), 16.0 cycles/op, 6.00 instructions/op, IPC 0.37
+chase 160 KiB: 4.93 ns/op (min 4.87, max 4.96, 7 runs), 16.0 cycles/op, 6.00 instructions/op, IPC 0.37
+chase 192 KiB: 4.94 ns/op (min 4.87, max 5.01, 7 runs), 16.0 cycles/op, 6.00 instructions/op, IPC 0.37
+chase 256 KiB: 4.91 ns/op (min 4.87, max 4.97, 7 runs), 16.0 cycles/op, 6.00 instructions/op, IPC 0.37
+chase 512 KiB: 5.44 ns/op (min 5.42, max 5.57, 7 runs), 17.8 cycles/op, 6.00 instructions/op, IPC 0.34
+chase 1 MiB: 6.25 ns/op (min 6.25, max 6.31, 7 runs), 20.5 cycles/op, 6.00 instructions/op, IPC 0.29
+chase 2 MiB: 14.4 ns/op (min 14.3, max 14.5, 7 runs), 46.6 cycles/op, 6.00 instructions/op, IPC 0.13
+chase 4 MiB: 29.7 ns/op (min 29.7, max 29.8, 7 runs), 95.8 cycles/op, 6.00 instructions/op, IPC 0.06
+chase 8 MiB: 30.7 ns/op (min 30.6, max 30.7, 7 runs), 98.8 cycles/op, 6.00 instructions/op, IPC 0.06
+chase 12 MiB: 32.8 ns/op (min 32.7, max 32.8, 7 runs), 106 cycles/op, 6.00 instructions/op, IPC 0.06
+chase 16 MiB: 34.0 ns/op (min 33.9, max 34.0, 7 runs), 110 cycles/op, 6.00 instructions/op, IPC 0.05
+chase 24 MiB: 35.2 ns/op (min 35.1, max 35.4, 7 runs), 115 cycles/op, 6.00 instructions/op, IPC 0.05
+chase 32 MiB: 36.2 ns/op (min 36.1, max 36.7, 7 runs), 118 cycles/op, 6.00 instructions/op, IPC 0.05
+chase 48 MiB: 37.3 ns/op (min 37.2, max 37.5, 7 runs), 121 cycles/op, 6.00 instructions/op, IPC 0.05
+chase 64 MiB: 38.0 ns/op (min 37.9, max 38.2, 7 runs), 123 cycles/op, 6.00 instructions/op, IPC 0.05
+chase 128 MiB: 66.2 ns/op (min 65.3, max 72.7, 7 runs), 214 cycles/op, 6.00 instructions/op, IPC 0.03
+chase 256 MiB: 117 ns/op (min 105, max 118, 7 runs), 380 cycles/op, 6.00 instructions/op, IPC 0.02

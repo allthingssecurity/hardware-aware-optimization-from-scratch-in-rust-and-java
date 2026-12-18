@@ -1,6 +1,6 @@
 [package]
 name = "brisk"
-version = "0.9.0"
+version = "0.10.0"
 description = "Fennick & Rowe's tick replay, made fast one hardware idea at a time, for the book \"Hardware-Aware Optimization from Scratch in Rust and Java\""
 edition.workspace = true
 rust-version.workspace = true

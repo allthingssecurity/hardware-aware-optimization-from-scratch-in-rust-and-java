@@ -276,16 +276,24 @@ pub fn add_chain(iterations: u64) -> u64 {
     #[cfg(target_arch = "x86_64")]
     {
         let mut n = iterations;
-        // SAFETY: as above: two registers and the flags, no memory, n > 0.
+        // Adds of a register holding 1, not `add {a}, 1`: recent Intel
+        // cores fold a chain of adds of a constant while they rename it,
+        // and ran the 8 in about 2 cycles (Emerald Rapids, chapter 10).
+        let one: u64 = 1;
+        // SAFETY: as above: three registers and the flags, no memory,
+        // n > 0.
         unsafe {
             std::arch::asm!(
                 "2:",
-                "add {a}, 1", "add {a}, 1", "add {a}, 1", "add {a}, 1",
-                "add {a}, 1", "add {a}, 1", "add {a}, 1", "add {a}, 1",
+                "add {a}, {one}", "add {a}, {one}",
+                "add {a}, {one}", "add {a}, {one}",
+                "add {a}, {one}", "add {a}, {one}",
+                "add {a}, {one}", "add {a}, {one}",
                 "dec {n}",
                 "jnz 2b",
                 a = inout(reg) a,
                 n = inout(reg) n,
+                one = in(reg) one,
                 options(nomem, nostack),
             );
         }

@@ -1,0 +1,18 @@
+# command: java --add-modules jdk.incubator.vector java/FullReplay.java --wide code/day.txt (in the book's folder)
+# machine: Google Cloud c4-standard-4, Intel Xeon (Emerald Rapids), 2 cores / 4 threads, Ubuntu 26.04.1 LTS; INTEL(R) XEON(R) PLATINUM 8581C CPU @ 2.30GHz, 4 cores, 14 GiB, page 4096 B, line 64 B, Ubuntu 26.04.1 LTS, Linux 7.0.0-1021-gcp (x86_64)
+# rust: rustc 1.100.1 (20ddd0171 2026-11-25)
+# build: cargo build --release -j 4, profile release (opt-level 3, codegen-units 1)
+# java: Temurin-25.0.5.1+2
+# seed: BRISK_SEED=fennick
+# input: code/lab/out/ch10/day.txt (4290693 bytes, sha256 6cf314cd3719)
+# date: 2026-12-18
+# runs: 7 after a warm-up (the median, and the fastest and slowest; BRISK_RUNS)
+# timing: measured on one machine with other programs running; a reader's numbers will differ, the shape should not
+OpenJDK 64-Bit Server VM 25.0.5.1, flags [--add-modules=jdk.incubator.vector, --add-modules=ALL-DEFAULT]
+row 1, naive replay: 326 ns/op (min 324, max 396, 7 runs), 1137 bytes allocated/op
+  1.11 cores busy
+scan register: Species[byte, 64, S_512_BIT]
+digest row 1 a66bc139e9923bdb
+digest row 10 a66bc139e9923bdb
+row 10, one owner, yield, widest scan: 58.9 ns/op (min 57.0, max 60.4, 7 runs), 17.8 bytes allocated/op
+  3.87 cores busy

@@ -1,0 +1,38 @@
+# command: cargo run -q --release -- replay --bench --all day.txt (in code/)
+# machine: Apple M4 Pro, 12 cores (8 P + 4 E), 48 GiB, page 16384 B, line 128 B, macOS 27.2.1 (arm64), model Mac16,8
+# rust: rustc 1.100.1 (20ddd0171 2026-11-25)
+# build: cargo build --release -j 2, profile release (opt-level 3, codegen-units 1)
+# java: Temurin-25.0.5.1+2
+# seed: BRISK_SEED=fennick
+# input: code/lab/out/ch10/day.txt (4290693 bytes, sha256 6cf314cd3719)
+# date: 2026-12-18
+# runs: 7 after a warm-up (the median, and the fastest and slowest; BRISK_RUNS)
+# timing: measured on one machine with other programs running; a reader's numbers will differ, the shape should not
+100,000 ticks: 80,186 quotes, 19,814 trades, 1,480 crossed
+digest row 1 a66bc139e9923bdb
+digest row 2 a66bc139e9923bdb
+digest row 3 a66bc139e9923bdb
+digest row 4 a66bc139e9923bdb
+digest row 5 a66bc139e9923bdb
+digest row 6 a66bc139e9923bdb
+digest row 7 a66bc139e9923bdb
+digest row 8 a66bc139e9923bdb
+digest row 10 a66bc139e9923bdb
+row 1, naive replay: 185 ns/op (min 183, max 186, 7 runs), 775 cycles/op, 4140 instructions/op, IPC 5.34
+  1.00 cores busy; runs in order, ns per tick: 185 183 185 186 186 186 184
+row 2, in-place replay: 161 ns/op (min 155, max 163, 7 runs), 668 cycles/op, 3761 instructions/op, IPC 5.63
+  1.00 cores busy; runs in order, ns per tick: 162 163 162 161 161 157 155
+row 3, soa replay: 72.3 ns/op (min 72.0, max 73.0, 7 runs), 308 cycles/op, 1534 instructions/op, IPC 4.99
+  1.00 cores busy; runs in order, ns per tick: 72.1 72.3 72.0 72.2 73.0 73.0 72.8
+row 4, lookup replay: 61.4 ns/op (min 61.2, max 61.8, 7 runs), 258 cycles/op, 1524 instructions/op, IPC 5.91
+  1.00 cores busy; runs in order, ns per tick: 61.2 61.8 61.4 61.4 61.4 61.4 61.4
+row 5, scan replay: 47.9 ns/op (min 47.6, max 48.4, 7 runs), 198 cycles/op, 1200 instructions/op, IPC 6.07
+  1.00 cores busy; runs in order, ns per tick: 48.4 48.0 47.9 47.9 47.7 47.8 47.6
+row 6, split replay: 14.2 ns/op (min 14.0, max 14.9, 7 runs), 198 cycles/op, 1217 instructions/op, IPC 6.14
+  3.57 cores busy; runs in order, ns per tick: 14.2 14.1 14.1 14.9 14.5 14.0 14.4
+row 7, ring replay: 12.8 ns/op (min 12.8, max 12.9, 7 runs), 198 cycles/op, 1191 instructions/op, IPC 6.03
+  3.94 cores busy; runs in order, ns per tick: 12.9 12.9 12.8 12.9 12.8 12.8 12.8
+row 8, owner replay: 13.3 ns/op (min 13.2, max 13.3, 7 runs), 203 cycles/op, 1179 instructions/op, IPC 5.81
+  3.91 cores busy; runs in order, ns per tick: 13.3 13.3 13.2 13.3 13.2 13.3 13.2
+row 10, owner replay: 13.3 ns/op (min 13.2, max 14.6, 7 runs), 202 cycles/op, 1180 instructions/op, IPC 5.83
+  3.91 cores busy; runs in order, ns per tick: 13.2 13.3 13.3 13.2 13.2 14.1 14.6

@@ -1,0 +1,77 @@
+# command: objdump -d -C -M intel --no-show-raw-insn of ch10_sb's three tests and ch07_litmus's writer and reader (in the book's folder)
+# machine: Google Cloud c4-standard-4, Intel Xeon (Emerald Rapids), 2 cores / 4 threads, Ubuntu 26.04.1 LTS; INTEL(R) XEON(R) PLATINUM 8581C CPU @ 2.30GHz, 4 cores, 14 GiB, page 4096 B, line 64 B, Ubuntu 26.04.1 LTS, Linux 7.0.0-1021-gcp (x86_64)
+# rust: rustc 1.100.1 (20ddd0171 2026-11-25)
+# build: cargo build --release -j 4, profile release (opt-level 3, codegen-units 1)
+# java: Temurin-25.0.5.1+2
+# seed: BRISK_SEED=fennick
+# date: 2026-12-18
+<ch10_sb::relaxed>:
+    mov    QWORD PTR [rdi],0x1
+    mov    rax,QWORD PTR [rsi]
+    ret
+<ch10_sb::release_acquire>:
+    mov    QWORD PTR [rdi],0x1
+    mov    rax,QWORD PTR [rsi]
+    ret
+<ch10_sb::seq_cst>:
+    mov    eax,0x1
+    xchg   QWORD PTR [rdi],rax
+    mov    rax,QWORD PTR [rsi]
+    ret
+<ch07_litmus::writer::<false>>:
+    test   rdi,rdi
+    je     1caf6 <ch07_litmus::writer::<false>+0xe6>
+    mov    eax,edi
+    and    eax,0x7
+    mov    ecx,0x1
+    cmp    rdi,0x8
+    jb     1cae0 <ch07_litmus::writer::<false>+0xd0>
+    and    rdi,0xfffffffffffffff8
+    data16 data16 data16 data16 data16 cs nop WORD PTR [rax+rax*1+0x0]
+    mov    rdx,rcx
+    mov    QWORD PTR [rip+0x4fab6],rcx
+    mov    QWORD PTR [rip+0x4fb2f],rcx
+    inc    rcx
+    mov    QWORD PTR [rip+0x4faa5],rcx
+    mov    QWORD PTR [rip+0x4fb1e],rcx
+    lea    rcx,[rdx+0x2]
+    mov    QWORD PTR [rip+0x4fa93],rcx
+    mov    QWORD PTR [rip+0x4fb0c],rcx
+    lea    rcx,[rdx+0x3]
+    mov    QWORD PTR [rip+0x4fa81],rcx
+    mov    QWORD PTR [rip+0x4fafa],rcx
+    lea    rcx,[rdx+0x4]
+    mov    QWORD PTR [rip+0x4fa6f],rcx
+    mov    QWORD PTR [rip+0x4fae8],rcx
+    lea    rcx,[rdx+0x5]
+    mov    QWORD PTR [rip+0x4fa5d],rcx
+    mov    QWORD PTR [rip+0x4fad6],rcx
+    lea    rcx,[rdx+0x6]
+    mov    QWORD PTR [rip+0x4fa4b],rcx
+    mov    QWORD PTR [rip+0x4fac4],rcx
+    lea    rcx,[rdx+0x8]
+    add    rdx,0x7
+    mov    QWORD PTR [rip+0x4fa35],rdx
+    mov    QWORD PTR [rip+0x4faae],rdx
+    cmp    rdx,rdi
+    jne    1ca40 <ch07_litmus::writer::<false>+0x30>
+    test   rax,rax
+    je     1caf6 <ch07_litmus::writer::<false>+0xe6>
+    mov    QWORD PTR [rip+0x4fa19],rcx
+    mov    QWORD PTR [rip+0x4fa92],rcx
+    inc    rcx
+    dec    rax
+    jne    1cae0 <ch07_litmus::writer::<false>+0xd0>
+    ret
+<ch07_litmus::reader::<false>>:
+    xor    edx,edx
+    xor    eax,eax
+    data16 data16 cs nop WORD PTR [rax+rax*1+0x0]
+    mov    rcx,QWORD PTR [rip+0x4fbb9]
+    mov    rsi,QWORD PTR [rip+0x4fb32]
+    inc    rax
+    cmp    rsi,rcx
+    adc    rdx,0x0
+    cmp    rcx,rdi
+    jne    1c9c0 <ch07_litmus::reader::<false>+0x10>
+    ret

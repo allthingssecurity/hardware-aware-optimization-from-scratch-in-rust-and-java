@@ -1,0 +1,14 @@
+# command: java --add-modules jdk.incubator.vector java/ScanReplay.java code/day.txt, then with -Dbrisk.scan=widest (in the book's folder)
+# machine: Google Cloud c4-standard-4, Intel Xeon (Emerald Rapids), 2 cores / 4 threads, Ubuntu 26.04.1 LTS; INTEL(R) XEON(R) PLATINUM 8581C CPU @ 2.30GHz, 4 cores, 14 GiB, page 4096 B, line 64 B, Ubuntu 26.04.1 LTS, Linux 7.0.0-1021-gcp (x86_64)
+# rust: rustc 1.100.1 (20ddd0171 2026-11-25)
+# build: cargo build --release -j 4, profile release (opt-level 3, codegen-units 1)
+# java: Temurin-25.0.5.1+2
+# seed: BRISK_SEED=fennick
+# input: code/lab/out/ch10/day.txt (4290693 bytes, sha256 6cf314cd3719)
+# date: 2026-12-18
+# runs: 7 after a warm-up (the median, and the fastest and slowest; BRISK_RUNS)
+# timing: measured on one machine with other programs running; a reader's numbers will differ, the shape should not
+scan replay: 120 ns/op (min 112, max 191, 7 runs), 88.9 bytes allocated/op
+scan, one byte at a time: 29.6 ns/op (min 29.5, max 30.3, 7 runs), 0.000 bytes allocated/op
+scan, 16 bytes, Vector API: 9.16 ns/op (min 8.74, max 9.40, 7 runs), 0.000 bytes allocated/op
+scan, 64 bytes, Vector API: 6.43 ns/op (min 6.29, max 6.66, 7 runs), 0.000 bytes allocated/op

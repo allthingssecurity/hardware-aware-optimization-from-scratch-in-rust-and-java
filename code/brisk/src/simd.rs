@@ -9,17 +9,21 @@
 //!   them four to a register), and with NEON's intrinsics;
 //! - `seps_bytes`, `seps_words`, `seps_neon`, `separators`: where every
 //!   comma and line end of the day is: one byte at a time, eight in a
-//!   `u64`, sixteen in a NEON register;
+//!   `u64`, sixteen in a NEON register; `seps_avx2` (chapter 10):
+//!   thirty-two in an AVX2 register on x86-64;
 //! - `load`: the struct of arrays, from those positions and chapter 4's
 //!   field parser (`brisk replay --scan`).
 //!
-//! The NEON code is built only on 64-bit Arm (`target_arch = "aarch64"`);
+//! The NEON code is built only on 64-bit Arm (`target_arch = "aarch64"`),
+//! the AVX2 code only on x86-64, and used only when the core has AVX2;
 //! everywhere else `separators` uses `seps_words` and the sums the plain
 //! loops, so every function here has an answer on every machine.
 
 use crate::branch::{parse_fields, parse_tick};
 use crate::store::Store;
 use crate::ticks::Tick;
+use std::sync::atomic::AtomicBool;
+use std::sync::atomic::Ordering::Relaxed;
 
 /// Hand `x` to an empty piece of inline assembly that says it may have
 /// changed it, and take it back. No instruction runs, but the compiler can
@@ -239,9 +243,81 @@ pub fn seps_neon(text: &[u8], out: &mut Vec<u32>) {
     seps_words(text, out)
 }
 
-/// The commas and line ends of the day, the widest way this machine has.
+#[cfg(target_arch = "x86_64")]
+mod avx2 {
+    use std::arch::x86_64::*;
+
+    /// Every comma and line end, thirty-two bytes at a time.
+    #[target_feature(enable = "avx2")]
+    pub fn seps(text: &[u8], out: &mut Vec<u32>) {
+        let comma = _mm256_set1_epi8(b',' as i8);
+        let nl = _mm256_set1_epi8(b'\n' as i8);
+        let (chunks, rest) = text.as_chunks::<32>();
+        let mut base = 0u32;
+        for c in chunks {
+            // SAFETY: c is an array of 32 bytes: all that the load reads
+            // (loadu: the address need not be a multiple of 32).
+            let v = unsafe { _mm256_loadu_si256(c.as_ptr().cast()) };
+            // 32 lanes: 0xff where the byte is ',' or '\n', else 0
+            let hit = _mm256_or_si256(
+                _mm256_cmpeq_epi8(v, comma),
+                _mm256_cmpeq_epi8(v, nl),
+            );
+            // the top bit of each lane: one bit a lane, in a 32-bit number
+            let mut m = _mm256_movemask_epi8(hit) as u32;
+            while m != 0 {
+                out.push(base + m.trailing_zeros());
+                m &= m - 1;
+            }
+            base += 32;
+        }
+        super::seps_tail(rest, base, out);
+    }
+}
+
+/// The same, thirty-two bytes at a time in an AVX2 register (x86-64, when
+/// the core has AVX2), or `seps_words` on a machine without it.
+#[inline(never)]
+pub fn seps_avx2(text: &[u8], out: &mut Vec<u32>) {
+    #[cfg(target_arch = "x86_64")]
+    if std::arch::is_x86_feature_detected!("avx2") {
+        out.clear();
+        // SAFETY: the check above found AVX2 on this core, which is all
+        // the #[target_feature] function asks of its caller.
+        unsafe { avx2::seps(text, out) };
+        return;
+    }
+    seps_words(text, out)
+}
+
+/// Whether `separators` may use AVX2 on x86-64 (chapter 10). `brisk replay
+/// --bench --all` turns it off to time rows 5 to 8 as those chapters ran
+/// on x86-64, eight bytes at a time; it has no effect on 64-bit Arm.
+pub static X86_WIDE: AtomicBool = AtomicBool::new(true);
+
+/// The scan `separators` runs on this machine, by its width: what this
+/// build and this core offer.
+pub fn widest() -> &'static str {
+    #[cfg(target_arch = "x86_64")]
+    if std::arch::is_x86_feature_detected!("avx2") {
+        return "32 bytes, AVX2";
+    }
+    #[cfg(target_arch = "aarch64")]
+    if std::arch::is_aarch64_feature_detected!("neon") {
+        return "16 bytes, NEON";
+    }
+    "8 bytes in a u64"
+}
+
+/// The commas and line ends of the day, the widest way this machine has:
+/// NEON's sixteen bytes on 64-bit Arm, AVX2's thirty-two on x86-64 with
+/// AVX2, otherwise eight in a u64.
 pub fn separators(text: &[u8], out: &mut Vec<u32>) {
-    seps_neon(text, out)
+    if cfg!(target_arch = "x86_64") && X86_WIDE.load(Relaxed) {
+        seps_avx2(text, out)
+    } else {
+        seps_neon(text, out)
+    }
 }
 
 /// Read a text tick file into the struct of arrays: first every comma and
@@ -369,12 +445,14 @@ mod tests {
         let mut day = Vec::new();
         write_day(&mut day, SEED, 5000, Format::Text).unwrap();
         seps_bytes(&day, &mut want);
-        for n in [0, 1, 7, 8, 15, 16, 17, 100, day.len()] {
+        for n in [0, 1, 7, 8, 15, 16, 17, 31, 32, 33, 100, day.len()] {
             let (mut a, mut b, mut c) = (Vec::new(), Vec::new(), Vec::new());
             seps_bytes(&day[..n], &mut a);
             seps_words(&day[..n], &mut b);
             seps_neon(&day[..n], &mut c);
             assert_eq!((&a, &a), (&b, &c), "{n} bytes");
+            seps_avx2(&day[..n], &mut c);
+            assert_eq!(a, c, "{n} bytes, AVX2");
         }
     }
 

@@ -70,8 +70,24 @@ impl Walk {
         order: Order,
         seed: &str,
     ) -> Walk {
+        Walk::advised(nodes, span, boundary, place, order, seed, |_| ())
+    }
+
+    /// `with_places`, with `advise` called on the walk's memory after it
+    /// is allocated and before anything is written to it (chapter 10: the
+    /// moment to ask Linux for huge pages, or for none).
+    pub fn advised(
+        nodes: usize,
+        span: usize,
+        boundary: usize,
+        place: impl Fn(usize) -> usize,
+        order: Order,
+        seed: &str,
+        advise: impl FnOnce(&[u32]),
+    ) -> Walk {
         assert!(nodes > 0 && span >= 4 && boundary >= 4);
         let mut words = vec![0u32; (span + boundary) / 4];
+        advise(&words);
         let base = first_on_boundary(&words, boundary);
         let at = |k: usize| base + place(k);
         let v = visit_order(nodes, order, seed);
@@ -126,6 +142,33 @@ impl Walk {
                 seed,
             )
         }
+    }
+
+    /// `pages` nodes spread one to a page of `page` bytes, in memory for
+    /// which Linux was asked, before its first write, to use huge pages
+    /// of 2 MiB (`huge`) or never to (chapter 10); elsewhere the advice is
+    /// a no-op. The node's line inside its page moves along with the page
+    /// number and again every `page / 128` pages: in a huge page, whose
+    /// 4 KiB pieces sit side by side in the chip's memory, `Walk::pages`'s
+    /// spread would put every node in one of only 32 corners of the caches.
+    pub fn pages_huge(
+        pages: usize,
+        page: usize,
+        huge: bool,
+        seed: &str,
+    ) -> Walk {
+        let lines = (page / NODE_SPACING).max(1);
+        Walk::advised(
+            pages,
+            pages * page,
+            page,
+            |k| (k * page + ((k + k / lines) % lines) * NODE_SPACING) / 4,
+            Order::Random,
+            seed,
+            |words| {
+                crate::sys::huge_pages(words, huge);
+            },
+        )
     }
 
     pub fn nodes(&self) -> usize {

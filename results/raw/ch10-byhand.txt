@@ -1,0 +1,71 @@
+# command: cargo run -q --release --example ch10_byhand -- --answers (in code/)
+# machine: Apple M4 Pro, 12 cores (8 P + 4 E), 48 GiB, page 16384 B, line 128 B, macOS 27.2.1 (arm64), model Mac16,8
+# rust: rustc 1.100.1 (20ddd0171 2026-11-25)
+# build: cargo build --release -j 2, profile release (opt-level 3, codegen-units 1)
+# java: Temurin-25.0.5.1+2
+# seed: BRISK_SEED=fennick
+# date: 2026-12-18
+§10.1 row 1 / row 2 = 185 / 161 = 1.15×
+§10.1 chapter 2's larger day: 185 / 166 = 1.11×
+§10.1 instructions: (4140 - 3761) / 4140 = 9 % fewer
+§10.1 row 3 / row 4 = 72.3 / 61.4 = 1.18×
+§10.2 2 cores × 2 hardware threads = 4 CPUs
+§10.3 naive, x86 / Mac = 296 / 185 = 1.60×
+§10.3 naive cycles a tick, x86 / Mac = 956 / 775 = 1.23×
+§10.3 clock: x86 956 / 296 = 3.23 GHz, Mac 775 / 185 = 4.19 GHz, 1.30×
+§10.3 1.23 × 1.30 = 1.60× the time
+§10.3 x86: naive / row 3 = 296 / 147 = 2.0×
+§10.3 x86: naive / row 4 = 296 / 113 = 2.6×
+§10.3 x86: naive / row 8 = 296 / 44.3 = 6.7×
+§10.3 Mac: naive / row 8 = 185 / 13.3 = 13.9×
+§10.3 row 8: 3.95 CPUs × 2.57 = 10.2 instructions a cycle; / 3.84 = 2.6 threads' worth
+§10.4 64-byte line / 8-byte counter = 8 counters a line
+§10.4 two cores: 8 / 64 bytes apart = 33.1 / 5.66 = 5.8×
+§10.4 one core, two threads: 64 / 8 bytes apart = 15.5 / 14.9 = 1.04×
+§10.4 one core, two threads / alone = 14.9 / 5.58 = 2.7×
+§10.5 4290693 bytes / 32 = 134084 steps, 4290688 bytes, and 5 left for the tail
+§10.5 bytes a tick: 4290693 / 100,000 = 42.9
+§10.5 scan: u64 / AVX2 = 13.9 / 7.71 = 1.80×
+§10.5 scan: 198 - 90.8 = 107 fewer instructions a tick
+§10.5 replay: 1422 - 1315 = 107 fewer instructions a tick
+§10.5 the scan's share of row 8 = 198 / 1422 = 14 %
+§10.5 the rest: 1422 - 198 = 1224; a free scan at most 1422 / 1224 = 1.16×
+§10.5 the scan's saving / row 8 = 107 / 1422 = 7.5 %
+§10.5 instructions, row 8 / row 10 = 1422 / 1315 = 1.08×
+§10.5 row 8 / row 10 = 44.3 / 41.5 = 1.07×
+§10.6 64 pages × 4 KiB = 256 KiB
+§10.6 128 pages × 4 KiB = 512 KiB
+§10.6 2048 pages × 4 KiB = 8192 KiB
+§10.6 4096 pages × 4 KiB = 16384 KiB
+§10.6 the Mac: 128 pages × 16 KiB = 2048 KiB
+§10.6 16,384 pages × 4 KiB = 64 MiB = 32 huge pages of 2 MiB
+§10.6 one huge page = 2 MiB / 4 KiB = 512 pages of 4 KiB
+§10.6 4 KiB / huge pages = 25.7 / 6.96 = 3.7×
+§10.6 packed: 16,384 nodes × 128 bytes = 2048 KiB = 2 MiB; 6.25 ns at 8,192, 13.8 at 16,384
+§10.6 in huge pages: 63488 KiB of 65536 = 96.9 %
+§10.7 instructions a tick: 360240367 / 100,000 = 3602
+§10.7 cycles a tick: 90766886 / 100,000 = 908
+§10.7 IPC = 360240367 / 90766886 = 3.97
+§10.7 branch misses a tick: 306230 / 100,000 = 3.06
+§10.7 L1 misses a tick: 34840 / 100,000 = 0.35
+§10.7 instructions, naive / row 8 = 360240367 / 131923269 = 2.7×
+§10.8 a warm-up and 7 runs of 100,000 ticks, 1 µs apart: 8 × 0.1 s = 0.8 s
+§10.8 822 timer interrupts in 0.8 s = 1028 a second: one a millisecond
+§10.8 a timer interrupt every 1 ms = 1,000 µs: one every 1,000 ticks due 1 µs apart
+§10.8 a run of 100,000 ticks = 100 ms: 100 interrupts on each of 2 CPUs = 200 = 0.2 % of its ticks
+§10.8 timer interrupts on CPU 1: 822 on an ordinary boot, 0 set aside
+§10.8 p99.9, ordinary / set aside = 7930 / 415 = 19.1×
+§10.9 Relaxed: x86 53402 / 1,000,000 = 5.34 %, Mac 442435 / 1,000,000 = 44.24 %
+§10.9 Release/Acquire: x86 56519 / 1,000,000 = 5.65 %, Mac 0 / 1,000,000 = 0.00 %
+§10.9 SeqCst: x86 0 / 1,000,000 = 0.00 %, Mac 0 / 1,000,000 = 0.00 %
+§10.11 Rust: 185 / 13.3 = 13.9; Java: 198 / 24.8 = 8.0 (the --wide run's naive, not 191)
+-- answers --
+G10.1 x86: naive / row 8 = 6.7× on 2 cores × 2 threads; the Mac 13.9× on 4 cores
+G10.2 one core, two threads: 8 bytes 14.9, 64 bytes 15.5, 1.04× apart; two cores 5.8×
+G10.3 scan alone 1.80×, replay 1.07×: the scan 14 % of row 8's instructions, its saving 7.5 %
+G10.4 x86 both read 0: Relaxed 5.34 %, Release/Acquire 5.65 %, SeqCst 0
+10.Y1 counters 64 bytes apart: 64 / 8 = 8 counters a line, use 1
+10.Y1 TLB reach: 64 entries × 4 KiB = 256 KiB; × 2 MiB = 128 MiB
+ch10-4 4290693 / 32 = 134084 steps, 5 bytes left
+ch10-8 64 MiB / 2 MiB = 32 huge pages; / 4 KiB = 16384 pages
+ch10-9 IPC = 360240367 / 90766886 = 3.97

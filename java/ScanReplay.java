@@ -20,8 +20,12 @@ import jdk.incubator.vector.VectorSpecies;
  * (from the book's folder).
  */
 public class ScanReplay {
-    /** 16 lanes of one byte: one NEON register. */
-    static final VectorSpecies<Byte> B = ByteVector.SPECIES_128;
+    /**
+     * 16 lanes of one byte: one NEON register. Chapter 10: with -Dbrisk.scan=widest, the widest
+     * register this JVM offers on this machine (FullReplay --wide sets it).
+     */
+    static final VectorSpecies<Byte> B = "widest".equals(System.getProperty("brisk.scan"))
+            ? ByteVector.SPECIES_PREFERRED : ByteVector.SPECIES_128;
 
     /** Where every comma and line end is, one byte at a time. Returns how many. */
     static int sepsBytes(byte[] d, int[] out) {
@@ -137,6 +141,8 @@ public class ScanReplay {
         System.out.println(Bench.run("scan replay", n,
                 () -> replay(day, n, ScanReplay::sepsVector).ticks));
         System.out.println(Bench.run("scan, one byte at a time", n, () -> sepsBytes(day, a)));
-        System.out.println(Bench.run("scan, 16 bytes, Vector API", n, () -> sepsVector(day, b)));
+        // "16 bytes" on every machine unless -Dbrisk.scan=widest (chapter 10)
+        System.out.println(Bench.run("scan, " + B.vectorByteSize() + " bytes, Vector API", n,
+                () -> sepsVector(day, b)));
     }
 }

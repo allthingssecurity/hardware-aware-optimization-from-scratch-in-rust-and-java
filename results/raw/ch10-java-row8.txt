@@ -1,0 +1,50 @@
+# command: java --add-modules jdk.incubator.vector java/FullReplay.java code/day.txt in 5 JVMs, then java -Xbatch ... in 5 more; rows 1, 7 and 8 of each (in the book's folder)
+# machine: Apple M4 Pro, 12 cores (8 P + 4 E), 48 GiB, page 16384 B, line 128 B, macOS 27.2.1 (arm64), model Mac16,8
+# rust: rustc 1.100.1 (20ddd0171 2026-11-25)
+# build: cargo build --release -j 2, profile release (opt-level 3, codegen-units 1)
+# java: Temurin-25.0.5.1+2
+# seed: BRISK_SEED=fennick
+# input: code/lab/out/ch10/day.txt (4290693 bytes, sha256 6cf314cd3719)
+# date: 2026-12-18
+# runs: 7 after a warm-up (the median, and the fastest and slowest; BRISK_RUNS)
+# timing: measured on one machine with other programs running; a reader's numbers will differ, the shape should not
+# JVM 1
+row 1, naive replay: 201 ns/op (min 189, max 304, 7 runs), 1081 bytes allocated/op
+row 7, rings, mine 0.75: 25.6 ns/op (min 25.3, max 25.7, 7 runs), 17.8 bytes allocated/op
+row 8, one owner, yield: 25.2 ns/op (min 24.7, max 25.5, 7 runs), 17.8 bytes allocated/op
+# JVM 2
+row 1, naive replay: 192 ns/op (min 189, max 301, 7 runs), 1081 bytes allocated/op
+row 7, rings, mine 0.75: 24.6 ns/op (min 24.5, max 25.0, 7 runs), 17.8 bytes allocated/op
+row 8, one owner, yield: 44.3 ns/op (min 24.9, max 44.8, 7 runs), 17.8 bytes allocated/op
+# JVM 3
+row 1, naive replay: 198 ns/op (min 191, max 303, 7 runs), 1081 bytes allocated/op
+row 7, rings, mine 0.75: 25.1 ns/op (min 25.0, max 25.5, 7 runs), 17.8 bytes allocated/op
+row 8, one owner, yield: 25.2 ns/op (min 24.9, max 42.0, 7 runs), 17.8 bytes allocated/op
+# JVM 4
+row 1, naive replay: 191 ns/op (min 189, max 299, 7 runs), 1081 bytes allocated/op
+row 7, rings, mine 0.75: 25.2 ns/op (min 24.7, max 74.9, 7 runs), 17.8 bytes allocated/op
+row 8, one owner, yield: 34.4 ns/op (min 34.3, max 34.6, 7 runs), 17.8 bytes allocated/op
+# JVM 5
+row 1, naive replay: 199 ns/op (min 194, max 308, 7 runs), 1081 bytes allocated/op
+row 7, rings, mine 0.75: 25.1 ns/op (min 24.5, max 25.4, 7 runs), 17.8 bytes allocated/op
+row 8, one owner, yield: 47.1 ns/op (min 34.5, max 83.6, 7 runs), 17.8 bytes allocated/op
+# JVM 1, -Xbatch
+row 1, naive replay: 181 ns/op (min 178, max 294, 7 runs), 1137 bytes allocated/op
+row 7, rings, mine 0.75: 25.8 ns/op (min 25.7, max 26.5, 7 runs), 17.8 bytes allocated/op
+row 8, one owner, yield: 25.0 ns/op (min 24.5, max 28.6, 7 runs), 17.8 bytes allocated/op
+# JVM 2, -Xbatch
+row 1, naive replay: 192 ns/op (min 184, max 296, 7 runs), 1137 bytes allocated/op
+row 7, rings, mine 0.75: 25.0 ns/op (min 24.8, max 25.1, 7 runs), 17.8 bytes allocated/op
+row 8, one owner, yield: 24.7 ns/op (min 24.6, max 24.8, 7 runs), 17.8 bytes allocated/op
+# JVM 3, -Xbatch
+row 1, naive replay: 185 ns/op (min 182, max 295, 7 runs), 1137 bytes allocated/op
+row 7, rings, mine 0.75: 25.3 ns/op (min 25.2, max 28.7, 7 runs), 17.8 bytes allocated/op
+row 8, one owner, yield: 24.8 ns/op (min 24.8, max 25.0, 7 runs), 17.8 bytes allocated/op
+# JVM 4, -Xbatch
+row 1, naive replay: 186 ns/op (min 182, max 297, 7 runs), 1137 bytes allocated/op
+row 7, rings, mine 0.75: 25.8 ns/op (min 25.6, max 25.9, 7 runs), 17.8 bytes allocated/op
+row 8, one owner, yield: 24.9 ns/op (min 24.7, max 27.1, 7 runs), 17.8 bytes allocated/op
+# JVM 5, -Xbatch
+row 1, naive replay: 192 ns/op (min 189, max 305, 7 runs), 1137 bytes allocated/op
+row 7, rings, mine 0.75: 25.1 ns/op (min 25.0, max 26.0, 7 runs), 17.8 bytes allocated/op
+row 8, one owner, yield: 24.5 ns/op (min 24.5, max 24.6, 7 runs), 17.8 bytes allocated/op

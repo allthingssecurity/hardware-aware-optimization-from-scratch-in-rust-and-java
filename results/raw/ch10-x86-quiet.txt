@@ -1,0 +1,22 @@
+# command: cargo run -q --release -- live --wait spin day.txt under taskset, on the CPUs set aside at boot and on the others, with each CPU's timer interrupts from /proc/interrupts (in code/)
+# machine: Google Cloud c4-standard-4, Intel Xeon (Emerald Rapids), 2 cores / 4 threads, Ubuntu 26.04.1 LTS; INTEL(R) XEON(R) PLATINUM 8581C CPU @ 2.30GHz, 4 cores, 14 GiB, page 4096 B, line 64 B, Ubuntu 26.04.1 LTS, Linux 7.0.0-1021-gcp (x86_64)
+# rust: rustc 1.100.1 (20ddd0171 2026-11-25)
+# build: cargo build --release -j 4, profile release (opt-level 3, codegen-units 1)
+# java: Temurin-25.0.5.1+2
+# seed: BRISK_SEED=fennick
+# input: code/lab/out/ch10/day.txt (4290693 bytes, sha256 6cf314cd3719)
+# date: 2026-12-18
+# runs: 7 after a warm-up (the median, and the fastest and slowest; BRISK_RUNS)
+# timing: measured on one machine with other programs running; a reader's numbers will differ, the shape should not
+kernel options: nohz_full=1,3 rcu_nocbs=1,3
+CPUs set aside (/sys/devices/system/cpu/nohz_full): 1,3; the others: 0,2
+# taskset -c 1,3 (set aside)
+digest a66bc139e9923bdb (this run)
+this run: p50 287 ns, p99 335 ns, p99.9 415 ns, max 65.89 µs, mean 286 ns (700,000 ticks)
+  max of each run: 1.66 µs 65.89 µs 1.62 µs 8.90 µs 40.51 µs 5.06 µs 26.40 µs
+  timer interrupts meanwhile, CPU 0 to 3: 819 0 40 2
+# taskset -c 0,2 (the others)
+digest a66bc139e9923bdb (this run)
+this run: p50 287 ns, p99 5.63 µs, p99.9 57.34 µs, max 288.79 µs, mean 565 ns (700,000 ticks)
+  max of each run: 288.79 µs 17.81 µs 16.63 µs 14.51 µs 18.05 µs 16.75 µs 15.59 µs
+  timer interrupts meanwhile, CPU 0 to 3: 821 1 822 0

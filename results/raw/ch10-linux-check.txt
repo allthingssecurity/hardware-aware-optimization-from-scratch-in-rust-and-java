@@ -1,0 +1,141 @@
+# command: the Linux check of chapter 10: sh code/tools/brisk-check.sh, sh code/ch10-the-full-replay-on-two-machines/run.sh, the chapter's commands (in a Lima VM on the M4 Pro Mac: no counters)
+# machine: aarch64, 4 cores, 3 GiB, page 4096 B, line 64 B, Ubuntu 26.04 LTS, Linux 7.0.0-28-generic (aarch64)
+# rust: rustc 1.100.1 (20ddd0171 2026-11-25)
+# build: cargo build --release -j 2, profile release (opt-level 3, codegen-units 1)
+# java: Temurin-25.0.5.1+2
+# seed: BRISK_SEED=fennick
+# date: 2026-12-18
+# runs: 7 after a warm-up (the median, and the fastest and slowest; BRISK_RUNS)
+# timing: measured on one machine with other programs running; a reader's numbers will differ, the shape should not
+# tag: ch10, refreshed with main's scripts, results and text (code/tools/retag.sh), and the Linux fixes
+# perf_event_paranoid: 2; event sources: breakpoint kprobe software tracepoint uprobe 
+
+brisk-check: brisk 0.10.0: builds clean, std only, 94 tests pass (rustc 1.100.1), 21 Java files compile (Temurin-25.0.5.1+2)
+by-hand: byhand: same as the tag's (64 lines)
+quiz: quiz key exit 0, 10 questions
+run.sh: ch10: all runs match the book (results/raw/ch10-*.txt)
+run.sh note: run.sh ran its arm64 half here (the commit that lets Linux arm64 do so is on wip-linuxfix), and checked the x86 files already in results/raw/ch10-x86-*.txt as on the Mac
+brisk-check: the first run.sh here stopped at ch10-test.txt: one failed test (live::tests::a_stall_timed_from_due_delays_the_ticks_behind_it, the from-sent half: p99 3.015 ms, max 10.000 ms, want p99 under 1 ms); in a loop the same test failed once in 14 runs; run.sh passed on the next run
+chapter: grep LOC: /proc/interrupts prints nothing on arm64 (the timer line is arch_timer); ch10_sb: Release/Acquire compile to stlr and ldar here (the Mac: stlr and ldapr), the same as SeqCst
+
+# the lines of results/raw/ch10-*.txt that came out different on this machine (headers aside);
+# the book's own lines are in the files themselves
+== ch10-java-live.txt
+published every 64, scan: p50 33.79 µs, p99 63.49 µs, p99.9 65.54 µs, max 116.93 µs, mean 32.50 µs (700,000 ticks)
+  p99.9 of each run: 63.49 µs 88.06 µs 67.58 µs 65.54 µs 63.49 µs 63.49 µs 63.49 µs
+  max of each run: 91.05 µs 116.93 µs 97.86 µs 91.85 µs 73.14 µs 72.54 µs 72.66 µs
+  timed runs from 0.68 s to 1.42 s; the parser allocated 0 bytes a tick
+published at once, scan: p50 147 ns, p99 295 ns, p99.9 9.47 µs, max 60.66 µs, mean 191 ns (700,000 ticks)
+  p99.9 of each run: 8.19 µs 6.91 µs 25.60 µs 20.48 µs 5.12 µs 2.30 µs 5.63 µs
+  max of each run: 22.80 µs 14.42 µs 60.66 µs 55.31 µs 18.75 µs 11.67 µs 20.54 µs
+  timed runs from 1.73 s to 2.43 s; the parser allocated 0 bytes a tick
+published at once, naive parse: p50 319 ns, p99 2.228 ms, p99.9 2.818 ms, max 3.086 ms, mean 62.53 µs (700,000 ticks)
+  p99.9 of each run: 2.818 ms 557.06 µs 2.818 ms 573.44 µs 3.015 ms 671.74 µs 2.818 ms
+  max of each run: 2.871 ms 590.43 µs 2.844 ms 639.47 µs 3.086 ms 741.61 µs 2.861 ms
+  timed runs from 2.74 s to 3.45 s; the parser allocated 1136 bytes a tick
+== ch10-java-replay-wide.txt
+row 1, naive replay: 194 ns/op (min 188, max 198, 7 runs), 1137 bytes allocated/op
+  1.03 cores busy
+row 10, one owner, yield, widest scan: 26.0 ns/op (min 25.7, max 26.8, 7 runs), 17.8 bytes allocated/op
+  3.60 cores busy
+== ch10-java-replay.txt
+row 1, naive replay: 190 ns/op (min 189, max 195, 7 runs), 1137 bytes allocated/op
+  1.00 cores busy
+row 2, in-place replay: 196 ns/op (min 194, max 207, 7 runs), 1179 bytes allocated/op
+  0.94 cores busy
+row 3, store replay: 82.4 ns/op (min 78.3, max 85.4, 7 runs), 64.9 bytes allocated/op
+  1.01 cores busy
+row 4, lookup replay: 73.3 ns/op (min 72.7, max 80.9, 7 runs), 64.9 bytes allocated/op
+  0.99 cores busy
+row 5, scan replay: 96.6 ns/op (min 96.1, max 104, 7 runs), 88.9 bytes allocated/op
+  1.06 cores busy
+row 6, 4 threads, counters padded: 30.2 ns/op (min 25.3, max 49.9, 7 runs), 0.028 bytes allocated/op
+  2.32 cores busy
+row 7, rings, mine 0.75: 35.8 ns/op (min 27.5, max 39.3, 7 runs), 17.8 bytes allocated/op
+  3.62 cores busy
+row 8, one owner, yield: 46.6 ns/op (min 46.2, max 47.0, 7 runs), 17.8 bytes allocated/op
+  3.84 cores busy
+== ch10-java-row8.txt
+row 1, naive replay: 190 ns/op (min 190, max 191, 7 runs), 1137 bytes allocated/op
+row 7, rings, mine 0.75: 31.0 ns/op (min 28.0, max 50.4, 7 runs), 17.8 bytes allocated/op
+row 8, one owner, yield: 31.5 ns/op (min 30.7, max 40.8, 7 runs), 17.8 bytes allocated/op
+row 1, naive replay: 191 ns/op (min 188, max 200, 7 runs), 1137 bytes allocated/op
+row 7, rings, mine 0.75: 28.0 ns/op (min 27.3, max 45.3, 7 runs), 17.8 bytes allocated/op
+row 8, one owner, yield: 30.9 ns/op (min 30.7, max 31.4, 7 runs), 17.8 bytes allocated/op
+row 1, naive replay: 190 ns/op (min 189, max 193, 7 runs), 1137 bytes allocated/op
+row 7, rings, mine 0.75: 32.6 ns/op (min 28.7, max 34.0, 7 runs), 17.8 bytes allocated/op
+row 8, one owner, yield: 30.7 ns/op (min 30.6, max 30.8, 7 runs), 17.8 bytes allocated/op
+row 1, naive replay: 199 ns/op (min 190, max 261, 7 runs), 1137 bytes allocated/op
+row 7, rings, mine 0.75: 33.0 ns/op (min 32.2, max 38.8, 7 runs), 17.8 bytes allocated/op
+row 8, one owner, yield: 31.4 ns/op (min 30.1, max 32.6, 7 runs), 17.8 bytes allocated/op
+row 1, naive replay: 189 ns/op (min 189, max 192, 7 runs), 1137 bytes allocated/op
+row 7, rings, mine 0.75: 31.5 ns/op (min 27.4, max 36.1, 7 runs), 17.8 bytes allocated/op
+row 8, one owner, yield: 46.0 ns/op (min 45.2, max 46.2, 7 runs), 17.8 bytes allocated/op
+row 1, naive replay: 191 ns/op (min 190, max 195, 7 runs), 1137 bytes allocated/op
+row 7, rings, mine 0.75: 32.8 ns/op (min 32.5, max 34.5, 7 runs), 17.8 bytes allocated/op
+row 8, one owner, yield: 31.7 ns/op (min 30.5, max 32.7, 7 runs), 17.8 bytes allocated/op
+row 1, naive replay: 193 ns/op (min 190, max 216, 7 runs), 1137 bytes allocated/op
+row 7, rings, mine 0.75: 29.0 ns/op (min 28.4, max 35.1, 7 runs), 17.8 bytes allocated/op
+row 8, one owner, yield: 32.1 ns/op (min 31.8, max 67.5, 7 runs), 17.8 bytes allocated/op
+row 1, naive replay: 198 ns/op (min 192, max 268, 7 runs), 1137 bytes allocated/op
+row 7, rings, mine 0.75: 31.5 ns/op (min 31.0, max 32.9, 7 runs), 17.8 bytes allocated/op
+row 8, one owner, yield: 30.6 ns/op (min 30.6, max 31.2, 7 runs), 17.8 bytes allocated/op
+row 1, naive replay: 196 ns/op (min 194, max 200, 7 runs), 1137 bytes allocated/op
+row 7, rings, mine 0.75: 27.7 ns/op (min 27.3, max 34.4, 7 runs), 17.8 bytes allocated/op
+row 8, one owner, yield: 31.8 ns/op (min 31.5, max 45.3, 7 runs), 17.8 bytes allocated/op
+row 1, naive replay: 191 ns/op (min 190, max 194, 7 runs), 1137 bytes allocated/op
+row 7, rings, mine 0.75: 27.3 ns/op (min 27.1, max 27.6, 7 runs), 17.8 bytes allocated/op
+row 8, one owner, yield: 32.9 ns/op (min 30.1, max 43.4, 7 runs), 17.8 bytes allocated/op
+== ch10-live.txt
+this run: p50 311 ns, p99 5.76 µs, p99.9 27.65 µs, max 120.43 µs, mean 464 ns (700,000 ticks)
+  p99.9 of each run: 31.74 µs 38.91 µs 14.34 µs 16.13 µs 14.85 µs 57.34 µs 18.94 µs
+  max of each run: 62.73 µs 120.43 µs 24.34 µs 35.37 µs 22.48 µs 94.98 µs 34.22 µs
+== ch10-machines.txt
+| 1 | 172 | 190 | 296 | 342 |
+| 2 | 160 | 196 | 280 | 328 |
+| 3 | 74.9 | 82.4 | 147 | 148 |
+| 4 | 63.7 | 73.3 | 113 | 135 |
+| 5 | 55.9 | 96.6 | 114 | 116 |
+| 6 | 29.8 | 30.2 | 50.5 | 67.6 |
+| 7 | 15.3 | 35.8 | 43.9 | 60.2 |
+| 8 | 19.9 | 46.6 | 44.3 | 60.4 |
+| 9 | 5760 | 295 | 575 | 391 |
+| 10 | 19.8 | 26.0 | 41.5 | 58.9 |
+== ch10-meter.txt
+counters unavailable: perf_event_open: No such file or directory (os error 2); kernel.perf_event_paranoid is 2 (time only)
+100,000,000 iterations of 8 dependent adds: 187.554 ms (counters unavailable)
+== ch10-replay.txt
+row 1, naive replay: 172 ns/op (min 168, max 174, 7 runs)
+  1.00 cores busy; runs in order, ns per tick: 174 172 172 171 172 171 168
+row 2, in-place replay: 160 ns/op (min 159, max 163, 7 runs)
+  1.00 cores busy; runs in order, ns per tick: 160 161 160 163 160 160 159
+row 3, soa replay: 74.9 ns/op (min 73.6, max 75.5, 7 runs)
+  1.00 cores busy; runs in order, ns per tick: 74.9 74.9 75.5 73.6 74.4 74.7 75.0
+row 4, lookup replay: 63.7 ns/op (min 63.5, max 64.1, 7 runs)
+  1.00 cores busy; runs in order, ns per tick: 63.6 64.0 63.8 64.1 63.7 63.5 63.6
+row 5, scan replay: 55.9 ns/op (min 54.9, max 57.4, 7 runs)
+  1.00 cores busy; runs in order, ns per tick: 57.4 55.9 55.9 54.9 55.1 56.2 55.2
+row 6, split replay: 29.8 ns/op (min 16.6, max 31.3, 7 runs)
+  2.05 cores busy; runs in order, ns per tick: 23.4 17.6 31.3 30.0 30.1 29.8 16.6
+row 7, ring replay: 15.3 ns/op (min 15.2, max 16.3, 7 runs)
+  3.90 cores busy; runs in order, ns per tick: 15.3 15.3 15.4 15.2 15.2 15.6 16.3
+row 8, owner replay: 19.9 ns/op (min 16.5, max 20.5, 7 runs)
+  3.90 cores busy; runs in order, ns per tick: 16.5 20.5 20.4 17.7 20.3 19.7 19.9
+row 10, owner replay: 19.8 ns/op (min 19.7, max 27.9, 7 runs)
+  3.93 cores busy; runs in order, ns per tick: 19.8 19.9 19.7 19.7 20.2 19.8 27.9
+== ch10-sb-asm.txt
+    mov	w8, #0x1                   	// #1
+    mov	w8, #0x1                   	// #1
+    ldar	x0, [x1]
+    mov	w8, #0x1                   	// #1
+== ch10-sb.txt
+stores Relaxed, loads Relaxed: both read 0 in 447,401 rounds (44.7401 %)
+== ch10-scan.txt
+one byte at a time: 21.0 ns/op (min 20.9, max 21.1, 7 runs)
+8 bytes in a u64: 10.9 ns/op (min 10.8, max 10.9, 7 runs)
+16 bytes, NEON: 10.3 ns/op (min 10.3, max 10.4, 7 runs)
+== ch10-table.txt
+| 10 | the scan 32 bytes at a time on x86 (AVX2); this Mac keeps NEON's 16 | 19.8 | 8.7 | 26.0 | 7.5 |
+== ch10-test.txt
+test result: ok. 91 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.25s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s

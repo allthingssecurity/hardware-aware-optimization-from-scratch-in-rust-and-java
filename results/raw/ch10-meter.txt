@@ -1,0 +1,11 @@
+# command: cargo run -q --release -- meter (in code/)
+# machine: Apple M4 Pro, 12 cores (8 P + 4 E), 48 GiB, page 16384 B, line 128 B, macOS 27.2.1 (arm64), model Mac16,8
+# rust: rustc 1.100.1 (20ddd0171 2026-11-25)
+# build: cargo build --release -j 2, profile release (opt-level 3, codegen-units 1)
+# java: Temurin-25.0.5.1+2
+# seed: BRISK_SEED=fennick
+# date: 2026-12-18
+counters: proc_pid_rusage (whole process, no root)
+100,000,000 iterations of 8 dependent adds: 178.139 ms, 1,000,281,576 instructions, 802,319,485 cycles, IPC 1.25, P-core share 100.0 %
+per iteration: 10.003 instructions, 8.023 cycles (expected: 10 and 8)
+clock: 4.50 GHz (cycles / nanoseconds)

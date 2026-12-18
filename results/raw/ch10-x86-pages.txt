@@ -1,0 +1,66 @@
+# command: cargo run -q --release --example ch10_pages (in code/)
+# machine: Google Cloud c4-standard-4, Intel Xeon (Emerald Rapids), 2 cores / 4 threads, Ubuntu 26.04.1 LTS; INTEL(R) XEON(R) PLATINUM 8581C CPU @ 2.30GHz, 4 cores, 14 GiB, page 4096 B, line 64 B, Ubuntu 26.04.1 LTS, Linux 7.0.0-1021-gcp (x86_64)
+# rust: rustc 1.100.1 (20ddd0171 2026-11-25)
+# build: cargo build --release -j 4, profile release (opt-level 3, codegen-units 1)
+# java: Temurin-25.0.5.1+2
+# seed: BRISK_SEED=fennick
+# date: 2026-12-18
+# runs: 7 after a warm-up (the median, and the fastest and slowest; BRISK_RUNS)
+# timing: measured on one machine with other programs running; a reader's numbers will differ, the shape should not
+page size: 4096 bytes
+transparent huge pages: always [madvise] never
+16 pages packed: 1.52 ns/op (min 1.52, max 1.62, 7 runs), 5.00 cycles/op, 6.00 instructions/op, IPC 1.20
+16 pages spread, 4 KiB pages: 1.54 ns/op (min 1.52, max 1.62, 7 runs), 5.00 cycles/op, 6.00 instructions/op, IPC 1.20
+  in huge pages: 0 KiB
+16 pages spread, huge pages: 1.53 ns/op (min 1.52, max 1.62, 7 runs), 5.00 cycles/op, 6.00 instructions/op, IPC 1.20
+  in huge pages: 0 KiB
+32 pages packed: 1.52 ns/op (min 1.52, max 1.60, 7 runs), 5.00 cycles/op, 6.00 instructions/op, IPC 1.20
+32 pages spread, 4 KiB pages: 1.52 ns/op (min 1.52, max 1.62, 7 runs), 5.00 cycles/op, 6.00 instructions/op, IPC 1.20
+  in huge pages: 0 KiB
+32 pages spread, huge pages: 1.54 ns/op (min 1.52, max 1.63, 7 runs), 5.00 cycles/op, 6.00 instructions/op, IPC 1.20
+  in huge pages: 0 KiB
+64 pages packed: 1.59 ns/op (min 1.52, max 1.62, 7 runs), 5.00 cycles/op, 6.00 instructions/op, IPC 1.20
+64 pages spread, 4 KiB pages: 1.53 ns/op (min 1.52, max 1.62, 7 runs), 5.00 cycles/op, 6.00 instructions/op, IPC 1.20
+  in huge pages: 0 KiB
+64 pages spread, huge pages: 1.52 ns/op (min 1.52, max 1.53, 7 runs), 5.00 cycles/op, 6.00 instructions/op, IPC 1.20
+  in huge pages: 0 KiB
+128 pages packed: 1.57 ns/op (min 1.52, max 1.62, 7 runs), 5.00 cycles/op, 6.00 instructions/op, IPC 1.20
+128 pages spread, 4 KiB pages: 3.68 ns/op (min 3.65, max 3.77, 7 runs), 12.0 cycles/op, 6.00 instructions/op, IPC 0.50
+  in huge pages: 0 KiB
+128 pages spread, huge pages: 3.69 ns/op (min 3.65, max 3.88, 7 runs), 12.0 cycles/op, 6.00 instructions/op, IPC 0.50
+  in huge pages: 0 KiB
+256 pages packed: 1.55 ns/op (min 1.52, max 1.61, 7 runs), 5.01 cycles/op, 6.00 instructions/op, IPC 1.20
+256 pages spread, 4 KiB pages: 3.72 ns/op (min 3.66, max 3.78, 7 runs), 12.0 cycles/op, 6.00 instructions/op, IPC 0.50
+  in huge pages: 0 KiB
+256 pages spread, huge pages: 3.75 ns/op (min 3.66, max 3.86, 7 runs), 12.0 cycles/op, 6.00 instructions/op, IPC 0.50
+  in huge pages: 0 KiB
+512 pages packed: 5.01 ns/op (min 4.91, max 5.10, 7 runs), 16.0 cycles/op, 6.00 instructions/op, IPC 0.37
+512 pages spread, 4 KiB pages: 7.12 ns/op (min 7.06, max 7.30, 7 runs), 23.0 cycles/op, 6.00 instructions/op, IPC 0.26
+  in huge pages: 0 KiB
+512 pages spread, huge pages: 7.18 ns/op (min 6.99, max 7.25, 7 runs), 23.0 cycles/op, 6.00 instructions/op, IPC 0.26
+  in huge pages: 0 KiB
+1024 pages packed: 4.90 ns/op (min 4.87, max 4.99, 7 runs), 16.0 cycles/op, 6.00 instructions/op, IPC 0.37
+1024 pages spread, 4 KiB pages: 7.11 ns/op (min 7.00, max 7.27, 7 runs), 23.0 cycles/op, 6.00 instructions/op, IPC 0.26
+  in huge pages: 0 KiB
+1024 pages spread, huge pages: 5.98 ns/op (min 5.94, max 6.07, 7 runs), 19.5 cycles/op, 6.00 instructions/op, IPC 0.31
+  in huge pages: 2048 KiB
+2048 pages packed: 4.91 ns/op (min 4.87, max 5.05, 7 runs), 16.0 cycles/op, 6.00 instructions/op, IPC 0.37
+2048 pages spread, 4 KiB pages: 10.3 ns/op (min 10.2, max 10.4, 7 runs), 33.7 cycles/op, 6.00 instructions/op, IPC 0.18
+  in huge pages: 0 KiB
+2048 pages spread, huge pages: 5.51 ns/op (min 5.40, max 5.57, 7 runs), 17.8 cycles/op, 6.00 instructions/op, IPC 0.34
+  in huge pages: 6144 KiB
+4096 pages packed: 5.53 ns/op (min 5.41, max 5.66, 7 runs), 17.8 cycles/op, 6.00 instructions/op, IPC 0.34
+4096 pages spread, 4 KiB pages: 14.8 ns/op (min 14.7, max 14.8, 7 runs), 47.9 cycles/op, 6.00 instructions/op, IPC 0.13
+  in huge pages: 0 KiB
+4096 pages spread, huge pages: 5.14 ns/op (min 5.14, max 5.31, 7 runs), 16.9 cycles/op, 6.00 instructions/op, IPC 0.36
+  in huge pages: 14336 KiB
+8192 pages packed: 6.25 ns/op (min 6.21, max 6.45, 7 runs), 20.4 cycles/op, 6.00 instructions/op, IPC 0.29
+8192 pages spread, 4 KiB pages: 15.3 ns/op (min 15.2, max 15.6, 7 runs), 49.6 cycles/op, 6.00 instructions/op, IPC 0.12
+  in huge pages: 0 KiB
+8192 pages spread, huge pages: 5.00 ns/op (min 5.00, max 5.14, 7 runs), 16.4 cycles/op, 6.00 instructions/op, IPC 0.36
+  in huge pages: 30720 KiB
+16384 pages packed: 13.8 ns/op (min 13.8, max 14.0, 7 runs), 45.1 cycles/op, 6.00 instructions/op, IPC 0.13
+16384 pages spread, 4 KiB pages: 25.7 ns/op (min 25.6, max 25.8, 7 runs), 83.6 cycles/op, 6.00 instructions/op, IPC 0.07
+  in huge pages: 0 KiB
+16384 pages spread, huge pages: 6.96 ns/op (min 6.90, max 7.02, 7 runs), 22.6 cycles/op, 6.00 instructions/op, IPC 0.26
+  in huge pages: 63488 KiB

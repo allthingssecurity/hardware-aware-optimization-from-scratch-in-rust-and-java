@@ -1,0 +1,27 @@
+# command: java -XX:+UseG1GC -Xmx512m java/LiveReplay.java code/day.txt (in the book's folder)
+# machine: Google Cloud c4-standard-4, Intel Xeon (Emerald Rapids), 2 cores / 4 threads, Ubuntu 26.04.1 LTS; INTEL(R) XEON(R) PLATINUM 8581C CPU @ 2.30GHz, 4 cores, 14 GiB, page 4096 B, line 64 B, Ubuntu 26.04.1 LTS, Linux 7.0.0-1021-gcp (x86_64)
+# rust: rustc 1.100.1 (20ddd0171 2026-11-25)
+# build: cargo build --release -j 4, profile release (opt-level 3, codegen-units 1)
+# java: Temurin-25.0.5.1+2
+# seed: BRISK_SEED=fennick
+# input: code/lab/out/ch10/day.txt (4290693 bytes, sha256 6cf314cd3719)
+# date: 2026-12-18
+# runs: 7 after a warm-up (the median, and the fastest and slowest; BRISK_RUNS)
+# timing: measured on one machine with other programs running; a reader's numbers will differ, the shape should not
+OpenJDK 64-Bit Server VM 25.0.5.1, flags [-XX:+UseG1GC, -Xmx512m, --add-modules=ALL-DEFAULT]
+100,000 ticks, one due every 1,000 ns; each line: 7 runs after 3 warm-up runs, all their ticks in one histogram
+digest a66bc139e9923bdb (published every 64, scan)
+published every 64, scan: p50 33.79 µs, p99 63.49 µs, p99.9 270.34 µs, max 874.84 µs, mean 33.77 µs (700,000 ticks)
+  p99.9 of each run: 802.82 µs 63.49 µs 63.49 µs 63.49 µs 63.49 µs 63.49 µs 63.49 µs
+  max of each run: 874.84 µs 80.40 µs 74.26 µs 70.37 µs 63.55 µs 78.18 µs 70.05 µs
+  timed runs from 1.28 s to 2.09 s; the parser allocated 0 bytes a tick
+digest a66bc139e9923bdb (published at once, scan)
+published at once, scan: p50 319 ns, p99 391 ns, p99.9 6.02 µs, max 28.04 µs, mean 329 ns (700,000 ticks)
+  p99.9 of each run: 5.63 µs 6.40 µs 6.66 µs 5.76 µs 6.14 µs 5.63 µs 5.89 µs
+  max of each run: 17.68 µs 20.30 µs 22.64 µs 20.04 µs 19.32 µs 28.04 µs 8.82 µs
+  timed runs from 2.39 s to 3.10 s; the parser allocated 0 bytes a tick
+digest a66bc139e9923bdb (published at once, naive parse)
+published at once, naive parse: p50 607 ns, p99 2.294 ms, p99.9 3.539 ms, max 3.853 ms, mean 64.79 µs (700,000 ticks)
+  p99.9 of each run: 3.801 ms 3.604 ms 15.10 µs 2.556 ms 2.490 ms 2.753 ms 2.490 ms
+  max of each run: 3.853 ms 3.667 ms 44.83 µs 2.579 ms 2.544 ms 2.781 ms 2.512 ms
+  timed runs from 3.43 s to 4.14 s; the parser allocated 1136 bytes a tick
