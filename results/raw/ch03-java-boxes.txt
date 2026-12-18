@@ -1,0 +1,19 @@
+# command: java java/Boxes.java (in the book's folder)
+# machine: Apple M4 Pro, 12 cores (8 P + 4 E), 48 GiB, page 16384 B, line 128 B, macOS 27.2.1 (arm64), model Mac16,8
+# rust: rustc 1.100.1 (20ddd0171 2026-11-25)
+# build: cargo build --release -j 2, profile release (opt-level 3, codegen-units 1)
+# java: Temurin-25.0.5.1+2
+# seed: BRISK_SEED=fennick
+# date: 2026-12-18
+# runs: 7 after a warm-up (the median, and the fastest and slowest; BRISK_RUNS)
+# timing: measured on one machine with other programs running; a reader's numbers will differ, the shape should not
+OpenJDK 64-Bit Server VM 25.0.5.1, flags [--add-modules=ALL-DEFAULT]
+new long[4,000,000]: 0.360 ns/op (min 0.141, max 0.387, 7 runs), 8.00 bytes allocated/op
+new Long[4,000,000]: 0.077 ns/op (min 0.061, max 0.090, 7 runs), 4.00 bytes allocated/op
+new Object(): 1.99 ns/op (min 1.78, max 6.12, 7 runs), 16.0 bytes allocated/op
+box into Long[]: 2.34 ns/op (min 1.79, max 5.12, 7 runs), 24.0 bytes allocated/op
+box and drop: 0.249 ns/op (min 0.247, max 0.251, 7 runs), 0.000 bytes allocated/op
+sum long[]: 0.238 ns/op (min 0.235, max 0.250, 7 runs), 0.000 bytes allocated/op
+sum Long[], in order: 0.303 ns/op (min 0.301, max 0.306, 7 runs), 0.000 bytes allocated/op
+sum Long[], shuffled: 2.81 ns/op (min 2.80, max 2.91, 7 runs), 0.000 bytes allocated/op
+sum 11999998000000 every time: yes

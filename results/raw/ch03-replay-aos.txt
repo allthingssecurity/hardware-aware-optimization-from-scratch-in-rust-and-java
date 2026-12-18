@@ -1,0 +1,17 @@
+# command: cargo run -q --release -- replay --bench --store aos day.txt (in code/)
+# machine: Apple M4 Pro, 12 cores (8 P + 4 E), 48 GiB, page 16384 B, line 128 B, macOS 27.2.1 (arm64), model Mac16,8
+# rust: rustc 1.100.1 (20ddd0171 2026-11-25)
+# build: cargo build --release -j 2, profile release (opt-level 3, codegen-units 1)
+# java: Temurin-25.0.5.1+2
+# seed: BRISK_SEED=fennick
+# input: code/lab/out/ch03/day.txt (4290693 bytes, sha256 6cf314cd3719)
+# date: 2026-12-18
+# runs: 7 after a warm-up (the median, and the fastest and slowest; BRISK_RUNS)
+# timing: measured on one machine with other programs running; a reader's numbers will differ, the shape should not
+100,000 ticks: 80,186 quotes, 19,814 trades, 1,480 crossed
+digest a66bc139e9923bdb
+digest aos store a66bc139e9923bdb
+naive replay: 186 ns/op (min 183, max 190, 7 runs), 772 cycles/op, 4141 instructions/op, IPC 5.36
+runs in order, ns per tick: 186 185 187 184 190 188 183
+aos replay: 74.7 ns/op (min 74.5, max 74.9, 7 runs), 311 cycles/op, 1504 instructions/op, IPC 4.84
+runs in order, ns per tick: 74.5 74.5 74.6 74.9 74.9 74.9 74.7

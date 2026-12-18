@@ -1,0 +1,59 @@
+# command: cargo run -q --release --example ch03_byhand -- --answers (in code/)
+# machine: Apple M4 Pro, 12 cores (8 P + 4 E), 48 GiB, page 16384 B, line 128 B, macOS 27.2.1 (arm64), model Mac16,8
+# rust: rustc 1.100.1 (20ddd0171 2026-11-25)
+# build: cargo build --release -j 2, profile release (opt-level 3, codegen-units 1)
+# java: Temurin-25.0.5.1+2
+# seed: BRISK_SEED=fennick
+# date: 2026-12-18
+§3.1 four prices in place: 4 × 8 = 32 bytes, of a 64-byte line
+§3.1 a boxed price: 8 of pointer + 16 of block = 24 bytes; 24 / 8 = 3 times
+§3.1 4,000,000 prices: 32,000,000 bytes in place, 96,000,000 boxed
+§3.1 in order / flat: 0.229 / 0.094 = 2.4; shuffled / in order: 2.33 / 0.229 = 10.2; shuffled / flat = 25
+§3.1 bytes a nanosecond: flat 8 / 0.094 = 85; boxed 24 / 0.229 = 105
+§3.1 shuffled gap: 18,753,728 bytes / 1,048,576 = 18 MiB
+§3.1 IPC 2.82, 3.22, then 0.29 shuffled
+§3.2 size and align: u8 1 1, u32 4 4, u64 8 8
+§3.2 QuoteC (side u8, price u64, qty u32) in order: offsets [0, 8, 16]; 1 + 7 + 8 + 4 + 4 = 24 bytes, 13 of data
+§3.2 largest first (price, qty, side): offsets [0, 8, 12]; 8 + 4 + 1 + 3 = 16 bytes
+§3.2 Tick: 8 + 4 + 4 + 4 + 2 + 1 = 23 bytes of data, rounded up to a multiple of 8: 24
+§3.2 String: pointer 8 + length 8 + capacity 8 = 24
+§3.3 Long: header 12 + long 8 = 20, rounded up to 24
+§3.3 Object: header 12, rounded up to 16
+§3.3 a price in a Long[]: 4 + 24 = 28 bytes; against 8: 3.5 times
+§3.3 4,000,000 prices: long[] 32,000,000 bytes, Long[] with its Longs 112,000,000
+§3.3 shuffled / in order: 2.81 / 0.303 = 9
+§3.3 box and drop, escape analysis off / on: 1.25 / 0.249 = 5 times
+§3.4 Long: 8 + 8 = 16; Object: 8; a price in a Long[]: 4 + 16 = 20
+§3.4 Longs a 64-byte line: 64 / 24 = 2.67, 64 / 16 = 4
+§3.4 in order: 0.303 / 0.259 = 1.17 times; shuffled: 2.81 / 2.37 = 1.19; shuffled / in order, compact: 9
+§3.5 naive heap objects: 5 a tick × 100,000 ticks = 500,000
+§3.5 hot 1 + 1 + 4 + 4 = 10; cold 4 + 8 = 12; store 22 a tick
+§3.5 a pass over 100,000 ticks: structs 24 × 100,000 = 2,400,000 bytes, hot 10 × 100,000 = 1,000,000 bytes; 2.4 times
+§3.5 naive / soa: 182 / 75.6 = 2.4 times; instructions 4,141 − 1,534 = 2,607 fewer
+§3.5 aos / soa replay: 74.7 / 75.6 = 0.99
+§3.5 busy day: 64 × 1,048,576 = 67,108,864 bytes; 67,108,864 / 24 = 2,796,202 ticks (rounded down)
+§3.5 busy day: 2,796,202 ticks × 24 = 67,108,848 bytes; × 10 = 27,962,020
+§3.5 67,108,848 / 1,048,576 = 64 MiB; 27,962,020 / 1,048,576 = 27 MiB
+§3.5 the pass: 24 / 3.57 = 6.7 bytes a ns; 10 / 4.12 = 2.4; soa / aos = 4.12 / 3.57 = 1.15
+§3.5 volume: 0.254 / 0.043 = 5.9 times; 24 / 4 = 6; bytes a ns 24 / 0.254 = 94, 4 / 0.043 = 93
+§3.6 the day as one String: 4,290,693 / 100,000 = 42.9 bytes a tick
+§3.6 store: 1 + 1 + 4 + 4 + 4 + 8 = 22; 42.9 + 22 = 64.9
+§3.6 Tick fields: seq 4 + tsNs 8 + sym 1 + side 1 + price 4 + qty 4 = 22
+§3.6 Tick: 12 + 22 = 34, rounded up to 40; + 4 = 44; 42.9 + 44 = 86.9
+§3.6 escape analysis off: 1,361 − 1,081 = 280 (NaiveReplay); 1,361 − 1,137 = 224 (FlatReplay); 280 − 224 = 56 bytes a tick
+§3.6 naive Tick record: 12 + 8 + 8 + 4 + 2 + 8 + 8 = 50, rounded up to 56
+§3.6 allocation rate: 1,137 bytes / 212 ns = 5.4 bytes a ns = 5.4 GB a second
+§3.6 naive / store: 212 / 89.4 = 2.4; naive / Tick[]: 212 / 93 = 2.3
+§3.7 × naive, row 3: Rust 182 / 75.6 = 2.4; Java 212 / 89.4 = 2.4; against row 1: Rust 178 / 75.6 = 2.4, Java 190 / 89.4 = 2.1
+-- answers --
+G3.1 in order 2.4 times the flat sum; shuffled 10 times in order
+G3.2 long[] 8 bytes a price, Long[] 4 + 24 = 28: 3.5 times; 112,000,000 against 32,000,000 bytes
+G3.3 naive slowest (182); aos and soa within 1 %: 74.7 and 75.6
+3.Y1 int + byte: 12 + 4 + 1 = 17 → 24; compact 8 + 4 + 1 = 13 → 16; 1,000 with references: 28,000 and 20,000 bytes (+ the array's own header)
+3.Y2 price, qty, side: offsets [0, 8, 12], 16 bytes
+3.Y3 notional reads price and qty: 24 / (4 + 4) = 3 times fewer bytes; measured 0.268 / 0.092 = 2.9 times
+ch03-1 24 bytes
+ch03-2 4 + 24 = 28 bytes
+ch03-5 Long 16, a price 4 + 16 = 20 bytes
+ch03-7 10 × 100,000 = 1,000,000 bytes
+ch03-10 1,137 / 212 = 5.4 GB a second

@@ -1,0 +1,16 @@
+# command: cargo run -q --release --example ch03_boxes (in code/)
+# machine: Apple M4 Pro, 12 cores (8 P + 4 E), 48 GiB, page 16384 B, line 128 B, macOS 27.2.1 (arm64), model Mac16,8
+# rust: rustc 1.100.1 (20ddd0171 2026-11-25)
+# build: cargo build --release -j 2, profile release (opt-level 3, codegen-units 1)
+# java: Temurin-25.0.5.1+2
+# seed: BRISK_SEED=fennick
+# date: 2026-12-18
+# runs: 7 after a warm-up (the median, and the fastest and slowest; BRISK_RUNS)
+# timing: measured on one machine with other programs running; a reader's numbers will differ, the shape should not
+4,000,000 prices; size_of u64 8 bytes, size_of Box<u64> 8 bytes
+boxes in the order they were made: the median gap between neighbours' blocks is 16 bytes
+Vec<u64>: 0.094 ns/op (min 0.092, max 0.097, 7 runs), 0.355 cycles/op, 1.00 instructions/op, IPC 2.82
+Vec<Box<u64>>, in order: 0.229 ns/op (min 0.222, max 0.238, 7 runs), 0.932 cycles/op, 3.00 instructions/op, IPC 3.22
+after the shuffle, the median gap is 18,753,728 bytes
+Vec<Box<u64>>, shuffled: 2.33 ns/op (min 2.31, max 2.43, 7 runs), 10.5 cycles/op, 3.00 instructions/op, IPC 0.29
+sum 11999998000000 every time: yes

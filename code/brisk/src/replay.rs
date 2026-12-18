@@ -225,25 +225,78 @@ pub fn replay_in_place(day: &[u8]) -> Result<Summary, String> {
     Ok(summary)
 }
 
-/// `brisk replay [--bench | --background] [--in-place] FILE`: replay a
-/// text tick file and print what it found, then the time and the meter's
-/// counts.
+/// The replays `brisk replay` can run.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Kind {
+    /// Chapter 1's: a `String` a line through `BufReader`.
+    Naive,
+    /// Chapter 2's: each line read where it lies in the day.
+    InPlace,
+    /// Chapter 3's: the day parsed into a `Vec<Tick>`, an array of structs
+    /// (`store.rs`), then replayed from it.
+    Aos,
+    /// Chapter 3's: the day parsed into a struct of arrays, the hot fields
+    /// apart from the cold (`store.rs`), then replayed from it.
+    Soa,
+}
+
+impl Kind {
+    /// The name the bench prints.
+    pub fn name(self) -> &'static str {
+        match self {
+            Kind::Naive => "naive replay",
+            Kind::InPlace => "in-place replay",
+            Kind::Aos => "aos replay",
+            Kind::Soa => "soa replay",
+        }
+    }
+
+    /// Replay the day, held in memory, this way: from its bytes to its
+    /// answer, the parsing included.
+    pub fn run(self, day: &[u8]) -> Result<Summary, String> {
+        use crate::store;
+        match self {
+            Kind::Naive => replay_text(day),
+            Kind::InPlace => replay_in_place(day),
+            Kind::Aos => {
+                Ok(store::replay_aos(&store::load_aos(day)?).summary())
+            }
+            Kind::Soa => {
+                Ok(store::replay_soa(&store::load_soa(day)?).summary())
+            }
+        }
+    }
+}
+
+/// `brisk replay [--bench | --background] [--in-place | --store aos|soa]
+/// FILE`: replay a text tick file and print what it found, then the time
+/// and the meter's counts.
 ///
 /// The file is read into memory first, outside the timer, so the time is
 /// the replay's work and not the disk's. One timed run by default;
 /// `--bench` warms up and times BRISK_RUNS runs (7) for the median;
 /// `--background` asks macOS for the efficient cores instead of the fast
 /// ones, to show what a run there looks like. `--in-place` (chapter 2)
-/// uses `replay_in_place`; with `--bench` it times the naive replay first
-/// and then the in-place one, in the same process.
+/// uses `replay_in_place`; `--store` (chapter 3) parses the day into one
+/// of the stores of `store.rs` and replays from it. With `--bench`, either
+/// is timed after the naive replay, in the same process.
 pub fn main(args: &[String]) -> Result<(), String> {
-    let usage = "usage: brisk replay [--bench | --background] [--in-place] \
-                 FILE (a text file from brisk gen --text)";
-    let (mut mode, mut in_place, mut path) = ("once", false, None);
-    for a in args {
+    let usage = "usage: brisk replay [--bench | --background] \
+                 [--in-place | --store aos|soa] FILE (a text file from \
+                 brisk gen --text)";
+    let (mut mode, mut kind, mut path) = ("once", Kind::Naive, None);
+    let mut it = args.iter();
+    while let Some(a) = it.next() {
         match a.as_str() {
             "--bench" | "--background" if mode == "once" => mode = a,
-            "--in-place" => in_place = true,
+            "--in-place" if kind == Kind::Naive => kind = Kind::InPlace,
+            "--store" if kind == Kind::Naive => {
+                kind = match it.next().map(String::as_str) {
+                    Some("aos") => Kind::Aos,
+                    Some("soa") => Kind::Soa,
+                    _ => return Err("--store takes aos or soa".into()),
+                }
+            }
             p if !p.starts_with("--") && path.is_none() => path = Some(p),
             _ => return Err(usage.into()),
         }
@@ -259,20 +312,14 @@ pub fn main(args: &[String]) -> Result<(), String> {
         ));
     }
     if mode == "--bench" {
-        return bench(path, &bytes, in_place);
+        return bench(path, &bytes, kind);
     }
     if mode == "--background" {
         crate::bench::prefer_efficient_cores();
     } else {
         crate::bench::prefer_fast_cores();
     }
-    let (summary, reading) = crate::meter::measure(|| {
-        if in_place {
-            replay_in_place(&bytes)
-        } else {
-            replay_text(&bytes[..])
-        }
-    });
+    let (summary, reading) = crate::meter::measure(|| kind.run(&bytes));
     let summary = summary.map_err(|e| format!("{path}: {e}"))?;
     print_counts(&summary);
     print!("{}", summary.table());
@@ -288,19 +335,23 @@ pub fn main(args: &[String]) -> Result<(), String> {
 }
 
 /// `brisk replay --bench FILE`: one replay to check the answer, then the
-/// bench (a warm-up and 7 timed runs) on the same bytes. With `in_place`,
-/// the in-place replay is checked against the same answer and timed
-/// after the naive one.
-fn bench(path: &str, bytes: &[u8], in_place: bool) -> Result<(), String> {
+/// bench (a warm-up and 7 timed runs) on the same bytes. With another
+/// `kind`, that replay is checked against the same answer and timed after
+/// the naive one.
+fn bench(path: &str, bytes: &[u8], kind: Kind) -> Result<(), String> {
     let summary = replay_text(bytes).map_err(|e| format!("{path}: {e}"))?;
     print_counts(&summary);
     println!("digest {:016x}", summary.digest());
-    if in_place {
-        let fast =
-            replay_in_place(bytes).map_err(|e| format!("{path}: {e}"))?;
-        println!("digest in place {:016x}", fast.digest());
+    if kind != Kind::Naive {
+        let fast = kind.run(bytes).map_err(|e| format!("{path}: {e}"))?;
+        let label = match kind {
+            Kind::InPlace => "in place",
+            Kind::Aos => "aos store",
+            _ => "soa store",
+        };
+        println!("digest {label} {:016x}", fast.digest());
         if fast != summary {
-            return Err("the in-place replay's answer differs".into());
+            return Err(format!("the {}'s answer differs", kind.name()));
         }
     }
     let ticks = summary.ticks;
@@ -309,9 +360,9 @@ fn bench(path: &str, bytes: &[u8], in_place: bool) -> Result<(), String> {
         replay_text(black_box(bytes)).map(|s| s.ticks)
     });
     print_report(&report, ticks);
-    if in_place {
-        let report = bench.run_unflagged("in-place replay", ticks, || {
-            replay_in_place(black_box(bytes)).map(|s| s.ticks)
+    if kind != Kind::Naive {
+        let report = bench.run_unflagged(kind.name(), ticks, || {
+            kind.run(black_box(bytes)).map(|s| s.ticks)
         });
         print_report(&report, ticks);
     }
@@ -417,6 +468,13 @@ mod tests {
         let v: Vec<String> = words(&["--fast", "day.txt"]);
         assert!(main(&v).unwrap_err().starts_with("usage"));
         let v: Vec<String> = words(&["no-such-file.txt"]);
+        assert!(main(&v).unwrap_err().starts_with("no-such-file.txt: "));
+        // chapter 3: --store takes a shape, and only one replay at a time
+        let v: Vec<String> = words(&["--store", "xyz", "day.txt"]);
+        assert_eq!(main(&v).unwrap_err(), "--store takes aos or soa");
+        let v: Vec<String> = words(&["--in-place", "--store", "soa", "d"]);
+        assert!(main(&v).unwrap_err().starts_with("usage"));
+        let v: Vec<String> = words(&["--store", "soa", "no-such-file.txt"]);
         assert!(main(&v).unwrap_err().starts_with("no-such-file.txt: "));
     }
 

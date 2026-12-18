@@ -1,0 +1,21 @@
+# command: java java/FlatReplay.java code/day.txt (in the book's folder)
+# machine: Apple M4 Pro, 12 cores (8 P + 4 E), 48 GiB, page 16384 B, line 128 B, macOS 27.2.1 (arm64), model Mac16,8
+# rust: rustc 1.100.1 (20ddd0171 2026-11-25)
+# build: cargo build --release -j 2, profile release (opt-level 3, codegen-units 1)
+# java: Temurin-25.0.5.1+2
+# seed: BRISK_SEED=fennick
+# input: code/lab/out/ch03/day.txt (4290693 bytes, sha256 6cf314cd3719)
+# date: 2026-12-18
+# runs: 7 after a warm-up (the median, and the fastest and slowest; BRISK_RUNS)
+# timing: measured on one machine with other programs running; a reader's numbers will differ, the shape should not
+OpenJDK 64-Bit Server VM 25.0.5.1, flags [--add-modules=ALL-DEFAULT]
+digest a66bc139e9923bdb (naive)
+digest a66bc139e9923bdb (in place)
+digest a66bc139e9923bdb (Tick[])
+digest a66bc139e9923bdb (store)
+naive replay: 212 ns/op (min 200, max 294, 7 runs), 1137 bytes allocated/op
+in-place replay: 216 ns/op (min 191, max 300, 7 runs), 1179 bytes allocated/op
+Tick[] replay: 93.0 ns/op (min 91.0, max 94.1, 7 runs), 86.9 bytes allocated/op
+store replay: 89.4 ns/op (min 88.7, max 90.7, 7 runs), 64.9 bytes allocated/op
+pass over Tick[]: 4.61 ns/op (min 4.02, max 5.31, 7 runs), 0.006 bytes allocated/op
+pass over store: 4.13 ns/op (min 4.07, max 4.34, 7 runs), 0.006 bytes allocated/op

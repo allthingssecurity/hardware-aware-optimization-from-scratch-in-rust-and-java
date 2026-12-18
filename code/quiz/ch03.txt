@@ -1,0 +1,139 @@
+# Chapter 3, "Where your objects live": the questions `brisk quiz ch03` asks.
+# By-hand answers come from code/brisk/examples/ch03_byhand.rs
+# (-- --answers); measured ratios from the results/raw/ch03-*.txt files
+# named in `from:`, on an M4 Pro Mac. No time is ever an answer.
+
+id: ch03-1
+ask: A struct holds a u8, then a u64, then a u32, laid out in the order
+  written (#[repr(C)]). How many bytes is it, padding included?
+hint: Each field starts at a multiple of its own alignment: 1, 8 and 4.
+hint: The u8 at 0; the u64 cannot start at 1, so it starts at 8; the u32 at
+  16 takes 16 to 19. The whole size is a multiple of the largest alignment, 8.
+answer: 24 bytes: 1 + 7 of padding + 8 + 4 + 4 of padding = 24, of which 13
+  hold data. Rust's own order (u64, u32, u8) needs only 16.
+accept: number 24
+from: code/brisk/examples/ch03_byhand.rs
+skill: I can work out a struct's size from its fields' sizes and alignments, padding included.
+
+id: ch03-2
+ask: With JDK 25's defaults (12-byte headers, 4-byte references), how many
+  bytes does one price cost in a Long[], counting the reference in the array
+  and the Long it points to?
+hint: A Long is a header and one 8-byte long, rounded up to a multiple of 8.
+hint: 12 + 8 = 20, rounded up to 24. Then add the array's 4-byte reference.
+answer: 28 bytes: the Long is 12 + 8 = 20, rounded up to 24, and its slot in
+  the array holds a 4-byte compressed reference; 24 + 4 = 28, against 8 in a
+  long[].
+accept: number 28
+from: code/brisk/examples/ch03_byhand.rs
+skill: I can count the bytes a boxed value costs in Java: header, field, padding and reference.
+
+id: ch03-3
+ask: Tom says a Long[] is "the same numbers with methods on". In one line:
+  why does a Long[] of prices take more memory than a long[] of the same
+  prices?
+hint: What does each slot of a Long[] hold, and where is the number?
+hint: Every object on the heap starts with something the long[] does not have.
+answer: Each slot holds a reference to a separate Long object, and every
+  object carries a 12-byte header (and padding) in front of its 8-byte number:
+  28 bytes a price against 8.
+accept: words header|reference|pointer|object|box|indirection
+from: results/raw/ch03-java-boxes.txt
+skill: I can say why an array of Long takes more memory than an array of long.
+
+id: ch03-4
+ask: A loop boxes each long into a Long, calls hashCode on it and never stores
+  it. In the book's run on JDK 25 with the default settings, how many bytes
+  did it allocate a price?
+  (a) 24.0, one Long each time
+  (b) 0.000: the JIT allocated nothing
+  (c) 16.0, a Long with its header dropped
+hint: Where can that Long be seen from, once the loop body ends?
+hint: C2 checks whether a new object ever leaves the method that made it.
+answer: (b), 0.000 bytes: escape analysis proved the Long never left the loop,
+  so C2 kept its value in a register and allocated nothing. With
+  -XX:-DoEscapeAnalysis the same loop allocated 24.0 bytes a price.
+accept: choice b
+from: results/raw/ch03-java-boxes.txt
+skill: I can predict when the JIT removes a box (escape analysis) and check it with the allocation counter.
+
+id: ch03-5
+ask: With -XX:+UseCompactObjectHeaders on JDK 25 the header is 8 bytes. How
+  many bytes is a Long now, and how many does a price cost in a Long[]?
+hint: Header plus the 8-byte long, then round up to a multiple of 8.
+hint: 8 + 8 = 16 needs no rounding; add the 4-byte reference.
+answer: A Long is 16 bytes (8 + 8), so a price costs 16 + 4 = 20 bytes in a
+  Long[], down from 28.
+accept: number 20
+from: code/brisk/examples/ch03_byhand.rs
+skill: I can work out what compact object headers save on a small object.
+
+id: ch03-6
+ask: Four million Box<u64> are summed in the order they were made, then
+  summed again after the vector of boxes is shuffled (no box moves; only the
+  pointers' order changes). In the book's run, the shuffled sum was:
+  (a) about as fast as in order, the same bytes are read
+  (b) about 2 times slower
+  (c) about 10 times slower
+hint: In order, the blocks lie in memory in the order the loop reads them.
+hint: After the shuffle, can the prefetcher guess the next block's line?
+answer: (c): 0.229 ns a price in order, 2.33 shuffled, about 10 times slower.
+  The blocks no longer lie in the order the loop reads them, so each one is in
+  a line nobody fetched ahead.
+accept: choice c
+from: results/raw/ch03-boxes.txt
+skill: I can predict how much a pointer costs when what it points to lies in order, and when it does not.
+
+id: ch03-7
+ask: brisk's store keeps each tick's hot fields, sym (1 byte), side (1 byte),
+  price (4 bytes) and qty (4 bytes), apart from its cold ones, seq (4 bytes)
+  and ts_ns (8 bytes). How many bytes does a pass over the hot fields read for
+  the day's 100,000 ticks?
+hint: Add up the hot fields' sizes for one tick.
+hint: 1 + 1 + 4 + 4 = 10 bytes a tick, times 100,000.
+answer: 1,000,000 bytes: 10 bytes a tick × 100,000 ticks, against 2,400,000
+  for the 24-byte array of structs.
+accept: number 1000000
+from: code/brisk/examples/ch03_byhand.rs
+skill: I can count the bytes a pass reads from an array of structs and from a struct of arrays.
+
+id: ch03-8
+ask: The replay from the struct of arrays reads 10 bytes a tick; from the
+  array of structs, 24. In the book's runs, how did the two compare?
+  (a) the struct of arrays was about 2.4 times faster
+  (b) about the same speed
+  (c) the struct of arrays was 2 times slower
+hint: The pass over the structs moves 24 bytes a tick in about 3.6 ns. The
+  volume question moved about 94 bytes a nanosecond. Is the pass short of bytes?
+hint: Compare the volume question, which reads one field and does nothing else.
+answer: (b): the two replays were within about 1 % of each other, and in the
+  pass alone the struct of arrays was even a little slower. The pass is not
+  short of bytes, so reading fewer did not help it; the one-field volume
+  question, which is, ran about 6 times faster from the struct of arrays.
+accept: choice b
+from: results/raw/ch03-store.txt
+skill: I can tell from a measurement whether a loop is limited by the bytes it reads.
+
+id: ch03-9
+ask: brisk's replay from the store ran 2.4 times faster than the naive one,
+  with the same digest. Where did the time go? One line.
+hint: Count what the naive replay made on the heap for every tick.
+hint: A String a line, a Vec of fields, a Vec for the time, the symbol twice.
+answer: The naive replay made and freed five heap objects a tick and hashed
+  each symbol; the store reads every field where it lies, numbers the symbol
+  and keeps the books in arrays of eight, so the allocations and the hashing
+  are gone.
+accept: words alloc|heap|object|string|hash|copy|copies|box
+from: results/raw/ch03-replay.txt
+skill: I can count the heap objects a loop makes per item and say what removing them saves.
+
+id: ch03-10
+ask: Tom's naive Java replay allocated 1,137 bytes a tick and took 212 ns a
+  tick. At what rate, in GB a second, did it allocate?
+hint: A byte a nanosecond is a GB a second.
+hint: 1,137 / 212.
+answer: 5.4 GB a second: 1,137 bytes / 212 ns = 5.4 bytes a nanosecond, all of
+  it short-lived, for the garbage collector to clear again.
+accept: number 5.4 ±0.2
+from: code/brisk/examples/ch03_byhand.rs
+skill: I can turn bytes allocated per item and time per item into an allocation rate.

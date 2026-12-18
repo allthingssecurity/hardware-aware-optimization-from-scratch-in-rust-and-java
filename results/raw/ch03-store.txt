@@ -1,0 +1,21 @@
+# command: cargo run -q --release --example ch03_store (in code/)
+# machine: Apple M4 Pro, 12 cores (8 P + 4 E), 48 GiB, page 16384 B, line 128 B, macOS 27.2.1 (arm64), model Mac16,8
+# rust: rustc 1.100.1 (20ddd0171 2026-11-25)
+# build: cargo build --release -j 2, profile release (opt-level 3, codegen-units 1)
+# java: Temurin-25.0.5.1+2
+# seed: BRISK_SEED=fennick
+# date: 2026-12-18
+# runs: 7 after a warm-up (the median, and the fastest and slowest; BRISK_RUNS)
+# timing: measured on one machine with other programs running; a reader's numbers will differ, the shape should not
+100,000 ticks: array of structs 2,400,000 bytes, hot arrays 1,000,000 bytes, same answer: yes
+pass, aos, 100,000: 3.58 ns/op (min 3.31, max 4.46, 7 runs), 10.9 cycles/op, 26.9 instructions/op, IPC 2.48
+pass, soa, 100,000: 4.80 ns/op (min 4.43, max 5.22, 7 runs), 14.9 cycles/op, 25.7 instructions/op, IPC 1.73
+volume, aos, 100,000: 0.234 ns/op (min 0.234, max 0.237, 7 runs), 0.796 cycles/op, 2.82 instructions/op, IPC 3.54
+volume, soa, 100,000: 0.045 ns/op (min 0.045, max 0.045, 7 runs), 0.166 cycles/op, 0.817 instructions/op, IPC 4.91
+volume 105018800
+2,796,202 ticks: array of structs 67,108,848 bytes, hot arrays 27,962,020 bytes, same answer: yes
+pass, aos, 2,796,202: 3.57 ns/op (min 3.55, max 3.58, 7 runs), 15.0 cycles/op, 26.9 instructions/op, IPC 1.80
+pass, soa, 2,796,202: 4.12 ns/op (min 4.02, max 4.14, 7 runs), 17.4 cycles/op, 25.7 instructions/op, IPC 1.47
+volume, aos, 2,796,202: 0.254 ns/op (min 0.249, max 0.261, 7 runs), 1.08 cycles/op, 2.75 instructions/op, IPC 2.55
+volume, soa, 2,796,202: 0.043 ns/op (min 0.035, max 0.047, 7 runs), 0.177 cycles/op, 0.752 instructions/op, IPC 4.25
+volume 2935943700

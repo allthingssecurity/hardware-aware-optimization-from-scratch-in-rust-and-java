@@ -1,0 +1,15 @@
+# command: cargo run -q --release --example ch03_layout (in code/)
+# machine: Apple M4 Pro, 12 cores (8 P + 4 E), 48 GiB, page 16384 B, line 128 B, macOS 27.2.1 (arm64), model Mac16,8
+# rust: rustc 1.100.1 (20ddd0171 2026-11-25)
+# build: cargo build --release -j 2, profile release (opt-level 3, codegen-units 1)
+# java: Temurin-25.0.5.1+2
+# seed: BRISK_SEED=fennick
+# date: 2026-12-18
+u8        size  1 bytes, align 1
+u32       size  4 bytes, align 4
+u64       size  8 bytes, align 8
+Box<u64>  size  8 bytes, align 8
+String    size 24 bytes, align 8
+QuoteC  (repr(C)): size 24 bytes; side at 0, price at 8, qty at 16
+Quote   (Rust):    size 16 bytes; side at 12, price at 0, qty at 8
+brisk's Tick:      size 24 bytes; ts_ns at 0, seq at 8, price at 12, qty at 16, sym at 20, side at 22

@@ -15,6 +15,8 @@
 //!   chapter 1 times;
 //! - `memory` (chapter 2): walks through memory that time one load: the
 //!   pointer chase, a strided sum, one node per page;
+//! - `store`: the day held in memory with no heap object a tick, as an
+//!   array of structs or a struct of arrays (chapter 3);
 //! - `quiz`: the offline tutor (`brisk quiz chNN`);
 //! - `sys`: the C functions above, declared by hand.
 //!
@@ -29,6 +31,7 @@ pub mod memory;
 pub mod meter;
 pub mod quiz;
 pub mod replay;
+pub mod store;
 pub mod sys;
 pub mod ticks;
 

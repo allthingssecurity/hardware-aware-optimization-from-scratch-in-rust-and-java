@@ -1,0 +1,105 @@
+# command: the Linux check of chapter 03: sh code/tools/brisk-check.sh, sh code/ch03-where-your-objects-live/run.sh, the chapter's commands (in a Lima VM on the M4 Pro Mac: no counters)
+# machine: aarch64, 4 cores, 3 GiB, page 4096 B, line 64 B, Ubuntu 26.04 LTS, Linux 7.0.0-28-generic (aarch64)
+# rust: rustc 1.100.1 (20ddd0171 2026-11-25)
+# build: cargo build --release -j 2, profile release (opt-level 3, codegen-units 1)
+# java: Temurin-25.0.5.1+2
+# seed: BRISK_SEED=fennick
+# date: 2026-12-18
+# runs: 7 after a warm-up (the median, and the fastest and slowest; BRISK_RUNS)
+# timing: measured on one machine with other programs running; a reader's numbers will differ, the shape should not
+# tag: ch03, refreshed with main's scripts, results and text (code/tools/retag.sh), and the Linux fixes
+# perf_event_paranoid: 2; event sources: breakpoint kprobe software tracepoint uprobe 
+
+brisk-check: brisk 0.3.0: builds clean, std only, 52 tests pass (rustc 1.100.1), 7 Java files compile (Temurin-25.0.5.1+2)
+by-hand: byhand: same as the tag's (52 lines)
+quiz: quiz key exit 0, 10 questions
+run.sh: ch03: all runs match the book (results/raw/ch03-*.txt)
+
+# the lines of results/raw/ch03-*.txt that came out different on this machine (headers aside);
+# the book's own lines are in the files themselves
+== ch03-boxes.txt
+boxes in the order they were made: the median gap between neighbours' blocks is 32 bytes
+Vec<u64>: 0.088 ns/op (min 0.083, max 0.091, 7 runs)
+Vec<Box<u64>>, in order: 0.388 ns/op (min 0.383, max 0.392, 7 runs)
+after the shuffle, the median gap is 37,505,920 bytes
+Vec<Box<u64>>, shuffled: 3.11 ns/op (min 3.10, max 3.14, 7 runs)
+== ch03-java-boxes-compact.txt
+new long[4,000,000]: 1.02 ns/op (min 0.864, max 1.15, 7 runs), 8.00 bytes allocated/op
+new Long[4,000,000]: 0.526 ns/op (min 0.508, max 0.579, 7 runs), 4.00 bytes allocated/op
+new Object(): 2.66 ns/op (min 2.55, max 11.7, 7 runs), 8.00 bytes allocated/op
+box into Long[]: 6.86 ns/op (min 3.17, max 13.0, 7 runs), 16.0 bytes allocated/op
+box and drop: 0.253 ns/op (min 0.251, max 0.262, 7 runs), 0.000 bytes allocated/op
+sum long[]: 0.250 ns/op (min 0.243, max 0.269, 7 runs), 0.000 bytes allocated/op
+sum Long[], in order: 0.264 ns/op (min 0.260, max 0.277, 7 runs), 0.000 bytes allocated/op
+sum Long[], shuffled: 3.62 ns/op (min 3.55, max 3.68, 7 runs), 0.000 bytes allocated/op
+== ch03-java-boxes.txt
+new long[4,000,000]: 0.966 ns/op (min 0.868, max 1.17, 7 runs), 8.00 bytes allocated/op
+new Long[4,000,000]: 0.479 ns/op (min 0.442, max 0.650, 7 runs), 4.00 bytes allocated/op
+new Object(): 8.44 ns/op (min 3.14, max 13.3, 7 runs), 16.0 bytes allocated/op
+box into Long[]: 12.8 ns/op (min 9.58, max 25.8, 7 runs), 24.0 bytes allocated/op
+box and drop: 0.251 ns/op (min 0.249, max 0.642, 7 runs), 0.000 bytes allocated/op
+sum long[]: 0.247 ns/op (min 0.239, max 0.258, 7 runs), 0.000 bytes allocated/op
+sum Long[], in order: 0.351 ns/op (min 0.349, max 0.359, 7 runs), 0.000 bytes allocated/op
+sum Long[], shuffled: 3.61 ns/op (min 3.60, max 3.64, 7 runs), 0.000 bytes allocated/op
+== ch03-java-naive-bytes.txt
+NaiveReplay, run 1: naive replay: 187 ns/op (min 184, max 188, 7 runs), 1137 bytes allocated/op
+NaiveReplay, run 2: naive replay: 188 ns/op (min 187, max 197, 7 runs), 1137 bytes allocated/op
+NaiveReplay, run 3: naive replay: 188 ns/op (min 187, max 189, 7 runs), 1137 bytes allocated/op
+NaiveReplay, run 4: naive replay: 187 ns/op (min 186, max 193, 7 runs), 1137 bytes allocated/op
+NaiveReplay, run 5: naive replay: 195 ns/op (min 194, max 197, 7 runs), 1137 bytes allocated/op
+NaiveReplay, run 6: naive replay: 198 ns/op (min 191, max 200, 7 runs), 1137 bytes allocated/op
+FlatReplay, run 1: naive replay: 203 ns/op (min 196, max 207, 7 runs), 1137 bytes allocated/op
+FlatReplay, run 2: naive replay: 201 ns/op (min 198, max 203, 7 runs), 1137 bytes allocated/op
+FlatReplay, run 3: naive replay: 201 ns/op (min 199, max 202, 7 runs), 1137 bytes allocated/op
+FlatReplay, run 4: naive replay: 208 ns/op (min 204, max 212, 7 runs), 1137 bytes allocated/op
+FlatReplay, run 5: naive replay: 207 ns/op (min 202, max 210, 7 runs), 1137 bytes allocated/op
+FlatReplay, run 6: naive replay: 201 ns/op (min 196, max 202, 7 runs), 1137 bytes allocated/op
+== ch03-java-noescape.txt
+new long[4,000,000]: 0.965 ns/op (min 0.855, max 1.16, 7 runs), 8.00 bytes allocated/op
+new Long[4,000,000]: 0.482 ns/op (min 0.478, max 0.487, 7 runs), 4.00 bytes allocated/op
+new Object(): 8.49 ns/op (min 6.17, max 9.65, 7 runs), 16.0 bytes allocated/op
+box into Long[]: 10.1 ns/op (min 9.61, max 17.6, 7 runs), 24.0 bytes allocated/op
+box and drop: 3.80 ns/op (min 3.30, max 3.91, 7 runs), 24.0 bytes allocated/op
+sum long[]: 0.255 ns/op (min 0.253, max 0.264, 7 runs), 0.000 bytes allocated/op
+sum Long[], in order: 0.460 ns/op (min 0.454, max 0.468, 7 runs), 0.000 bytes allocated/op
+sum Long[], shuffled: 4.33 ns/op (min 4.32, max 4.37, 7 runs), 0.000 bytes allocated/op
+== ch03-java-replay-noescape.txt
+naive replay: 221 ns/op (min 221, max 226, 7 runs), 1361 bytes allocated/op
+runs in order, ns per tick: 222 221 221 224 226 221 221
+naive replay: 229 ns/op (min 226, max 231, 7 runs), 1361 bytes allocated/op
+in-place replay: 221 ns/op (min 218, max 233, 7 runs), 1403 bytes allocated/op
+Tick[] replay: 83.2 ns/op (min 81.5, max 89.9, 7 runs), 86.9 bytes allocated/op
+store replay: 83.1 ns/op (min 81.9, max 91.0, 7 runs), 64.9 bytes allocated/op
+pass over Tick[]: 2.59 ns/op (min 2.59, max 2.60, 7 runs), 0.006 bytes allocated/op
+pass over store: 4.23 ns/op (min 4.15, max 4.25, 7 runs), 0.006 bytes allocated/op
+== ch03-java-replay.txt
+naive replay: 214 ns/op (min 210, max 215, 7 runs), 1137 bytes allocated/op
+in-place replay: 202 ns/op (min 199, max 204, 7 runs), 1179 bytes allocated/op
+Tick[] replay: 81.0 ns/op (min 80.7, max 81.5, 7 runs), 86.9 bytes allocated/op
+store replay: 79.9 ns/op (min 79.6, max 80.5, 7 runs), 64.9 bytes allocated/op
+pass over Tick[]: 3.75 ns/op (min 3.70, max 3.79, 7 runs), 0.006 bytes allocated/op
+pass over store: 3.40 ns/op (min 3.34, max 3.41, 7 runs), 0.006 bytes allocated/op
+== ch03-replay-aos.txt
+naive replay: 162 ns/op (min 160, max 163, 7 runs)
+runs in order, ns per tick: 160 161 162 163 162 162 163
+aos replay: 77.2 ns/op (min 76.3, max 77.7, 7 runs)
+runs in order, ns per tick: 77.4 76.3 76.7 77.7 77.2 77.0 77.4
+== ch03-replay.txt
+naive replay: 168 ns/op (min 168, max 172, 7 runs)
+runs in order, ns per tick: 168 172 168 168 168 168 170
+soa replay: 75.0 ns/op (min 74.4, max 75.4, 7 runs)
+runs in order, ns per tick: 75.0 74.4 74.5 75.1 75.2 75.0 75.4
+== ch03-store.txt
+pass, aos, 100,000: 3.03 ns/op (min 3.00, max 3.38, 7 runs)
+pass, soa, 100,000: 2.73 ns/op (min 2.27, max 3.49, 7 runs)
+volume, aos, 100,000: 0.257 ns/op (min 0.256, max 0.376, 7 runs)
+volume, soa, 100,000: 0.048 ns/op (min 0.044, max 0.048, 7 runs)
+pass, aos, 2,796,202: 3.77 ns/op (min 3.71, max 3.83, 7 runs)
+pass, soa, 2,796,202: 3.62 ns/op (min 3.59, max 3.69, 7 runs)
+volume, aos, 2,796,202: 0.267 ns/op (min 0.263, max 0.273, 7 runs)
+volume, soa, 2,796,202: 0.041 ns/op (min 0.036, max 0.050, 7 runs)
+== ch03-table.txt
+| 3 | no object per tick: a store of hot and cold arrays | 75.0 | 2.2 | 79.9 | 2.7 |
+== ch03-test.txt
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s

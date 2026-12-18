@@ -1,0 +1,27 @@
+# command: java -XX:-DoEscapeAnalysis java/NaiveReplay.java code/day.txt; java -XX:-DoEscapeAnalysis java/FlatReplay.java code/day.txt (in the book's folder)
+# machine: Apple M4 Pro, 12 cores (8 P + 4 E), 48 GiB, page 16384 B, line 128 B, macOS 27.2.1 (arm64), model Mac16,8
+# rust: rustc 1.100.1 (20ddd0171 2026-11-25)
+# build: cargo build --release -j 2, profile release (opt-level 3, codegen-units 1)
+# java: Temurin-25.0.5.1+2
+# seed: BRISK_SEED=fennick
+# input: code/lab/out/ch03/day.txt (4290693 bytes, sha256 6cf314cd3719)
+# date: 2026-12-18
+# runs: 7 after a warm-up (the median, and the fastest and slowest; BRISK_RUNS)
+# timing: measured on one machine with other programs running; a reader's numbers will differ, the shape should not
+OpenJDK 64-Bit Server VM 25.0.5.1, flags [-XX:-DoEscapeAnalysis, --add-modules=ALL-DEFAULT]
+warm-up: 20 replays, then 7 timed
+100,000 ticks: 80,186 quotes, 19,814 trades, 1,480 crossed
+digest a66bc139e9923bdb
+naive replay: 262 ns/op (min 253, max 383, 7 runs), 1361 bytes allocated/op
+runs in order, ns per tick: 383 256 253 275 296 262 255
+OpenJDK 64-Bit Server VM 25.0.5.1, flags [-XX:-DoEscapeAnalysis, --add-modules=ALL-DEFAULT]
+digest a66bc139e9923bdb (naive)
+digest a66bc139e9923bdb (in place)
+digest a66bc139e9923bdb (Tick[])
+digest a66bc139e9923bdb (store)
+naive replay: 218 ns/op (min 208, max 288, 7 runs), 1361 bytes allocated/op
+in-place replay: 200 ns/op (min 197, max 224, 7 runs), 1403 bytes allocated/op
+Tick[] replay: 85.0 ns/op (min 84.6, max 86.6, 7 runs), 86.9 bytes allocated/op
+store replay: 84.3 ns/op (min 83.8, max 84.7, 7 runs), 64.9 bytes allocated/op
+pass over Tick[]: 3.97 ns/op (min 3.88, max 4.07, 7 runs), 0.006 bytes allocated/op
+pass over store: 4.26 ns/op (min 4.20, max 4.35, 7 runs), 0.006 bytes allocated/op
