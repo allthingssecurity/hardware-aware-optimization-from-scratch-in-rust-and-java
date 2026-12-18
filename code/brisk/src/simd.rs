@@ -259,17 +259,34 @@ pub fn load_each(
     day: &[u8],
     mut each: impl FnMut(&Tick),
 ) -> Result<Store, String> {
+    let mut store = Store::default();
+    let mut seps = Vec::with_capacity(day.len() / 6);
+    each_tick(day, &mut seps, |tick| {
+        store.push(tick);
+        each(tick);
+        true
+    })?;
+    Ok(store)
+}
+
+/// The loop of `load`, with no store: every comma and line end of `day`
+/// found first (into `seps`, which the caller may reuse), then each line
+/// parsed and handed to `each`, which returns false to stop early
+/// (chapter 7: the ring's producers hand each tick on as they parse it).
+pub fn each_tick(
+    day: &[u8],
+    seps: &mut Vec<u32>,
+    mut each: impl FnMut(&Tick) -> bool,
+) -> Result<(), String> {
     let text =
         std::str::from_utf8(day).map_err(|e| format!("not text: {e}"))?;
-    let mut seps = Vec::with_capacity(day.len() / 6);
-    separators(day, &mut seps);
+    separators(day, seps);
     if !day.ends_with(b"\n") {
         seps.push(day.len() as u32); // the last line, with no line end
     }
-    let mut store = Store::default();
     let (mut start, mut line_no) = (0, 0);
     let (mut commas, mut n) = ([0usize; 5], 0);
-    for &p in &seps {
+    for &p in seps.iter() {
         let p = p as usize;
         if p < day.len() && day[p] == b',' {
             if n < 5 {
@@ -301,12 +318,13 @@ pub fn load_each(
                 parse_tick(line)
             };
             let tick = tick.map_err(|e| format!("line {line_no}: {e}"))?;
-            store.push(&tick);
-            each(&tick);
+            if !each(&tick) {
+                return Ok(());
+            }
         }
         (start, n) = (p + 1, 0);
     }
-    Ok(store)
+    Ok(())
 }
 
 #[cfg(test)]

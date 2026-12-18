@@ -1,0 +1,22 @@
+# command: the running table after chapter 7, from ch06-table.txt, ch07-replay.txt and ch07-java-replay.txt
+# machine: Apple M4 Pro, 12 cores (8 P + 4 E), 48 GiB, page 16384 B, line 128 B, macOS 27.2.1 (arm64), model Mac16,8
+# rust: rustc 1.100.1 (20ddd0171 2026-11-25)
+# build: cargo build --release -j 2, profile release (opt-level 3, codegen-units 1)
+# java: Temurin-25.0.5.1+2
+# seed: BRISK_SEED=fennick
+# date: 2026-12-18
+# runs: 7 after a warm-up (the median, and the fastest and slowest; BRISK_RUNS)
+# timing: measured on one machine with other programs running; a reader's numbers will differ, the shape should not
+# ns per tick: the median of the runs after a warm-up, 100,000 ticks of day.txt (4,290,693 bytes)
+# x naive: rows 1 to 6 as chapter 6 left them; row 7's is this run's naive median divided by its ring replay's (mine 0.75)
+# (Rust: naive 186, 4 threads padded 14.1, rings 12.5;
+#  Java: naive 220, 4 threads padded 22.8, rings 26.7)
+| Ch | What changed | Rust ns/tick | × naive | Java ns/tick | × naive |
+|---|---|---|---|---|---|
+| 1 | the naive replay | 178 | 1.0 | 190 | 1.0 |
+| 2 | the reader reads the day in place | 184 | 1.03 | 193 | 1.06 |
+| 3 | no object per tick: a store of hot and cold arrays | 75.6 | 2.4 | 89.4 | 2.4 |
+| 4 | instrument and kind looked up, the book's side a select | 65.7 | 2.8 | 79.3 | 2.5 |
+| 5 | commas and line ends found 16 bytes at a time | 48.0 | 3.8 | 72.4 | 2.7 |
+| 6 | the parse on 4 threads, each counting on its own 128-byte block | 14.5 | 12.6 | 21.9 | 8.7 |
+| 7 | the day dealt to 4 threads in slices, three joined to the book by rings | 12.5 | 14.9 | 26.7 | 8.2 |

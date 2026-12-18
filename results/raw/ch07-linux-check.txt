@@ -1,0 +1,138 @@
+# command: the Linux check of chapter 07: sh code/tools/brisk-check.sh, sh code/ch07-a-ring-between-two-threads/run.sh, the chapter's commands (in a Lima VM on the M4 Pro Mac: no counters)
+# machine: aarch64, 4 cores, 3 GiB, page 4096 B, line 64 B, Ubuntu 26.04 LTS, Linux 7.0.0-28-generic (aarch64)
+# rust: rustc 1.100.1 (20ddd0171 2026-11-25)
+# build: cargo build --release -j 2, profile release (opt-level 3, codegen-units 1)
+# java: Temurin-25.0.5.1+2
+# seed: BRISK_SEED=fennick
+# date: 2026-12-18
+# runs: 7 after a warm-up (the median, and the fastest and slowest; BRISK_RUNS)
+# timing: measured on one machine with other programs running; a reader's numbers will differ, the shape should not
+# tag: ch07, refreshed with main's scripts, results and text (code/tools/retag.sh), and the Linux fixes
+# perf_event_paranoid: 2; event sources: breakpoint kprobe software tracepoint uprobe 
+
+brisk-check: brisk 0.7.0: builds clean, std only, 78 tests pass (rustc 1.100.1), 16 Java files compile (Temurin-25.0.5.1+2)
+by-hand: byhand: same as the tag's (51 lines)
+quiz: quiz key exit 0, 8 questions
+run.sh: ch07: all runs match the book (results/raw/ch07-*.txt)
+
+# the lines of results/raw/ch07-*.txt that came out different on this machine (headers aside);
+# the book's own lines are in the files themselves
+== ch07-asm.txt
+    cbz	x0, 9f38 <ch07_litmus::writer::<false>+0x24>
+    mov	w9, #0x1                   	// #1
+    adrp	x8, 70000 <__dso_handle>
+    add	x8, x8, #0xb00
+    subs	x0, x0, #0x1
+    str	x9, [x8, #128]
+    b.ne	9f24 <ch07_litmus::writer::<false>+0x10>  // b.any
+    cbz	x0, 9f64 <ch07_litmus::writer::<true>+0x28>
+    mov	w9, #0x1                   	// #1
+    adrp	x8, 70000 <__dso_handle>
+    add	x8, x8, #0xb00
+    add	x10, x8, #0x80
+    subs	x0, x0, #0x1
+    stlr	x9, [x10]
+    b.ne	9f4c <ch07_litmus::writer::<true>+0x10>  // b.any
+    mov	x1, xzr
+    mov	x8, xzr
+    adrp	x9, 70000 <__dso_handle>
+    add	x9, x9, #0xb00
+    ldr	x10, [x9, #128]
+    cinc	x1, x1, cc	// cc = lo, ul, last
+    b.ne	9eb8 <ch07_litmus::reader::<false>+0x10>  // b.any
+    mov	x1, xzr
+    mov	x8, xzr
+    adrp	x9, 70000 <__dso_handle>
+    add	x9, x9, #0xb00
+    add	x10, x9, #0x80
+    ldar	x10, [x10]
+    ldr	x11, [x9]
+    cinc	x1, x1, cc	// cc = lo, ul, last
+    b.ne	9eec <ch07_litmus::reader::<true>+0x10>  // b.any
+== ch07-java-litmus.txt
+store opaque, load opaque: 43,007,234 reads, 4,935,736 saw FLAG ahead of DATA (11.4765 %)
+store release, load opaque: 163,272,988 reads, 15 saw FLAG ahead of DATA (0.0000 %)
+store opaque, load acquire: 13,654,069 reads, 314 saw FLAG ahead of DATA (0.0023 %)
+store release, load acquire: 33,510,464 reads, 0 saw FLAG ahead of DATA (0.0000 %)
+== ch07-java-replay.txt
+naive replay: 198 ns/op (min 195, max 201, 7 runs), 1137 bytes allocated/op
+3 threads, counters padded: 30.7 ns/op (min 30.2, max 31.6, 7 runs), 0.023 bytes allocated/op
+4 threads, counters padded: 23.9 ns/op (min 23.0, max 68.6, 7 runs), 0.028 bytes allocated/op
+rings, mine 0: 40.6 ns/op (min 40.0, max 42.9, 7 runs), 0.515 bytes allocated/op
+  last run: the helpers found their ring full 173 times, the main thread found one empty 559 times
+rings, mine 0.75: 30.5 ns/op (min 28.3, max 60.3, 7 runs), 17.8 bytes allocated/op
+  last run: the helpers found their ring full 254 times, the main thread found one empty 80 times
+== ch07-java-ring.txt
+naive: 30.5 ns/op (min 26.8, max 33.5, 7 runs), 0.001 bytes allocated/op
+cached: 13.7 ns/op (min 10.4, max 15.5, 7 runs), 0.001 bytes allocated/op
+batch 64: 1.54 ns/op (min 1.14, max 2.41, 7 runs), 0.001 bytes allocated/op
+batch 64, volatile: 0.878 ns/op (min 0.825, max 1.42, 7 runs), 0.001 bytes allocated/op
+ArrayBlockingQueue: 47.0 ns/op (min 36.6, max 56.9, 7 runs), 1.13 bytes allocated/op
+== ch07-litmus.txt
+store Relaxed, load Relaxed: 157,711,656 reads, 69,526,146 saw FLAG ahead of DATA (44.0843 %)
+store Release, load Relaxed: 324,787,026 reads, 20,014 saw FLAG ahead of DATA (0.0062 %)
+store Relaxed, load Acquire: 11,616,520 reads, 12,642 saw FLAG ahead of DATA (0.1088 %)
+store Release, load Acquire: 31,992,460 reads, 0 saw FLAG ahead of DATA (0.0000 %)
+store Relaxed, load Relaxed: 160,173,263 reads, 70,671,967 saw FLAG ahead of DATA (44.1222 %)
+store Release, load Relaxed: 311,122,308 reads, 20,936 saw FLAG ahead of DATA (0.0067 %)
+store Relaxed, load Acquire: 8,600,623 reads, 2,628 saw FLAG ahead of DATA (0.0306 %)
+store Release, load Acquire: 32,501,514 reads, 0 saw FLAG ahead of DATA (0.0000 %)
+store Relaxed, load Relaxed: 157,381,120 reads, 69,329,780 saw FLAG ahead of DATA (44.0522 %)
+store Release, load Relaxed: 288,766,794 reads, 10,774 saw FLAG ahead of DATA (0.0037 %)
+store Relaxed, load Acquire: 7,547,483 reads, 7,129 saw FLAG ahead of DATA (0.0945 %)
+store Release, load Acquire: 20,078,490 reads, 0 saw FLAG ahead of DATA (0.0000 %)
+== ch07-replay.txt
+naive replay: 172 ns/op (min 167, max 179, 7 runs)
+runs in order, ns per tick: 169 168 167 172 179 178 178
+3 threads, counters padded: 22.5 ns/op (min 21.9, max 22.9, 7 runs)
+runs in order, ns per tick: 22.9 22.5 22.3 22.7 22.7 22.3 21.9
+4 threads, counters padded: 17.4 ns/op (min 17.1, max 30.3, 7 runs)
+runs in order, ns per tick: 30.3 17.4 17.8 17.7 17.3 17.1 17.2
+two threads, batch 1: 63.4 ns/op (min 61.9, max 64.5, 7 runs)
+runs in order, ns per tick: 64.2 61.9 63.4 62.8 63.2 64.5 63.9
+two threads, batch 64: 53.1 ns/op (min 52.4, max 53.3, 7 runs)
+runs in order, ns per tick: 53.1 53.3 53.1 52.4 52.6 53.2 53.3
+rings, mine 0: 19.1 ns/op (min 18.6, max 19.5, 7 runs)
+runs in order, ns per tick: 18.8 19.2 19.3 19.5 18.9 18.6 19.1
+rings, mine 1: 15.2 ns/op (min 14.8, max 16.0, 7 runs)
+runs in order, ns per tick: 15.4 15.2 16.0 15.1 15.0 15.5 14.8
+rings, mine 0.75: 15.4 ns/op (min 15.2, max 15.7, 7 runs)
+runs in order, ns per tick: 15.4 15.7 15.3 15.2 15.5 15.6 15.3
+rings, mine 0.6: 16.1 ns/op (min 15.8, max 16.6, 7 runs)
+runs in order, ns per tick: 16.6 16.2 15.9 16.1 15.9 15.8 16.2
+== ch07-ring-15.txt
+batch 64, 128 bytes apart: 0.897 ns/op (min 0.890, max 0.933, 15 runs)
+  runs in order, ns a message: 0.890 0.893 0.892 0.897 0.897 0.902 0.902 0.891 0.897 0.890 0.892 0.933 0.899 0.901 0.897
+  last run: the producer read the head 0.015 times a message, the consumer read the tail 0.015
+== ch07-ring-yourturn.txt
+batch 8, 128 bytes apart: 1.32 ns/op (min 1.31, max 1.33, 7 runs)
+  runs in order, ns a message: 1.33 1.33 1.32 1.33 1.32 1.32 1.31
+  last run: the producer read the head 0.009 times a message, the consumer read the tail 0.097
+batch 512, 128 bytes apart: 0.886 ns/op (min 0.868, max 0.934, 7 runs)
+  runs in order, ns a message: 0.886 0.934 0.868 0.878 0.910 0.904 0.878
+  last run: the producer read the head 0.025 times a message, the consumer read the tail 0.067
+== ch07-ring.txt
+naive, 8 bytes apart: 53.1 ns/op (min 49.0, max 59.2, 7 runs)
+  runs in order, ns a message: 53.1 54.4 50.5 56.4 59.2 50.8 49.0
+  last run: the producer read the head 1.192 times a message, the consumer read the tail 21.413
+naive, 128 bytes apart: 44.5 ns/op (min 39.7, max 51.2, 7 runs)
+  runs in order, ns a message: 44.5 49.8 43.2 39.7 40.7 51.2 48.5
+  last run: the producer read the head 1.323 times a message, the consumer read the tail 19.321
+cached, 8 bytes apart: 2.20 ns/op (min 2.12, max 2.35, 7 runs)
+  runs in order, ns a message: 2.20 2.24 2.35 2.24 2.17 2.12 2.18
+  last run: the producer read the head 0.017 times a message, the consumer read the tail 0.032
+cached, 128 bytes apart: 12.1 ns/op (min 11.8, max 12.4, 7 runs)
+  runs in order, ns a message: 12.1 12.3 12.0 11.8 11.8 12.3 12.4
+  last run: the producer read the head 0.083 times a message, the consumer read the tail 1.047
+batch 64, 8 bytes apart: 0.901 ns/op (min 0.885, max 0.913, 7 runs)
+  runs in order, ns a message: 0.901 0.885 0.894 0.913 0.895 0.912 0.901
+  last run: the producer read the head 0.003 times a message, the consumer read the tail 0.013
+batch 64, 128 bytes apart: 0.896 ns/op (min 0.885, max 0.915, 7 runs)
+  runs in order, ns a message: 0.901 0.894 0.905 0.896 0.890 0.885 0.915
+  last run: the producer read the head 0.012 times a message, the consumer read the tail 0.033
+std sync_channel: 8.79 ns/op (min 7.91, max 9.19, 7 runs)
+  runs in order, ns a message: 8.25 8.81 8.25 8.79 8.93 7.91 9.19
+== ch07-table.txt
+| 7 | the day dealt to 4 threads in slices, three joined to the book by rings | 15.4 | 11.2 | 30.5 | 6.5 |
+== ch07-test.txt
+test result: ok. 75 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.56s

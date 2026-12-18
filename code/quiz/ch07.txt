@@ -1,0 +1,127 @@
+# Chapter 7, "A ring between two threads": the questions `brisk quiz ch07`
+# asks. By-hand answers come from code/brisk/examples/ch07_byhand.rs
+# (-- --answers); measured ratios from the results/raw/ch07-*.txt files
+# named in `from:`, on an M4 Pro Mac. No time is ever an answer.
+
+id: ch07-1
+ask: One thread writes DATA and then FLAG, both Relaxed; another reads FLAG
+  and then DATA, both Relaxed. On an M4, over ten million hand-offs, the
+  reader sees FLAG's new value with DATA's old value:
+  (a) never: DATA was written first
+  (b) only when the two are on one line
+  (c) many times, a different number each run
+hint: Relaxed promises that each access happens whole. Does it promise
+  anything about the order of two different variables?
+hint: On an Arm core the two stores can reach the other core out of order,
+  and the two loads can be done out of order.
+answer: (c): 11,326,052 of 30,382,360 reads in one run on an M4 Pro Mac,
+  37 %, and a different count in each of three runs. Relaxed orders
+  nothing between DATA and FLAG, and the Arm core's stores and loads can be
+  seen out of order.
+accept: choice c
+from: results/raw/ch07-litmus.txt
+skill: I can say what Relaxed promises and what it does not.
+
+id: ch07-2
+ask: Which change makes the hand-off safe: Release on the FLAG store,
+  Acquire on the FLAG load, or both? One line.
+hint: Look at the two middle lines of the test: one half at a time.
+hint: Release keeps the writer's two stores in order; Acquire keeps the
+  reader's two loads in order. Either side alone can still reorder.
+answer: Both. With only one of them the test still saw hand-offs out of
+  order in every run; with the pair, none in three runs. A release store
+  read by an acquire load makes everything written before the store
+  visible after the load.
+accept: words both|pair|each side|release and acquire|acquire and release
+from: results/raw/ch07-litmus.txt
+skill: I can pair a release store with an acquire load to hand data to another thread.
+
+id: ch07-3
+ask: A ring has 1024 slots, and message number n goes in slot n & 1023.
+  Which slot holds message 2050?
+hint: & keeps the bits two numbers both have. 1023 is ten 1 bits.
+hint: n & 1023 is the remainder of n divided by 1024: 2050 − 2 × 1024.
+answer: Slot 2: 2050 & 1023 = 2, the remainder after two full turns of
+  1024 slots.
+accept: number 2
+from: code/brisk/examples/ch07_byhand.rs
+skill: I can find a message's slot in a ring with a mask.
+
+id: ch07-4
+ask: A ring of 4 slots has its tail at 9 and its head at 5. How many
+  messages are waiting, and may the producer write message 9 now?
+hint: The ring holds tail − head messages.
+hint: 9 − 5 = 4, and the ring has 4 slots.
+answer: 4 messages are waiting, which is every slot: the ring is full.
+  Message 9 would go in slot 9 & 3 = 1, where message 5 has not been read
+  yet, so the producer must wait for the head to move.
+accept: number 4
+from: code/brisk/examples/ch07_byhand.rs
+skill: I can tell from the two counters whether a ring is full or empty.
+
+id: ch07-5
+ask: The naive ring reads the other side's counter and publishes its own
+  for every message. Keeping a copy of the other side's counter, read again
+  only when the copy says full or empty, makes a message about:
+  (a) 10 % faster
+  (b) 2 times faster
+  (c) 20 times faster
+hint: In the naive ring, how many lines move between the cores for every
+  message?
+hint: With the copy, a side reads the other's counter about once in a
+  hundred messages or less.
+answer: (c): 46.2 ns a message against 2.21 on an M4 Pro Mac, 21 times.
+  Each look at the other side's counter takes the line that holds it from
+  the other core; the copy takes that look out of almost every message.
+accept: choice c
+from: results/raw/ch07-ring.txt
+skill: I can say why keeping a copy of the other side's counter speeds a ring up.
+
+id: ch07-6
+ask: Chapter 6 padded each thread's counter to a line of its own. In the
+  ring that publishes after every message (with the copy), the head and
+  tail are moved from 8 bytes apart to 128 bytes apart. A message becomes:
+  (a) faster
+  (b) about the same
+  (c) several times slower
+hint: Look at how often the consumer found the ring empty in each run.
+hint: Padded, the consumer catches up with the producer and then waits on
+  almost every message; an empty ring makes every message a hand-off of
+  its own.
+answer: (c): 12.9 ns against 2.21 on an M4 Pro Mac, 5.8 times slower. The
+  consumer found the ring empty about once in two messages, against 7 in
+  1,000 side by side. With batches of 64 the two layouts took the same
+  time. Measure padding; do not assume it.
+accept: choice c
+from: results/raw/ch07-ring.txt
+skill: I can tell when a ring runs empty, and why that slows every message.
+
+id: ch07-7
+ask: brisk splits its work into two threads in a row: one parses every
+  tick and hands it to the other through a ring, which keeps the book. On
+  one thread the parse is nearly all of a tick's time, and the book about
+  3 % of it. Two threads in a row take a tick in:
+  (a) about a quarter of the one-thread time
+  (b) about half of it
+  (c) about the same as one thread
+hint: A line of two workers goes at the pace of the slower one.
+hint: The parse is still all on one thread.
+answer: (c): 45.1 ns a tick on an M4 Pro Mac (batched), about chapter 5's
+  one-thread replay, and 3.2 times chapter 6's four-thread split. A
+  pipeline goes at the pace of its slowest stage, the parse; moving the
+  1.4 ns book away saves at most 1.4.
+accept: choice c
+from: results/raw/ch07-replay.txt
+skill: I can find the slowest stage of a pipeline and say what it limits.
+
+id: ch07-8
+ask: In Tom's ring replay the helpers found their ring full 220 times, and
+  the main thread found a ring empty 76 times. Which side was the slower
+  stage? One line.
+hint: A producer that finds its ring full is waiting for whom?
+hint: The full rings outnumber the empty ones.
+answer: The main thread, which parses its own slices and keeps the book:
+  the helpers kept filling their rings and waiting for it to read.
+accept: words main|book|consumer|reader|reads
+from: results/raw/ch07-java-replay.txt
+skill: I can read a ring's full and empty counts to find the slower side.

@@ -1,0 +1,25 @@
+# command: cargo run -q --release --example ch07_litmus (in code/), three times
+# machine: Apple M4 Pro, 12 cores (8 P + 4 E), 48 GiB, page 16384 B, line 128 B, macOS 27.2.1 (arm64), model Mac16,8
+# rust: rustc 1.100.1 (20ddd0171 2026-11-25)
+# build: cargo build --release -j 2, profile release (opt-level 3, codegen-units 1)
+# java: Temurin-25.0.5.1+2
+# seed: BRISK_SEED=fennick
+# date: 2026-12-18
+# run 1
+10,000,000 hand-offs a run; each run is one writer and one reader
+store Relaxed, load Relaxed: 30,382,360 reads, 11,326,052 saw FLAG ahead of DATA (37.2784 %)
+store Release, load Relaxed: 465,964,053 reads, 4,672 saw FLAG ahead of DATA (0.0010 %)
+store Relaxed, load Acquire: 9,761,518 reads, 392 saw FLAG ahead of DATA (0.0040 %)
+store Release, load Acquire: 168,079,870 reads, 0 saw FLAG ahead of DATA (0.0000 %)
+# run 2
+10,000,000 hand-offs a run; each run is one writer and one reader
+store Relaxed, load Relaxed: 30,016,958 reads, 11,153,094 saw FLAG ahead of DATA (37.1560 %)
+store Release, load Relaxed: 279,295,345 reads, 392 saw FLAG ahead of DATA (0.0001 %)
+store Relaxed, load Acquire: 8,567,956 reads, 3,331 saw FLAG ahead of DATA (0.0389 %)
+store Release, load Acquire: 115,290,322 reads, 0 saw FLAG ahead of DATA (0.0000 %)
+# run 3
+10,000,000 hand-offs a run; each run is one writer and one reader
+store Relaxed, load Relaxed: 26,607,246 reads, 10,478,238 saw FLAG ahead of DATA (39.3811 %)
+store Release, load Relaxed: 454,863,616 reads, 1,090 saw FLAG ahead of DATA (0.0002 %)
+store Relaxed, load Acquire: 8,531,027 reads, 1,265 saw FLAG ahead of DATA (0.0148 %)
+store Release, load Acquire: 129,672,896 reads, 0 saw FLAG ahead of DATA (0.0000 %)

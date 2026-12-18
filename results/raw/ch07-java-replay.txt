@@ -1,0 +1,23 @@
+# command: java --add-modules jdk.incubator.vector java/RingReplay.java code/day.txt (in the book's folder)
+# machine: Apple M4 Pro, 12 cores (8 P + 4 E), 48 GiB, page 16384 B, line 128 B, macOS 27.2.1 (arm64), model Mac16,8
+# rust: rustc 1.100.1 (20ddd0171 2026-11-25)
+# build: cargo build --release -j 2, profile release (opt-level 3, codegen-units 1)
+# java: Temurin-25.0.5.1+2
+# seed: BRISK_SEED=fennick
+# input: code/lab/out/ch07/day.txt (4290693 bytes, sha256 6cf314cd3719)
+# date: 2026-12-18
+# runs: 7 after a warm-up (the median, and the fastest and slowest; BRISK_RUNS)
+# timing: measured on one machine with other programs running; a reader's numbers will differ, the shape should not
+WARNING: Using incubator modules: jdk.incubator.vector
+OpenJDK 64-Bit Server VM 25.0.5.1, flags [--add-modules=jdk.incubator.vector, --add-modules=ALL-DEFAULT]
+naive replay: 220 ns/op (min 191, max 385, 7 runs), 1081 bytes allocated/op
+digest a66bc139e9923bdb (naive)
+digest a66bc139e9923bdb (4 threads)
+digest a66bc139e9923bdb (rings, mine 0.0)
+digest a66bc139e9923bdb (rings, mine 0.75)
+3 threads, counters padded: 28.9 ns/op (min 27.6, max 30.2, 7 runs), 0.023 bytes allocated/op
+4 threads, counters padded: 22.8 ns/op (min 21.9, max 23.0, 7 runs), 0.028 bytes allocated/op
+rings, mine 0: 34.7 ns/op (min 31.9, max 72.1, 7 runs), 0.515 bytes allocated/op
+  last run: the helpers found their ring full 136 times, the main thread found one empty 610 times
+rings, mine 0.75: 26.7 ns/op (min 26.6, max 28.0, 7 runs), 17.8 bytes allocated/op
+  last run: the helpers found their ring full 220 times, the main thread found one empty 76 times

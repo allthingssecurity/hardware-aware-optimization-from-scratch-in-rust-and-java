@@ -1,0 +1,30 @@
+# command: cargo run -q --release --example ch07_ring (in code/)
+# machine: Apple M4 Pro, 12 cores (8 P + 4 E), 48 GiB, page 16384 B, line 128 B, macOS 27.2.1 (arm64), model Mac16,8
+# rust: rustc 1.100.1 (20ddd0171 2026-11-25)
+# build: cargo build --release -j 2, profile release (opt-level 3, codegen-units 1)
+# java: Temurin-25.0.5.1+2
+# seed: BRISK_SEED=fennick
+# date: 2026-12-18
+# runs: 7 after a warm-up (the median, and the fastest and slowest; BRISK_RUNS)
+# timing: measured on one machine with other programs running; a reader's numbers will differ, the shape should not
+naive, 8 bytes apart: 57.6 ns/op (min 55.5, max 59.6, 7 runs), 508 cycles/op, 587 instructions/op, IPC 1.15
+  runs in order, ns a message: 58.0 55.8 56.4 59.6 55.5 57.6 57.9
+  last run: the producer read the head 1.013 times a message, the consumer read the tail 42.680
+naive, 128 bytes apart: 46.2 ns/op (min 42.5, max 66.6, 7 runs), 366 cycles/op, 244 instructions/op, IPC 0.67
+  runs in order, ns a message: 42.5 53.3 66.6 46.2 60.4 45.1 44.5
+  last run: the producer read the head 1.011 times a message, the consumer read the tail 15.759
+cached, 8 bytes apart: 2.21 ns/op (min 2.16, max 2.28, 7 runs), 17.9 cycles/op, 48.2 instructions/op, IPC 2.69
+  runs in order, ns a message: 2.16 2.19 2.20 2.25 2.28 2.22 2.21
+  last run: the producer read the head 0.004 times a message, the consumer read the tail 0.007
+cached, 128 bytes apart: 12.9 ns/op (min 8.44, max 14.0, 7 runs), 103 cycles/op, 67.5 instructions/op, IPC 0.65
+  runs in order, ns a message: 12.9 12.8 13.4 12.9 14.0 13.9 8.44
+  last run: the producer read the head 0.024 times a message, the consumer read the tail 0.491
+batch 64, 8 bytes apart: 0.898 ns/op (min 0.895, max 0.903, 7 runs), 7.04 cycles/op, 39.3 instructions/op, IPC 5.60
+  runs in order, ns a message: 0.898 0.903 0.898 0.899 0.896 0.895 0.898
+  last run: the producer read the head 0.004 times a message, the consumer read the tail 0.008
+batch 64, 128 bytes apart: 0.911 ns/op (min 0.906, max 0.928, 7 runs), 7.16 cycles/op, 39.5 instructions/op, IPC 5.51
+  runs in order, ns a message: 0.914 0.906 0.911 0.928 0.910 0.911 0.918
+  last run: the producer read the head 0.010 times a message, the consumer read the tail 0.004
+std sync_channel: 4.58 ns/op (min 4.28, max 5.46, 7 runs), 36.7 cycles/op, 123 instructions/op, IPC 3.36
+  runs in order, ns a message: 4.79 5.46 4.51 4.39 4.59 4.58 4.28
+10,000,000 messages a run (2,000,000 for naive), 1024 slots; every run's sum checked (49,999,995,000,000 and 1,999,999,000,000): none lost

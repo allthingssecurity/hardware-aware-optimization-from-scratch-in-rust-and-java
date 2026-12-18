@@ -1,0 +1,57 @@
+# command: objdump -d -C --no-show-raw-insn target/release/examples/ch07_litmus | sed -n '/litmus::writer::<false>>:$/,/ret$/p' (and writer::<true>, reader::<false>, reader::<true>; in the book's folder)
+# machine: Apple M4 Pro, 12 cores (8 P + 4 E), 48 GiB, page 16384 B, line 128 B, macOS 27.2.1 (arm64), model Mac16,8
+# rust: rustc 1.100.1 (20ddd0171 2026-11-25)
+# build: cargo build --release -j 2, profile release (opt-level 3, codegen-units 1)
+# java: Temurin-25.0.5.1+2
+# seed: BRISK_SEED=fennick
+# date: 2026-12-18
+<ch07_litmus::writer::<false>>:
+    cbz	x0, (address)
+    mov	w9, #0x1
+    adrp	x8, (address)
+    add	x8, x8, #0xe00
+    str	x9, [x8]
+    str	x9, [x8, #0x80]
+    add	x9, x9, #0x1
+    subs	x0, x0, #0x1
+    b.ne	(address)
+    ret
+<ch07_litmus::writer::<true>>:
+    cbz	x0, (address)
+    mov	w9, #0x1
+    adrp	x8, (address)
+    add	x8, x8, #0xe00
+    str	x9, [x8]
+    stlur	x9, [x8, #0x80]
+    add	x9, x9, #0x1
+    subs	x0, x0, #0x1
+    b.ne	(address)
+    ret
+<ch07_litmus::reader::<false>>:
+    mov	x1, #0x0
+    mov	x8, #0x0
+    adrp	x9, (address)
+    add	x9, x9, #0xe00
+    ldr	x10, [x9, #0x80]
+    ldr	x11, [x9]
+    add	x8, x8, #0x1
+    cmp	x11, x10
+    cinc	x1, x1, lo
+    cmp	x10, x0
+    b.ne	(address)
+    mov	x0, x8
+    ret
+<ch07_litmus::reader::<true>>:
+    mov	x1, #0x0
+    mov	x8, #0x0
+    adrp	x9, (address)
+    add	x9, x9, #0xe00
+    ldapur	x10, [x9, #0x80]
+    ldr	x11, [x9]
+    add	x8, x8, #0x1
+    cmp	x11, x10
+    cinc	x1, x1, lo
+    cmp	x10, x0
+    b.ne	(address)
+    mov	x0, x8
+    ret

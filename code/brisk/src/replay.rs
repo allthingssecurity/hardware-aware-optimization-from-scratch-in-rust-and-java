@@ -250,6 +250,10 @@ pub enum Kind {
     /// scanned and parsed by chapter 5's code on its own thread, which
     /// counts its ticks on a padded counter (`share.rs`); then the pass.
     Split(usize),
+    /// Chapter 7's: the day dealt in slices to this thread and three
+    /// helpers, each helper joined to this thread by a ring; this thread
+    /// parses its own smaller slices and keeps the book (`pipe.rs`).
+    Rings,
 }
 
 impl Kind {
@@ -263,6 +267,7 @@ impl Kind {
             Kind::Lookup => "lookup replay",
             Kind::Scan => "scan replay",
             Kind::Split(_) => "split replay",
+            Kind::Rings => "ring replay",
         }
     }
 
@@ -291,12 +296,16 @@ impl Kind {
                 use crate::share::{Layout, replay_split};
                 Ok(replay_split(day, n, Layout::Padded)?.0.summary())
             }
+            Kind::Rings => {
+                use crate::pipe::{MINE, replay_rings};
+                Ok(replay_rings(day, 3, MINE)?.summary())
+            }
         }
     }
 }
 
 /// `brisk replay [--bench | --background] [--in-place | --store aos|soa |
-/// --lookup | --scan | --threads N] FILE`: replay a text tick file and
+/// --lookup | --scan | --threads N | --rings] FILE`: replay a text tick file and
 /// print what it found, then the time and the meter's counts.
 ///
 /// The file is read into memory first, outside the timer, so the time is
@@ -313,11 +322,14 @@ impl Kind {
 /// chapter 4's `--lookup`. `--threads N` (chapter 6) splits the parse
 /// across N threads (1 to 8); with `--bench` it is timed after chapter
 /// 5's `--scan`, with the workers' counters in each of the three layouts
-/// of `share.rs`.
+/// of `share.rs`. `--rings` (chapter 7) deals the day in slices to this
+/// thread and three helpers joined to it by rings (`pipe.rs`); with
+/// `--bench` it is timed after chapter 6's `--threads 4`.
 pub fn main(args: &[String]) -> Result<(), String> {
     let usage = "usage: brisk replay [--bench | --background] \
                  [--in-place | --store aos|soa | --lookup | --scan | \
-                 --threads N] FILE (a text file from brisk gen --text)";
+                 --threads N | --rings] FILE (a text file from brisk gen \
+                 --text)";
     let (mut mode, mut kind, mut path) = ("once", Kind::Naive, None);
     let mut it = args.iter();
     while let Some(a) = it.next() {
@@ -333,6 +345,7 @@ pub fn main(args: &[String]) -> Result<(), String> {
             }
             "--lookup" if kind == Kind::Naive => kind = Kind::Lookup,
             "--scan" if kind == Kind::Naive => kind = Kind::Scan,
+            "--rings" if kind == Kind::Naive => kind = Kind::Rings,
             "--threads" if kind == Kind::Naive => {
                 let max = crate::share::MAX_THREADS;
                 kind = match it.next().and_then(|n| n.parse().ok()) {
@@ -457,6 +470,65 @@ fn bench_split(path: &str, bytes: &[u8], n: usize) -> Result<(), String> {
     Ok(())
 }
 
+/// `brisk replay --bench --rings FILE`: the naive replay and chapter 6's
+/// split replay (3 and 4 threads, counters padded), then chapter 7's: two
+/// threads joined by one ring (publishing every item, then every 64), and
+/// this thread with three helpers and a ring each, this thread's slices
+/// 0, 1, 0.75 and 0.6 times a helper's. All in one process, each
+/// checked against the naive replay's answer first.
+fn bench_rings(path: &str, bytes: &[u8]) -> Result<(), String> {
+    use crate::pipe::{replay_rings, replay_two};
+    use crate::share::{Layout, replay_split};
+    let summary = replay_text(bytes).map_err(|e| format!("{path}: {e}"))?;
+    print_counts(&summary);
+    println!("digest {:016x}", summary.digest());
+    let two = [1, 64];
+    let shares = [0.0, 1.0, 0.75, 0.6];
+    let check = |name: &str, l: Result<crate::store::Ledger, String>| {
+        let s = l.map_err(|e| format!("{path}: {e}"))?.summary();
+        println!("digest {name} {:016x}", s.digest());
+        if s == summary {
+            Ok(())
+        } else {
+            Err(format!("the {name}'s answer differs"))
+        }
+    };
+    for b in two {
+        check(&format!("two threads, batch {b}"), replay_two(bytes, b))?;
+    }
+    for m in shares {
+        check(&format!("rings, mine {m}"), replay_rings(bytes, 3, m))?;
+    }
+    let ticks = summary.ticks;
+    let bench = Bench::from_env();
+    let report = bench.run_unflagged("naive replay", ticks, || {
+        replay_text(black_box(bytes)).map(|s| s.ticks)
+    });
+    print_report(&report, ticks);
+    for n in [3, 4] {
+        let name = format!("{n} threads, counters padded");
+        let report = bench.run_unflagged(&name, ticks, || {
+            replay_split(black_box(bytes), n, Layout::Padded).map(|r| r.0.ticks)
+        });
+        print_report(&report, ticks);
+    }
+    for b in two {
+        let name = format!("two threads, batch {b}");
+        let report = bench.run_unflagged(&name, ticks, || {
+            replay_two(black_box(bytes), b).map(|l| l.ticks)
+        });
+        print_report(&report, ticks);
+    }
+    for m in shares {
+        let name = format!("rings, mine {m}");
+        let report = bench.run_unflagged(&name, ticks, || {
+            replay_rings(black_box(bytes), 3, m).map(|l| l.ticks)
+        });
+        print_report(&report, ticks);
+    }
+    Ok(())
+}
+
 /// `brisk replay --bench FILE`: one replay to check the answer, then the
 /// bench (a warm-up and 7 timed runs) on the same bytes. With another
 /// `kind`, that replay is checked against the same answer and timed after
@@ -464,6 +536,9 @@ fn bench_split(path: &str, bytes: &[u8], n: usize) -> Result<(), String> {
 /// the scan replay after the lookup replay, so the step from one chapter
 /// to the next is measured in one process.
 fn bench(path: &str, bytes: &[u8], kind: Kind) -> Result<(), String> {
+    if kind == Kind::Rings {
+        return bench_rings(path, bytes);
+    }
     if let Kind::Split(n) = kind {
         return bench_split(path, bytes, n);
     }
@@ -643,6 +718,11 @@ mod tests {
         let v: Vec<String> = words(&["--threads", "4", "--scan", "d"]);
         assert!(main(&v).unwrap_err().starts_with("usage"));
         let v: Vec<String> = words(&["--threads", "4", "no-such-file.txt"]);
+        assert!(main(&v).unwrap_err().starts_with("no-such-file.txt: "));
+        // chapter 7: --rings, alone
+        let v: Vec<String> = words(&["--rings", "--threads", "4", "d"]);
+        assert!(main(&v).unwrap_err().starts_with("usage"));
+        let v: Vec<String> = words(&["--rings", "no-such-file.txt"]);
         assert!(main(&v).unwrap_err().starts_with("no-such-file.txt: "));
     }
 

@@ -24,6 +24,10 @@
 //!   line ends sixteen bytes at a time;
 //! - `share` (chapter 6): counters several threads add to, side by side
 //!   or 128 bytes apart, and the replay's parse split across threads;
+//! - `ring` (chapter 7): a ring of slots between one producer thread and
+//!   one consumer thread, its counters published with release and read
+//!   with acquire;
+//! - `pipe` (chapter 7): the replay with its threads joined by rings;
 //! - `quiz`: the offline tutor (`brisk quiz chNN`);
 //! - `sys`: the C functions above, declared by hand.
 //!
@@ -37,8 +41,10 @@ pub mod bench;
 pub mod branch;
 pub mod memory;
 pub mod meter;
+pub mod pipe;
 pub mod quiz;
 pub mod replay;
+pub mod ring;
 pub mod share;
 pub mod simd;
 pub mod store;

@@ -1,0 +1,58 @@
+# command: cargo run -q --release --example ch07_byhand -- --answers (in code/)
+# machine: Apple M4 Pro, 12 cores (8 P + 4 E), 48 GiB, page 16384 B, line 128 B, macOS 27.2.1 (arm64), model Mac16,8
+# rust: rustc 1.100.1 (20ddd0171 2026-11-25)
+# build: cargo build --release -j 2, profile release (opt-level 3, codegen-units 1)
+# java: Temurin-25.0.5.1+2
+# seed: BRISK_SEED=fennick
+# date: 2026-12-18
+§7.1 Relaxed: 11,326,052 of 30,382,360 reads out of order = 37.28 %
+§7.1 Release and Acquire: 0 of 168,079,870 reads
+§7.2 FLAG at #0x80 after DATA: 0x80 = 8 × 16 = 128 bytes
+§7.3 four holes, forms from 0: form 0 in 0, form 1 in 1, form 2 in 2, form 3 in 3, form 4 in 0, form 5 in 1
+§7.3 a ring of 4: message 5 in slot 5 & 3 = 1, 6 in 2, 7 in 3, 8 in 0
+§7.3 5 in binary is 101, 3 is 011: 5 & 3 = 001 = 1
+§7.3 a ring of 4, tail 9 (messages 0 to 8), head 5 (messages 0 to 4 read): 4 waiting, 5 to 8 = 4 slots: full; next message 9 would go in slot 1, where 5 still is
+§7.3 2^64 − 1 = 18,446,744,073,709,551,615 ns; / 1,000,000,000 = 18,446,744,073 s; / 31,557,600 s a year = 585 years
+§7.4 naive, 128 apart: 1,000,000,000 / 46.2 = 22 million messages a second
+§7.4 naive (128 apart) / sync_channel: 46.2 / 4.58 = 10 times
+§7.4 naive, 128 apart: the consumer read the tail 15.759 times a message
+§7.5 naive (128 apart) / cached (8 apart): 46.2 / 2.21 = 21 times
+§7.5 cached, 8 apart: 1,000,000,000 / 2.21 = 452 million messages a second
+§7.5 sync_channel / cached (8 apart): 4.58 / 2.21 = 2.1 times
+§7.5 cached, the consumer's reads of the tail a message: 8 apart 0.007, 128 apart 0.491
+§7.6 batch 64: 10,000,000 / 64 = 156,250 publishes a side, not 10,000,000
+§7.6 batch 64, 128 apart: 1,000,000,000 / 0.911 = 1,098 million messages a second
+§7.6 cached (8 apart) / batch 64 (128 apart): 2.21 / 0.911 = 2.4 times
+§7.6 sync_channel / batch 64 (128 apart): 4.58 / 0.911 = 5.0 times
+§7.6 naive (128 apart) / batch 64 (128 apart): 46.2 / 0.911 = 51 times
+§7.6 15 runs: 0.872 to 0.908 ns, 4 % apart
+§7.7 cached, 128 apart / 8 apart: 12.9 / 2.21 = 5.8 times slower
+§7.7 batch 64, 128 apart / 8 apart: 0.911 / 0.898 = 1.01
+§7.8 the book is 1.4 of the scan's 48.6 ns a tick: at best 48.6 / (48.6 − 1.4) = 1.03 times
+§7.8 two threads: batch 1 51.8, batch 64 45.1 ns a tick; the split on 4: 14.1
+§7.8 shares in one round of the deal: 1 + 1 + 1 + 0.75 = 3.75
+§7.8 mine 0: this thread parses 0 / 3 = 0.0 % of the day, each helper 1 / 3 = 33.3 %
+§7.8 mine 1: this thread parses 1 / 4 = 25.0 % of the day, each helper 1 / 4 = 25.0 %
+§7.8 mine 0.75: this thread parses 0.75 / 3.75 = 20.0 % of the day, each helper 1 / 3.75 = 26.7 %
+§7.8 rings, mine 0, against the split on 3: 18.6 / 15.7 = 1.18 times
+§7.8 rings, mine 0.75, against the split on 4: 14.1 / 12.5 = 1.13 times
+§7.8 mine 1: 14.2, mine 0.6: 13.1 ns a tick
+§7.8 instructions a tick, split on 4 against rings 0.75: 1217 − 1168 = 49
+§7.9 Tom's ring: naive 26.2, cached 11.2, batch 64 0.929 (volatile 0.802); ArrayBlockingQueue 55 = 59 times batch 64
+§7.9 the Disruptor paper (2011): 25,998,336 / 5,339,256 = 4.9 times the messages a second
+§7.9 Tom's rings, mine 0, against his split on 3: 34.7 / 28.9 = 1.20
+§7.9 Tom's rings, mine 0.75, against his split on 4: 26.7 / 22.8 = 1.17
+§7.10 × naive: 186 / 12.5 = 14.9
+§7.10 Java × naive: 220 / 26.7 = 8.2
+-- answers --
+7.G1 Relaxed: 11,326,052 of 30,382,360 reads out of order in run 1, 37 %
+7.G2 naive ring (128 apart) against sync_channel: 46.2 / 4.58 = 10 times slower
+7.G3 padding, cached: 12.9 against 2.21 ns, 5.8 times slower; batch 64: 0.911 against 0.898
+7.G4 two threads (batch 64) against the split on 4: 45.1 / 14.1 = 3.2 times slower
+7.Y1 a ring of 8: message 13 in slot 13 & 7 = 5; message 21 in slot 5
+7.Y1 tail 21, head 13: 8 waiting, full (tail − head = 8): the producer waits
+7.Y1 slots 0..8 of 12 bytes: 96 bytes, 0.75 blocks of 128
+7.Y2 batch 8: 3.14 ns, batch 512: 0.98 ns; batch 64 0.911, cached 12.9 (128 apart)
+7.Q ring of 1024: message 2050 in slot 2050 & 1023 = 2
+7.Q 16 KiB slices, mine 0.75: this thread's slice 12288 bytes
+7.Q the book's share of a one-thread tick: 1.4 / 48.6 = 2.9 %
