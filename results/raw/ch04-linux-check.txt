@@ -1,0 +1,102 @@
+# command: the Linux check of chapter 04: sh code/tools/brisk-check.sh, sh code/ch04-guessing-branches/run.sh, the chapter's commands (in a Lima VM on the M4 Pro Mac: no counters)
+# machine: aarch64, 4 cores, 3 GiB, page 4096 B, line 64 B, Ubuntu 26.04 LTS, Linux 7.0.0-28-generic (aarch64)
+# rust: rustc 1.100.1 (20ddd0171 2026-11-25)
+# build: cargo build --release -j 2, profile release (opt-level 3, codegen-units 1)
+# java: Temurin-25.0.5.1+2
+# seed: BRISK_SEED=fennick
+# date: 2026-12-18
+# runs: 7 after a warm-up (the median, and the fastest and slowest; BRISK_RUNS)
+# timing: measured on one machine with other programs running; a reader's numbers will differ, the shape should not
+# tag: ch04, refreshed with main's scripts, results and text (code/tools/retag.sh), and the Linux fixes
+# perf_event_paranoid: 2; event sources: breakpoint kprobe software tracepoint uprobe 
+
+brisk-check: brisk 0.4.0: builds clean, std only, 57 tests pass (rustc 1.100.1), 9 Java files compile (Temurin-25.0.5.1+2)
+by-hand: byhand: same as the tag's (47 lines)
+quiz: quiz key exit 0, 9 questions
+run.sh: ch04: all runs match the book (results/raw/ch04-*.txt)
+run.sh note: brisk's meter reads no counters here; the checks on counts are skipped
+
+# the lines of results/raw/ch04-*.txt that came out different on this machine (headers aside);
+# the book's own lines are in the files themselves
+== ch04-asm.txt
+    cbz	x1, e27c
+    mov	x8, xzr
+    b	e268
+    b.eq	e280 <brisk::branch::kept_sum+0x30>  // b.none
+    ldr	w10, [x0], #4
+    b.cc	e260 <brisk::branch::kept_sum+0x10>  // b.lo, b.ul, b.last
+    add	x8, x8, x10
+    b	e260
+    mov	x8, xzr
+    mov	x0, x8
+    cbz	x1, e244
+    mov	x8, xzr
+    ldr	w10, [x0], #4
+    csel	w10, wzr, w10, cc	// cc = lo, ul, last
+    add	x8, x8, x10
+    b.ne	e224 <brisk::branch::select_sum+0xc>  // b.any
+    mov	x0, x8
+== ch04-branch-192.txt
+branch, sorted: 0.260 ns/op (min 0.245, max 0.268, 7 runs)
+branch, shuffled: 1.60 ns/op (min 1.57, max 1.64, 7 runs)
+branch, a pattern of 16: 0.286 ns/op (min 0.260, max 0.331, 7 runs)
+branch, a pattern of 256: 0.468 ns/op (min 0.418, max 0.492, 7 runs)
+branch, a pattern of 4096: 0.596 ns/op (min 0.586, max 0.617, 7 runs)
+branch, a pattern of 65536: 1.40 ns/op (min 1.35, max 1.43, 7 runs)
+select, sorted: 0.266 ns/op (min 0.263, max 0.272, 7 runs)
+select, shuffled: 0.275 ns/op (min 0.272, max 0.277, 7 runs)
+plain if, sorted: 0.070 ns/op (min 0.070, max 0.071, 7 runs)
+plain if, shuffled: 0.068 ns/op (min 0.064, max 0.077, 7 runs)
+== ch04-branch.txt
+branch, sorted: 0.270 ns/op (min 0.255, max 0.289, 7 runs)
+branch, shuffled: 2.67 ns/op (min 2.60, max 2.74, 7 runs)
+branch, a pattern of 16: 0.308 ns/op (min 0.285, max 0.312, 7 runs)
+branch, a pattern of 256: 0.355 ns/op (min 0.346, max 0.390, 7 runs)
+branch, a pattern of 4096: 0.669 ns/op (min 0.642, max 0.673, 7 runs)
+branch, a pattern of 65536: 2.48 ns/op (min 2.26, max 2.57, 7 runs)
+select, sorted: 0.269 ns/op (min 0.260, max 0.273, 7 runs)
+select, shuffled: 0.270 ns/op (min 0.267, max 0.272, 7 runs)
+plain if, sorted: 0.069 ns/op (min 0.063, max 0.071, 7 runs)
+plain if, shuffled: 0.066 ns/op (min 0.062, max 0.071, 7 runs)
+== ch04-java-branch-nosel.txt
+if, sorted: 0.271 ns/op (min 0.271, max 0.274, 7 runs), 0.000 bytes allocated/op
+if, shuffled: 2.41 ns/op (min 2.38, max 2.42, 7 runs), 0.000 bytes allocated/op
+? :, sorted: 0.259 ns/op (min 0.253, max 0.281, 7 runs), 0.000 bytes allocated/op
+? :, shuffled: 2.25 ns/op (min 2.20, max 2.42, 7 runs), 0.000 bytes allocated/op
+== ch04-java-branch.txt
+if, sorted: 0.271 ns/op (min 0.270, max 0.276, 7 runs), 0.000 bytes allocated/op
+if, shuffled: 2.36 ns/op (min 2.32, max 2.37, 7 runs), 0.000 bytes allocated/op
+? :, sorted: 0.254 ns/op (min 0.253, max 0.269, 7 runs), 0.000 bytes allocated/op
+? :, shuffled: 0.257 ns/op (min 0.257, max 0.266, 7 runs), 0.000 bytes allocated/op
+== ch04-java-replay.txt
+naive replay: 210 ns/op (min 205, max 214, 7 runs), 1137 bytes allocated/op
+store replay: 79.1 ns/op (min 78.8, max 86.3, 7 runs), 64.9 bytes allocated/op
+lookup replay: 73.4 ns/op (min 72.3, max 80.6, 7 runs), 64.9 bytes allocated/op
+== ch04-java-sorted.txt
+naive replay: 205 ns/op (min 202, max 206, 7 runs), 1137 bytes allocated/op
+store replay: 72.8 ns/op (min 72.0, max 79.7, 7 runs), 64.9 bytes allocated/op
+lookup replay: 70.4 ns/op (min 70.2, max 78.1, 7 runs), 64.9 bytes allocated/op
+== ch04-meter.txt
+counters unavailable: perf_event_open: No such file or directory (os error 2); kernel.perf_event_paranoid is 2 (time only)
+100,000,000 iterations of 8 dependent adds: 184.838 ms (counters unavailable)
+== ch04-replay.txt
+naive replay: 160 ns/op (min 158, max 161, 7 runs)
+runs in order, ns per tick: 161 160 160 160 160 158 159
+soa replay: 77.6 ns/op (min 76.6, max 77.9, 7 runs)
+runs in order, ns per tick: 77.6 77.6 77.3 77.9 76.6 77.6 77.2
+lookup replay: 66.1 ns/op (min 65.1, max 66.4, 7 runs)
+runs in order, ns per tick: 66.1 66.3 65.9 66.4 65.4 65.1 66.2
+== ch04-sorted.txt
+pass, as it came: 2.55 ns/op (min 2.35, max 3.23, 7 runs)
+pass, sorted: 1.16 ns/op (min 1.14, max 1.24, 7 runs)
+soa replay, as it came: 77.5 ns/op (min 77.2, max 78.0, 7 runs)
+soa replay, sorted: 64.7 ns/op (min 63.5, max 66.4, 7 runs)
+pass with a select, as it came: 1.43 ns/op (min 1.28, max 1.89, 7 runs)
+pass with a select, sorted: 1.10 ns/op (min 1.10, max 1.11, 7 runs)
+lookup replay, as it came: 64.7 ns/op (min 64.4, max 65.5, 7 runs)
+lookup replay, sorted: 64.2 ns/op (min 62.4, max 67.0, 7 runs)
+lookup replay, padded: 57.4 ns/op (min 56.8, max 58.9, 7 runs)
+== ch04-table.txt
+| 4 | instrument and kind looked up, the book's side a select | 66.1 | 2.4 | 73.4 | 2.9 |
+== ch04-test.txt
+test result: ok. 54 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s

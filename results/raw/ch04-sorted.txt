@@ -1,0 +1,22 @@
+# command: cargo run -q --release --example ch04_sorted -- day.txt --write sorted.txt (in code/)
+# machine: Apple M4 Pro, 12 cores (8 P + 4 E), 48 GiB, page 16384 B, line 128 B, macOS 27.2.1 (arm64), model Mac16,8
+# rust: rustc 1.100.1 (20ddd0171 2026-11-25)
+# build: cargo build --release -j 2, profile release (opt-level 3, codegen-units 1)
+# java: Temurin-25.0.5.1+2
+# seed: BRISK_SEED=fennick
+# input: code/lab/out/ch04/day.txt (4290693 bytes, sha256 6cf314cd3719)
+# date: 2026-12-18
+# runs: 7 after a warm-up (the median, and the fastest and slowest; BRISK_RUNS)
+# timing: measured on one machine with other programs running; a reader's numbers will differ, the shape should not
+as it came: 100,000 ticks, 80,186 quotes, 19,814 trades, 1,480 crossed, digest a66bc139e9923bdb
+sorted: 100,000 ticks, 80,186 quotes, 19,814 trades, 16,718 crossed, digest 0a1616da6959dfa9
+padded: 100,000 ticks, 1,480 crossed, digest a66bc139e9923bdb, 4,400,045 bytes
+pass, as it came: 2.79 ns/op (min 2.43, max 3.61, 7 runs), 11.1 cycles/op, 25.7 instructions/op, IPC 2.32
+pass, sorted: 1.06 ns/op (min 1.04, max 1.09, 7 runs), 4.28 cycles/op, 26.3 instructions/op, IPC 6.15
+soa replay, as it came: 76.3 ns/op (min 76.0, max 77.3, 7 runs), 310 cycles/op, 1534 instructions/op, IPC 4.95
+soa replay, sorted: 64.9 ns/op (min 64.6, max 65.4, 7 runs), 262 cycles/op, 1535 instructions/op, IPC 5.86
+pass with a select, as it came: 1.40 ns/op (min 1.24, max 1.97, 7 runs), 5.53 cycles/op, 26.9 instructions/op, IPC 4.87
+pass with a select, sorted: 1.05 ns/op (min 1.01, max 1.08, 7 runs), 4.21 cycles/op, 27.5 instructions/op, IPC 6.53
+lookup replay, as it came: 65.8 ns/op (min 64.4, max 69.0, 7 runs), 269 cycles/op, 1546 instructions/op, IPC 5.75
+lookup replay, sorted: 64.6 ns/op (min 64.0, max 64.8, 7 runs), 260 cycles/op, 1547 instructions/op, IPC 5.95
+lookup replay, padded: 59.9 ns/op (min 59.8, max 61.0, 7 runs), 238 cycles/op, 1565 instructions/op, IPC 6.58

@@ -1,0 +1,20 @@
+# command: cargo run -q --release --example ch04_branch -- 192 (in code/)
+# machine: Apple M4 Pro, 12 cores (8 P + 4 E), 48 GiB, page 16384 B, line 128 B, macOS 27.2.1 (arm64), model Mac16,8
+# rust: rustc 1.100.1 (20ddd0171 2026-11-25)
+# build: cargo build --release -j 2, profile release (opt-level 3, codegen-units 1)
+# java: Temurin-25.0.5.1+2
+# seed: BRISK_SEED=fennick
+# date: 2026-12-18
+# runs: 7 after a warm-up (the median, and the fastest and slowest; BRISK_RUNS)
+# timing: measured on one machine with other programs running; a reader's numbers will differ, the shape should not
+1,048,576 numbers from 0 to 255, 262,285 of them at least 192, sum 58607987, the same from every loop: yes
+branch, sorted: 0.240 ns/op (min 0.235, max 0.253, 7 runs), 1.01 cycles/op, 5.51 instructions/op, IPC 5.43
+branch, shuffled: 1.69 ns/op (min 1.65, max 1.79, 7 runs), 6.50 cycles/op, 5.51 instructions/op, IPC 0.85
+branch, a pattern of 16: 0.314 ns/op (min 0.269, max 0.341, 7 runs), 1.19 cycles/op, 5.38 instructions/op, IPC 4.52
+branch, a pattern of 256: 0.396 ns/op (min 0.362, max 0.436, 7 runs), 1.58 cycles/op, 5.36 instructions/op, IPC 3.39
+branch, a pattern of 4096: 0.489 ns/op (min 0.456, max 0.552, 7 runs), 1.97 cycles/op, 5.49 instructions/op, IPC 2.79
+branch, a pattern of 65536: 1.41 ns/op (min 1.30, max 1.42, 7 runs), 5.55 cycles/op, 5.51 instructions/op, IPC 0.99
+select, sorted: 0.259 ns/op (min 0.253, max 0.260, 7 runs), 1.02 cycles/op, 6.01 instructions/op, IPC 5.88
+select, shuffled: 0.254 ns/op (min 0.250, max 0.255, 7 runs), 1.02 cycles/op, 6.01 instructions/op, IPC 5.91
+plain if, sorted: 0.063 ns/op (min 0.062, max 0.065, 7 runs), 0.255 cycles/op, 1.26 instructions/op, IPC 4.93
+plain if, shuffled: 0.064 ns/op (min 0.056, max 0.067, 7 runs), 0.254 cycles/op, 1.26 instructions/op, IPC 4.96

@@ -1,0 +1,17 @@
+# command: java java/LookupReplay.java code/day.txt (in the book's folder)
+# machine: Apple M4 Pro, 12 cores (8 P + 4 E), 48 GiB, page 16384 B, line 128 B, macOS 27.2.1 (arm64), model Mac16,8
+# rust: rustc 1.100.1 (20ddd0171 2026-11-25)
+# build: cargo build --release -j 2, profile release (opt-level 3, codegen-units 1)
+# java: Temurin-25.0.5.1+2
+# seed: BRISK_SEED=fennick
+# input: code/lab/out/ch04/day.txt (4290693 bytes, sha256 6cf314cd3719)
+# date: 2026-12-18
+# runs: 7 after a warm-up (the median, and the fastest and slowest; BRISK_RUNS)
+# timing: measured on one machine with other programs running; a reader's numbers will differ, the shape should not
+OpenJDK 64-Bit Server VM 25.0.5.1, flags [--add-modules=ALL-DEFAULT]
+digest a66bc139e9923bdb (naive)
+digest a66bc139e9923bdb (store)
+digest a66bc139e9923bdb (lookup)
+naive replay: 195 ns/op (min 193, max 291, 7 runs), 1137 bytes allocated/op
+store replay: 83.1 ns/op (min 81.5, max 83.5, 7 runs), 64.9 bytes allocated/op
+lookup replay: 79.3 ns/op (min 78.9, max 80.2, 7 runs), 64.9 bytes allocated/op

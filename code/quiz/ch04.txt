@@ -1,0 +1,133 @@
+# Chapter 4, "Guessing branches": the questions `brisk quiz ch04` asks.
+# By-hand answers come from code/brisk/examples/ch04_byhand.rs
+# (-- --answers); measured ratios from the results/raw/ch04-*.txt files
+# named in `from:`, on an M4 Pro Mac. No time is ever an answer.
+
+id: ch04-1
+ask: A loop adds up the numbers that are at least 128 from a million numbers
+  between 0 and 255, with an if the compiler must keep as a branch. It runs
+  once over the numbers sorted and once over the same numbers shuffled. The
+  shuffled run takes:
+  (a) about the same time: the same numbers, the same instructions
+  (b) about 2 times as long
+  (c) about 10 times as long
+hint: Sorted, the answer to "at least 128?" is no, no, no ... then yes, yes,
+  yes. Shuffled, what is it?
+hint: On shuffled numbers the core cannot guess the branch better than a coin
+  toss, and each wrong guess throws work away.
+answer: (c): 10.7 cycles a number shuffled against 1.02 sorted on an M4 Pro
+  Mac, about 10 times, with the same 6 instructions a number. Half the
+  guesses are wrong on shuffled numbers, and each costs about 19 cycles.
+accept: choice c
+from: results/raw/ch04-branch.txt
+skill: I can predict when a branch will be guessed well and when it will not, from the pattern of its data.
+
+id: ch04-2
+ask: The loop with a branch took 1.02 cycles a number on sorted numbers and
+  10.7 on shuffled ones, where half the guesses are wrong. About how many
+  cycles does one wrong guess cost?
+hint: The extra cycles a number come from the wrong guesses alone.
+hint: Divide the extra cycles a number by the wrong guesses a number.
+hint: (10.7 − 1.02) / 0.5.
+answer: About 19 cycles: (10.7 − 1.02) / 0.5 = 19.4, about 4.3 ns at 4.5 GHz.
+accept: number 19.4 ±2
+from: code/brisk/examples/ch04_byhand.rs
+skill: I can work out the cost of one wrong guess from two runs that differ only in their data's order.
+
+id: ch04-3
+ask: A guesser guesses that each branch goes the way it went last time, and
+  its first guess is "no". The numbers are 200, 201, 3, 4, 5, 202, 6, 203,
+  and the branch asks "at least 128?". How many of its 8 guesses are wrong?
+hint: Write the answers first: Y Y N N N Y N Y.
+hint: A guess is wrong wherever the answer differs from the one before it
+  (and the first, if it is Y).
+hint: Y (wrong), Y, N (wrong), N, N, Y (wrong), N (wrong), Y (wrong).
+answer: 5 of 8: the first Y, then every change of answer, at 3, 202, 6 and
+  203.
+accept: number 5
+from: code/brisk/examples/ch04_byhand.rs
+skill: I can work through a simple branch predictor's guesses by hand.
+
+id: ch04-4
+ask: The same sum written with std::hint::select_unpredictable took 1.02
+  cycles a number on sorted numbers and 1.02 on shuffled ones. Why does the
+  order no longer matter? One line.
+hint: Look at the loop's instructions: is there a b.lo in it?
+hint: csel picks one of two values that are both already there.
+answer: There is no branch left to guess: the core works out both values
+  and csel picks one, so nothing is ever thrown away, whatever the order.
+accept: words no branch|nothing to guess|no guess|not guess|never guess|csel|cmov|both|select
+from: results/raw/ch04-asm.txt
+skill: I can say what a conditional select is and why it costs the same on any data.
+
+id: ch04-5
+ask: The million numbers are made from the first 16 shuffled numbers,
+  repeated over and over. The loop with a branch then takes:
+  (a) about what it takes on sorted numbers
+  (b) about what it takes on shuffled numbers
+  (c) about twice the shuffled time
+hint: Within 16 numbers the answers look random. What about over many
+  repeats?
+hint: The predictor remembers what the branch did the last few times.
+answer: (a): 1.19 cycles a number, against 1.02 sorted and 10.7 shuffled on
+  an M4 Pro Mac. The predictor learns a pattern that repeats; on an M4 Pro
+  the patterns it learned well were up to a few thousand long.
+accept: choice a
+from: results/raw/ch04-branch.txt
+skill: I can predict that a predictor learns a short repeating pattern and loses a long one.
+
+id: ch04-6
+ask: The plain if, written as anyone would, took 0.25 cycles and 1.26
+  instructions a number, sorted or shuffled: faster than the kept branch
+  even on sorted numbers. What did the compiler do? One line.
+hint: How many instructions a number did the kept branch take?
+hint: Fewer than one and a half instructions for each number cannot be a
+  loop that compares one number at a time.
+answer: The compiler removed the branch itself and rewrote the loop to work
+  on several numbers with each instruction, so there was nothing to guess and
+  fewer instructions a number; the empty asm! stops it, to keep a branch to
+  measure.
+accept: words removed the branch|no branch|without a branch|several numbers|many numbers|several at once|rewrote|compiler|branchless
+from: results/raw/ch04-branch.txt
+skill: I can tell from the instructions a number whether the compiler kept my branch.
+
+id: ch04-7
+ask: In Java on JDK 25, the same sum written with an if was about 8 times
+  slower on shuffled numbers than on sorted ones. Written with ? : instead,
+  how did shuffled compare with sorted?
+  (a) about the same
+  (b) about 8 times slower again
+  (c) faster than sorted
+hint: The JIT is free to compile a ? : to a branch or to a select.
+hint: With -XX:ConditionalMoveLimit=0, which turns the JIT's selects off, the
+  ? : was about 8 times slower shuffled.
+answer: (a): 0.252 ns a number shuffled against 0.254 sorted on an M4 Pro Mac:
+  C2 compiled the ? : to a conditional select and kept the if as a branch.
+accept: choice a
+from: results/raw/ch04-java-branch.txt
+skill: I can check whether the JIT made a branch or a select, by timing sorted against shuffled data.
+
+id: ch04-8
+ask: Chapter 3's replay took 310 cycles a tick on the day as it came and 262
+  on the same ticks sorted by instrument and kind, with the same
+  instructions. If a wrong guess costs about 19.4 cycles, about how many
+  wrong guesses a tick did sorting remove?
+hint: The instructions are the same, so the cycles saved are the wrong
+  guesses saved.
+hint: (310 − 262) / 19.4.
+answer: About 2.5 wrong guesses a tick: 48 cycles / 19.4 = 2.5.
+accept: number 2.5 ±0.3
+from: code/brisk/examples/ch04_byhand.rs
+skill: I can turn cycles saved into wrong guesses saved.
+
+id: ch04-9
+ask: Sorting the day by instrument and kind made chapter 3's replay take 262
+  cycles a tick instead of 310. Why is that no use to brisk? One line.
+hint: Compare the two days' digests and crossed books.
+hint: A book holds the latest bid and the latest ask. Latest by what?
+answer: The replay's answer depends on the ticks' order in time: sorted, the
+  bids and asks no longer meet in the order they happened, so it counted
+  16,718 crossed books instead of 1,480 and printed another digest.
+accept: words order|time|answer|digest|crossed|wrong result|different result
+from: results/raw/ch04-sorted.txt
+skill: I can say why a faster input order is no fix when the order is part of the answer.

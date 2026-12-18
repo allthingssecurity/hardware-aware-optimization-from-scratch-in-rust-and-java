@@ -1,0 +1,42 @@
+# Before Part II: a short review of Part I, mixed on purpose (TUTOR.md,
+# section 3), asked by `brisk quiz part2-review`. The same questions are in
+# part2-opener.md; their hints and answers are in appendix-answers.md
+# (Part II). By-hand answers: code/brisk/examples/ch04_byhand.rs
+# (-- --answers, the lines P2.R1 to P2.R3).
+
+id: p2-1
+ask: brisk's store keeps the day's prices in an array of u32, one after
+  another. Beyond L1 on an M4 Pro, memory moves in lines of 128 bytes. How
+  many ticks' prices does one line bring in?
+hint: A u32 is 4 bytes, and the prices lie side by side with no gap.
+hint: 128 / 4.
+answer: 32 prices: 128 bytes / 4 bytes a price = 32, so one line serves 32
+  ticks of the pass.
+accept: number 32
+from: code/brisk/examples/ch04_byhand.rs
+
+id: p2-2
+ask: Chapter 1's loop counted to 100 million and the bench reported 0.000 ns
+  and 0.000 instructions an add; with black_box around the input, 0.309 ns
+  and 5 instructions. Why did the first loop cost nothing? One line.
+hint: The answer on the last line was right. Who worked it out, and when?
+hint: The disassembly of the first loop was a single ret.
+answer: The compiler saw that counting to n gives n, so it removed the loop
+  and returned the answer; black_box hides the value from the compiler, so
+  the loop has to run.
+accept: words removed|remove|deleted|gone|compiler|optimi|worked it out|computed|no loop|ret|black_box
+from: results/raw/ch01-deadloop.txt
+
+id: p2-3
+ask: A pointer chase on an M4 Pro Mac takes 4 cycles a step over 64 KiB of
+  nodes. Over 160 KiB, a step takes:
+  (a) about the same, 4 cycles
+  (b) about 5 times as long
+  (c) more than 100 times as long
+hint: How big is the M4 Pro's L1 data cache?
+hint: 160 KiB is past the 128 KiB L1 but far inside L2.
+answer: (b): 21.2 cycles a step against 4.00, about 5 times: past L1, each
+  step waits for L2. Main memory, more than 100 times, comes only past the
+  caches, at tens of MiB.
+accept: choice b
+from: results/raw/ch02-chase.txt

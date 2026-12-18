@@ -1,0 +1,15 @@
+# command: java java/Branch.java (in the book's folder)
+# machine: Apple M4 Pro, 12 cores (8 P + 4 E), 48 GiB, page 16384 B, line 128 B, macOS 27.2.1 (arm64), model Mac16,8
+# rust: rustc 1.100.1 (20ddd0171 2026-11-25)
+# build: cargo build --release -j 2, profile release (opt-level 3, codegen-units 1)
+# java: Temurin-25.0.5.1+2
+# seed: BRISK_SEED=fennick
+# date: 2026-12-18
+# runs: 7 after a warm-up (the median, and the fastest and slowest; BRISK_RUNS)
+# timing: measured on one machine with other programs running; a reader's numbers will differ, the shape should not
+OpenJDK 64-Bit Server VM 25.0.5.1, flags [--add-modules=ALL-DEFAULT]
+1,048,576 numbers from 0 to 255, sum 100422736, the same from both loops: yes
+if, sorted: 0.258 ns/op (min 0.258, max 0.258, 7 runs), 0.000 bytes allocated/op
+if, shuffled: 2.22 ns/op (min 2.16, max 2.51, 7 runs), 0.000 bytes allocated/op
+? :, sorted: 0.254 ns/op (min 0.249, max 0.261, 7 runs), 0.000 bytes allocated/op
+? :, shuffled: 0.252 ns/op (min 0.252, max 0.253, 7 runs), 0.000 bytes allocated/op

@@ -1,0 +1,54 @@
+# command: cargo run -q --release --example ch04_byhand -- --answers (in code/)
+# machine: Apple M4 Pro, 12 cores (8 P + 4 E), 48 GiB, page 16384 B, line 128 B, macOS 27.2.1 (arm64), model Mac16,8
+# rust: rustc 1.100.1 (20ddd0171 2026-11-25)
+# build: cargo build --release -j 2, profile release (opt-level 3, codegen-units 1)
+# java: Temurin-25.0.5.1+2
+# seed: BRISK_SEED=fennick
+# date: 2026-12-18
+§4.1 the pass: 11.1 / 4.28 = 2.6 times the cycles as it came
+§4.1 the replay: 310 − 262 = 48 cycles a tick saved, instructions 1534 and 1535
+§4.2 at least 128: 200 + 130 + 255 = 585
+§4.2 8 numbers, as they came: 3, 200, 127, 130, 0, 255, 64, 100; at least 128? N Y N Y N Y N N
+§4.2 8 numbers, as they came: 6 wrong guesses of 8
+§4.2 8 numbers, sorted: 0, 3, 64, 100, 127, 130, 200, 255; at least 128? N N N N N Y Y Y
+§4.2 8 numbers, sorted: 1 wrong guess of 8
+§4.2 shuffled / sorted: 10.7 / 1.02 = 10.5 times the cycles
+§4.3 at least 128: 524,456 / 1,048,576 = 0.500
+§4.3 cost of a wrong guess: (10.7 − 1.02) / 0.5 = 19.4 cycles
+§4.3 in plain words: 10.7 − 1.02 = 9.68 cycles more a number, twice that a wrong guess
+§4.3 at 4.49 GHz: 19.4 / 4.49 = 4.3 ns
+§4.4 a yes runs 7 instructions, a no 5: 6.38 a number is 69 % yeses, 5.90 is 45 %
+§4.4 a pattern of 16: (1.19 − 1.02) / 19.4 = 0.01 wrong guesses a number, 1 in 114
+§4.4 a pattern of 256: (1.65 − 1.02) / 19.4 = 0.03 wrong guesses a number, 1 in 31
+§4.4 a pattern of 4096: (2.62 − 1.02) / 19.4 = 0.08 wrong guesses a number, 1 in 12
+§4.4 a pattern of 65536: (9.76 − 1.02) / 19.4 = 0.45 wrong guesses a number, 1 in 2
+§4.5 shuffled, branch / select: 10.7 / 1.02 = 10.5 times
+§4.6 the replay: 48 / 19.4 = 2.5 wrong guesses a tick
+§4.6 the pass: (11.1 − 4.28) / 19.4 = 0.35 wrong guesses a tick
+§4.6 a quote is a bid or an ask, 80,186 quotes in 100,000 ticks: 0.80 × 0.5 = 0.40 wrong guesses a tick, close to the 0.35 measured
+§4.6 the search stops at the first name on 15 ticks in 64 (23 %), at the last on 1 in 64
+§4.6 CAVN: 'C' − 'A' = 67 − 65 = 2, the third name
+§4.6 the pass with a select: 5.53 − 4.21 = 1.32 cycles as it came against sorted
+§4.6 the lookup replay: 269 cycles as it came, 260 sorted; chapter 3's sorted: 262
+§4.6 chapter 3's replay against the lookup replay, as it came: 310 − 269 = 41 cycles a tick; 41 / 19.4 = 2.1 wrong guesses a tick
+§4.6 padded: 269 − 238 = 31 cycles fewer, 1565 − 1546 = 19 instructions more; 31 / 19.4 = 1.6 wrong guesses a tick
+§4.6 the pass sorted, as a table row: 11.1 − 4.28 = 6.82 cycles, 6.82 / 19.4 = 0.35 wrong guesses a tick
+§4.7 × naive: 185 / 65.7 = 2.8; over chapter 3's: 74.6 / 65.7 = 1.14
+§4.8 Java if: 2.22 / 0.258 = 8.6 times; ? : 0.252 / 0.254 = 1.0; ? : with no selects 1.99 / 0.246 = 8.1
+§4.8 Java sorted day: store 83.1 − 73.9 = 9.2 ns a tick; lookup 79.3 − 72.6 = 6.7 ns; Rust's store: (310 − 262) / 4.49 = 10.7 ns
+§4.8 Java × naive: 195 / 79.3 = 2.5; over the store: 83.1 / 79.3 = 1.05
+§4.9 row 1's 178 / 65.7 = 2.7, not the table's 2.8: × naive uses this run's naive 185
+-- answers --
+G4.1 the pass sorted: 11.1 / 4.28 = 2.6 times faster in cycles
+G4.2 shuffled / sorted: 10 times
+G4.3 a pattern of 4096: 2.62 cycles, sorted 1.02, shuffled 10.7
+G4.4 Java ? : shuffled / sorted: 1.0
+4.Y1 0, 1, 200, 201, 2, 3, 202, 203: N N Y Y N N Y Y; same as last time: 3 wrong of 8
+4.Y2 limit 192: 64 / 256 = 0.25 at least 192; the best guess (no, every time) is wrong 0.25 of the time; 1.02 + 0.25 × 19.4 = 5.9 cycles a number; measured 6.5
+4.Y3 a pattern of 4096: (2.62 − 1.02) / 19.4 = 0.083, about 1 in 12; of 1,048,576 numbers about 86,659
+ch04-3 200, 201, 3, 4, 5, 202, 6, 203: Y Y N N N Y N Y; same as last time: 5 wrong of 8
+ch04-2 (10.7 − 1.02) / 0.5 = 19.4 cycles
+ch04-8 (310 − 262) / 19.4 = 2.5 wrong guesses a tick
+P2.R1 a 128-byte line of u32 prices: 128 / 4 = 32 ticks' prices
+P2.R2 the count as written: 0.000 instructions an add, with black_box 5.00: the loop was removed
+P2.R3 a chase step at 160 KiB against 64 KiB: 21.2 / 4.00 = 5.3 times the cycles

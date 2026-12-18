@@ -17,6 +17,8 @@
 //!   pointer chase, a strided sum, one node per page;
 //! - `store`: the day held in memory with no heap object a tick, as an
 //!   array of structs or a struct of arrays (chapter 3);
+//! - `branch`: one `if` kept as a branch or made a select, and the parser
+//!   with lookups instead of searches (chapter 4);
 //! - `quiz`: the offline tutor (`brisk quiz chNN`);
 //! - `sys`: the C functions above, declared by hand.
 //!
@@ -27,6 +29,7 @@
 #![warn(clippy::undocumented_unsafe_blocks)]
 
 pub mod bench;
+pub mod branch;
 pub mod memory;
 pub mod meter;
 pub mod quiz;

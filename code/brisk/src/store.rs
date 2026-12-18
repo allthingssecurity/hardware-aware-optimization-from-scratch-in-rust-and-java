@@ -136,7 +136,7 @@ pub fn parse_time(s: &str) -> Result<u64, String> {
 
 /// Every tick line of a text file (comments and blank lines skipped), with
 /// its line number for error messages.
-fn tick_lines(
+pub(crate) fn tick_lines(
     text: &[u8],
 ) -> Result<impl Iterator<Item = (usize, &str)>, String> {
     let text =
