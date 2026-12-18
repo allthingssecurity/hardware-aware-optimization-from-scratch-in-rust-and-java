@@ -1,0 +1,25 @@
+# command: objdump -d -C --no-show-raw-insn target/release/examples/ch01_deadloop (in the book's folder), the functions count and count_kept
+# machine: Apple M4 Pro, 12 cores (8 P + 4 E), 48 GiB, page 16384 B, line 128 B, macOS 27.2.1 (arm64), model Mac16,8
+# rust: rustc 1.100.1 (20ddd0171 2026-11-25)
+# build: cargo build --release -j 2, profile release (opt-level 3, codegen-units 1)
+# java: Temurin-25.0.5.1+2
+# seed: BRISK_SEED=fennick
+# date: 2026-12-18
+0000000100000960 <ch01_deadloop::count_kept>:
+    cbz	x0, 0x100000990 <ch01_deadloop::count_kept+0x30>
+    sub	sp, sp, #0x10
+    mov	x8, x0
+    mov	x0, #0x0                ; =0
+    mov	w9, #0x1                ; =1
+    add	x10, sp, #0x8
+    str	x9, [sp, #0x8]
+    ldr	x11, [sp, #0x8]
+    add	x0, x11, x0
+    subs	x8, x8, #0x1
+    b.ne	0x100000978 <ch01_deadloop::count_kept+0x18>
+    add	sp, sp, #0x10
+    ret
+
+0000000100000d1c <ch01_deadloop::count>:
+    ret
+

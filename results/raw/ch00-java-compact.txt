@@ -1,0 +1,12 @@
+# command: java -XX:+UseCompactObjectHeaders java/FirstLoop.java (in the book's folder)
+# machine: Apple M4 Pro, 12 cores (8 P + 4 E), 48 GiB, page 16384 B, line 128 B, macOS 27.2.1 (arm64), model Mac16,8
+# rust: rustc 1.100.1 (20ddd0171 2026-11-25)
+# build: cargo build --release -j 2, profile release (opt-level 3, codegen-units 1)
+# java: Temurin-25.0.5.1+2
+# seed: BRISK_SEED=fennick
+# date: 2026-12-18
+# runs: 7 after a warm-up (the median, and the fastest and slowest; BRISK_RUNS)
+# timing: measured on one machine with other programs running; a reader's numbers will differ, the shape should not
+OpenJDK 64-Bit Server VM 25.0.5.1, flags [-XX:+UseCompactObjectHeaders, --add-modules=ALL-DEFAULT]
+sum of long[]: 0.263 ns/op (min 0.250, max 0.266, 7 runs), 0.000 bytes allocated/op
+box into Long[]: 3.56 ns/op (min 3.01, max 7.31, 7 runs), 16.0 bytes allocated/op

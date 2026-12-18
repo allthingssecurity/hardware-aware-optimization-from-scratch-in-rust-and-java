@@ -1,0 +1,11 @@
+# command: cargo run -q --release -- replay day.txt, timed (in code/)
+# machine: Apple M4 Pro, 12 cores (8 P + 4 E), 48 GiB, page 16384 B, line 128 B, macOS 27.2.1 (arm64), model Mac16,8
+# rust: rustc 1.100.1 (20ddd0171 2026-11-25)
+# build: cargo build --release -j 2, profile release (opt-level 3, codegen-units 1)
+# java: Temurin-25.0.5.1+2
+# seed: BRISK_SEED=fennick
+# input: code/lab/out/ch00/day-100k.txt (4290693 bytes, sha256 6cf314cd3719)
+# date: 2026-12-18
+# runs: 7 after a warm-up (the median, and the fastest and slowest; BRISK_RUNS)
+# timing: measured on one machine with other programs running; a reader's numbers will differ, the shape should not
+# wall: median 0.02 s, min 0.02 s, max 0.02 s, 3 runs

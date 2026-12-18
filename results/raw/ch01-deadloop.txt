@@ -1,0 +1,14 @@
+# command: cargo run -q --release --example ch01_deadloop (in code/)
+# machine: Apple M4 Pro, 12 cores (8 P + 4 E), 48 GiB, page 16384 B, line 128 B, macOS 27.2.1 (arm64), model Mac16,8
+# rust: rustc 1.100.1 (20ddd0171 2026-11-25)
+# build: cargo build --release -j 2, profile release (opt-level 3, codegen-units 1)
+# java: Temurin-25.0.5.1+2
+# seed: BRISK_SEED=fennick
+# date: 2026-12-18
+# runs: 7 after a warm-up (the median, and the fastest and slowest; BRISK_RUNS)
+# timing: measured on one machine with other programs running; a reader's numbers will differ, the shape should not
+count, as written: 0.000 ns/op (min 0.000, max 0.000, 7 runs), 0.000 cycles/op, 0.000 instructions/op, IPC 3.46
+count, black_box: 0.309 ns/op (min 0.297, max 0.311, 7 runs), 1.32 cycles/op, 5.00 instructions/op, IPC 3.80
+sum, as written: 0.000 ns/op (min 0.000, max 0.000, 7 runs), 0.000 cycles/op, 0.000 instructions/op, IPC 3.56
+sum, black_box: 0.279 ns/op (min 0.276, max 0.295, 7 runs), 1.23 cycles/op, 6.00 instructions/op, IPC 4.89
+count = 100000000, sum = 4999999950000000

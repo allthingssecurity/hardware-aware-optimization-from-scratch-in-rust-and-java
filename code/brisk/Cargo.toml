@@ -1,0 +1,20 @@
+[package]
+name = "brisk"
+version = "0.1.0"
+description = "Fennick & Rowe's tick replay, made fast one hardware idea at a time, for the book \"Hardware-Aware Optimization from Scratch in Rust and Java\""
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish = false
+
+[lib]
+path = "src/lib.rs"
+
+[[bin]]
+name = "brisk"
+path = "src/main.rs"
+
+# No dependencies, on purpose: the standard library only (OUTLINE.md). The
+# few C functions brisk needs (proc_pid_rusage, pthread_set_qos_class_self_np,
+# syscall) are declared in src/sys.rs with `extern "C"`.
+[dependencies]

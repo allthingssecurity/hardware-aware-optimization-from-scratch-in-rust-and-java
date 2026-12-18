@@ -1,0 +1,45 @@
+# A sample bank: it shows every kind of question the tutor knows.
+# Try it: cargo run -q --release -- quiz ch00-sample   (in code/)
+# Every question needs only "Before you start" (ch00-setup.md); its one
+# measured number comes from results/raw/ch00-meter.txt.
+
+id: ch00-1
+ask: A cache of 128 KiB keeps memory in pieces of 64 bytes. How many
+  pieces does it hold?
+hint: 128 KiB is 128 × 1024 bytes.
+hint: 128 × 1024 = 131,072 bytes; divide by 64.
+answer: 2048 pieces: 131,072 bytes / 64 bytes = 2048.
+accept: number 2048
+skill: I can turn a cache's size into a count of lines.
+
+id: ch00-2
+ask: brisk meter printed a time, a clock speed, and a count of instructions
+  an iteration. Which of the three should be the same on your machine as in
+  the book?
+hint: "Before you start" says which of the meter's numbers will differ.
+hint: The time and the clock speed depend on the machine and on what else
+  it is doing; a count of the loop's work does not.
+answer: The instructions, about 10 an iteration: a count of the loop's work,
+  the same on every machine. The time and the clock speed differ from one
+  machine, and one run, to the next.
+accept: words instruction|instructions|the count|count of instructions
+
+id: ch00-3
+ask: Hannah times the replay four times. The first run is a quarter
+  slower than the other three, which agree. Which should she report?
+  (a) the first run
+  (b) the median of several runs after a warm-up
+  (c) the fastest run she ever saw
+hint: The first run pays for things the later runs do not.
+answer: (b): the median of several runs after a warm-up; the first run
+  pays for work done only once, so it times the start, not the replay.
+accept: choice b
+
+id: ch00-4
+ask: brisk's meter loop does 8 adds, then a subtract and a branch, each
+  time round. How many instructions is that a time round?
+hint: Count them: 8 adds, then 2 more.
+answer: 10 instructions: 8 + 1 + 1 = 10. brisk meter counted 10.007 a time
+  round on an M4 Pro Mac: a count, the same on every machine.
+accept: number 10 ±0.1
+from: results/raw/ch00-meter.txt

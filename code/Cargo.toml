@@ -1,0 +1,29 @@
+# brisk: the one crate the book "Hardware-Aware Optimization from Scratch in
+# Rust and Java" builds, chapter by chapter. Fennick & Rowe's overnight tick
+# replay: reader -> parser -> order book -> statistics, joined (from chapter
+# 7) by a ring buffer built from scratch. std only: no crate from outside
+# this workspace (OUTLINE.md); code/tools/brisk-check.sh fails if Cargo.lock
+# names any other package.
+#   brisk   a library (the meter, the bench harness, the synthetic ticks,
+#           the replay pipeline, the quiz) and one binary, `brisk`, whose
+#           subcommands the chapters add one at a time. Each chapter's own
+#           scripts live in code/chNN-slug/; its Java programs in java/.
+# Builds go to this checkout's own target/ folder (.cargo/config.toml).
+[workspace]
+resolver = "3"
+members = ["brisk"]
+
+[workspace.package]
+edition = "2024"
+rust-version = "1.100"
+license = "MIT"
+
+# Every number in the book comes from the release build. codegen-units = 1
+# makes the machine code the same from build to build, so a loop measured in
+# one chapter is the same loop when a later chapter measures it again. No
+# target-cpu=native: the book's binaries run on any Mac with Apple silicon
+# and any x86-64 or arm64 Linux machine.
+[profile.release]
+opt-level = 3
+codegen-units = 1
+debug = "line-tables-only"

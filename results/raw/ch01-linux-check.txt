@@ -1,0 +1,89 @@
+# command: the Linux check of chapter 01: sh code/tools/brisk-check.sh, sh code/ch01-the-slow-replay/run.sh, the chapter's commands (in a Lima VM on the M4 Pro Mac: no counters)
+# machine: aarch64, 4 cores, 3 GiB, page 4096 B, line 64 B, Ubuntu 26.04 LTS, Linux 7.0.0-28-generic (aarch64)
+# rust: rustc 1.100.1 (20ddd0171 2026-11-25)
+# build: cargo build --release -j 2, profile release (opt-level 3, codegen-units 1)
+# java: Temurin-25.0.5.1+2
+# seed: BRISK_SEED=fennick
+# date: 2026-12-18
+# runs: 7 after a warm-up (the median, and the fastest and slowest; BRISK_RUNS)
+# timing: measured on one machine with other programs running; a reader's numbers will differ, the shape should not
+# tag: ch01, refreshed with main's scripts, results and text (code/tools/retag.sh), and the Linux fixes
+# perf_event_paranoid: 2; event sources: breakpoint kprobe software tracepoint uprobe 
+
+brisk-check: brisk 0.1.0: builds clean, std only, 40 tests pass (rustc 1.100.1), 4 Java files compile (Temurin-25.0.5.1+2)
+by-hand: byhand: same as the tag's
+quiz: quiz key exit 0, 9 questions
+run.sh: ch01: all runs match the book (results/raw/ch01-*.txt)
+run.sh note: brisk's meter reads no counters here; the checks on counts are skipped
+run.sh note: no background class off macOS; the background replay ran like the others (after the ch01 commit on wip-linuxfix; before it, run.sh warned "rerun to see it")
+
+# the lines of results/raw/ch01-*.txt that came out different on this machine (headers aside);
+# the book's own lines are in the files themselves
+== ch01-asm.txt
+0000000000009688 <ch01_deadloop::count_kept>:
+    cbz	x0, 96b8 <ch01_deadloop::count_kept+0x30>
+    mov	x0, xzr
+    mov	w9, #0x1                   	// #1
+    str	x9, [sp, #8]
+    ldr	x11, [sp, #8]
+    add	x0, x11, x0
+    b.ne	96a0 <ch01_deadloop::count_kept+0x18>  // b.any
+0000000000009a74 <ch01_deadloop::count>:
+== ch01-deadloop.txt
+count, as written: 0.000 ns/op (min 0.000, max 0.000, 7 runs)
+count, black_box: 0.295 ns/op (min 0.284, max 0.311, 7 runs)
+sum, as written: 0.000 ns/op (min 0.000, max 0.000, 7 runs)
+sum, black_box: 0.315 ns/op (min 0.306, max 0.323, 7 runs)
+== ch01-java-compile.txt
+281 2049 %     3       DeadLoop::countField @ 2 (25 bytes)
+281 2050       3       DeadLoop::countField (25 bytes)
+285 2051 %     4       DeadLoop::countField @ 2 (25 bytes)
+286 2049 %     3       DeadLoop::countField @ 2 (25 bytes)   made not entrant: OSR invalidation of lower level
+288 2051 %     4       DeadLoop::countField @ 2 (25 bytes)   made not entrant: uncommon trap
+288 2052 %     4       DeadLoop::countField @ 2 (25 bytes)
+289 2053       4       DeadLoop::countField (25 bytes)
+289 2050       3       DeadLoop::countField (25 bytes)   made not entrant: not used
+297 2085 %     3       DeadLoop::sumLocal @ 4 (22 bytes)
+297 2086       3       DeadLoop::sumLocal (22 bytes)
+297 2087 %     4       DeadLoop::sumLocal @ 4 (22 bytes)
+298 2085 %     3       DeadLoop::sumLocal @ 4 (22 bytes)   made not entrant: OSR invalidation of lower level
+323 2087 %     4       DeadLoop::sumLocal @ 4 (22 bytes)   made not entrant: uncommon trap
+323 2088 %     4       DeadLoop::sumLocal @ 4 (22 bytes)
+324 2089       4       DeadLoop::sumLocal (22 bytes)
+324 2086       3       DeadLoop::sumLocal (22 bytes)   made not entrant: not used
+sum into a local: 0.263 ns/op (min 0.237, max 0.269, 7 runs), 0.000 bytes allocated/op
+== ch01-java-deadloop-xint.txt
+count into a field: 5.97 ns/op (min 5.76, max 6.38, 7 runs), 0.000 bytes allocated/op
+runs in order, ns per op: 5.76 6.27 5.80 5.86 6.38 6.22 5.97
+sum into a local: 3.04 ns/op (min 2.93, max 3.13, 7 runs), 0.000 bytes allocated/op
+runs in order, ns per op: 3.13 3.08 3.13 3.04 3.02 3.02 2.93
+== ch01-java-deadloop.txt
+sum into a local: 0.263 ns/op (min 0.238, max 0.269, 7 runs), 0.000 bytes allocated/op
+runs in order, ns per op: 0.269 0.267 0.238 0.263 0.263 0.254 0.246
+== ch01-java-replay-cold.txt
+naive replay: 257 ns/op (min 211, max 593, 7 runs), 1147 bytes allocated/op
+runs in order, ns per tick: 593 257 321 253 225 274 211
+== ch01-java-replay.txt
+naive replay: 200 ns/op (min 192, max 201, 7 runs), 1137 bytes allocated/op
+runs in order, ns per tick: 200 201 192 197 200 201 195
+== ch01-meter.txt
+counters unavailable: perf_event_open: No such file or directory (os error 2); kernel.perf_event_paranoid is 2 (time only)
+100,000,000 iterations of 8 dependent adds: 192.889 ms (counters unavailable)
+== ch01-replay-background.txt
+time 17.392 ms (counters unavailable)
+per tick 174 ns
+== ch01-replay-bench.txt
+naive replay: 167 ns/op (min 159, max 177, 7 runs)
+runs in order, ns per tick: 167 177 173 167 159 161 169
+== ch01-replay-once.txt
+time 16.457 ms (counters unavailable)
+per tick 165 ns
+time 16.853 ms (counters unavailable)
+per tick 169 ns
+time 16.571 ms (counters unavailable)
+per tick 166 ns
+== ch01-table.txt
+| 1 | the naive replay | 167 | 1.0 | 200 | 1.0 |
+== ch01-test.txt
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s

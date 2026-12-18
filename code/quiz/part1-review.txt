@@ -1,0 +1,43 @@
+# Before Part I: a short review of what the reader brings (TERMS.md,
+# Chapter 0), asked by `brisk quiz part1-review`. The same questions are in
+# part1-opener.md; their hints and answers are in appendix-answers.md
+# (Part I). By-hand answers: code/brisk/examples/ch01_byhand.rs (-- --answers).
+
+id: p1-1
+ask: How many bytes are in 4 KiB?
+hint: A KiB is 1,024 bytes, not 1,000.
+hint: 4 × 1,024.
+answer: 4,096 bytes: 4 × 1,024 = 4,096.
+accept: number 4096
+from: code/brisk/examples/ch01_byhand.rs
+
+id: p1-2
+ask: Two threads each add 1 to a shared counter 1,000 times. The counter is
+  an Arc<Mutex<u64>> in Rust (a synchronized block in Java), and each add
+  takes the lock. After both threads have been joined, the counter reads:
+  (a) exactly 2,000
+  (b) somewhere below 2,000, a different number each run
+  (c) exactly 1,000
+hint: The lock lets one thread at a time read the counter, add 1 and write it back.
+answer: (a): exactly 2,000. With the lock, no add is lost: each thread's
+  1,000 adds land, 2 × 1,000 = 2,000.
+accept: choice a
+from: code/brisk/examples/ch01_byhand.rs
+
+id: p1-3
+ask: A clock runs at 4 GHz. How many of its ticks fit in one nanosecond?
+hint: 4 GHz is 4,000,000,000 ticks a second; a nanosecond is a billionth of a second.
+hint: 4,000,000,000 / 1,000,000,000.
+answer: 4 ticks: 4,000,000,000 ticks a second / 1,000,000,000 ns a second = 4.
+accept: number 4
+from: code/brisk/examples/ch01_byhand.rs
+
+id: p1-4
+ask: Three timings were 3, 5 and 100 ms. Which number describes a typical
+  run better, the average or the middle value, and why? One line.
+hint: Work out both: the average is (3 + 5 + 100) / 3.
+hint: The average is 36 ms; the middle of 3, 5, 100 is 5 ms. Which one did
+  any run come close to?
+answer: The middle value (5 ms): the one slow run of 100 ms pulls the average
+  up to 36 ms, which no run came near; the middle value ignores it.
+accept: words middle|median|5 ms|outlier|slow run|one run|pulls|drags|skew

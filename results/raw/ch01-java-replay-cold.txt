@@ -1,0 +1,16 @@
+# command: java -Dbrisk.warmup=0 java/NaiveReplay.java code/day.txt (in the book's folder)
+# machine: Apple M4 Pro, 12 cores (8 P + 4 E), 48 GiB, page 16384 B, line 128 B, macOS 27.2.1 (arm64), model Mac16,8
+# rust: rustc 1.100.1 (20ddd0171 2026-11-25)
+# build: cargo build --release -j 2, profile release (opt-level 3, codegen-units 1)
+# java: Temurin-25.0.5.1+2
+# seed: BRISK_SEED=fennick
+# input: code/lab/out/ch01/day.txt (4290693 bytes, sha256 6cf314cd3719)
+# date: 2026-12-18
+# runs: 7 after a warm-up (the median, and the fastest and slowest; BRISK_RUNS)
+# timing: measured on one machine with other programs running; a reader's numbers will differ, the shape should not
+OpenJDK 64-Bit Server VM 25.0.5.1, flags [-Dbrisk.warmup=0, --add-modules=ALL-DEFAULT]
+warm-up: 0 replays, then 7 timed
+100,000 ticks: 80,186 quotes, 19,814 trades, 1,480 crossed
+digest a66bc139e9923bdb
+naive replay: 317 ns/op (min 307, max 521, 7 runs), 1105 bytes allocated/op
+runs in order, ns per tick: 521 364 317 307 317 311 307

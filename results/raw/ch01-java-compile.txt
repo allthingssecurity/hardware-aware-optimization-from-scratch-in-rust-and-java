@@ -1,0 +1,27 @@
+# command: java -XX:+PrintCompilation java/DeadLoop.java (in the book's folder), the lines naming the two loops
+# machine: Apple M4 Pro, 12 cores (8 P + 4 E), 48 GiB, page 16384 B, line 128 B, macOS 27.2.1 (arm64), model Mac16,8
+# rust: rustc 1.100.1 (20ddd0171 2026-11-25)
+# build: cargo build --release -j 2, profile release (opt-level 3, codegen-units 1)
+# java: Temurin-25.0.5.1+2
+# seed: BRISK_SEED=fennick
+# date: 2026-12-18
+# runs: 7 after a warm-up (the median, and the fastest and slowest; BRISK_RUNS)
+# timing: measured on one machine with other programs running; a reader's numbers will differ, the shape should not
+269 2072 %     3       DeadLoop::countField @ 2 (25 bytes)
+269 2073       3       DeadLoop::countField (25 bytes)
+269 2074 %     4       DeadLoop::countField @ 2 (25 bytes)
+270 2072 %     3       DeadLoop::countField @ 2 (25 bytes)   made not entrant: OSR invalidation of lower level
+272 2074 %     4       DeadLoop::countField @ 2 (25 bytes)   made not entrant: uncommon trap
+272 2075 %     4       DeadLoop::countField @ 2 (25 bytes)
+273 2076       4       DeadLoop::countField (25 bytes)
+273 2073       3       DeadLoop::countField (25 bytes)   made not entrant: not used
+count into a field: 0.000 ns/op (min 0.000, max 0.000, 7 runs), 0.000 bytes allocated/op
+280 2107 %     3       DeadLoop::sumLocal @ 4 (22 bytes)
+280 2108       3       DeadLoop::sumLocal (22 bytes)
+280 2109 %     4       DeadLoop::sumLocal @ 4 (22 bytes)
+281 2107 %     3       DeadLoop::sumLocal @ 4 (22 bytes)   made not entrant: OSR invalidation of lower level
+306 2109 %     4       DeadLoop::sumLocal @ 4 (22 bytes)   made not entrant: uncommon trap
+306 2110 %     4       DeadLoop::sumLocal @ 4 (22 bytes)
+307 2111       4       DeadLoop::sumLocal (22 bytes)
+307 2108       3       DeadLoop::sumLocal (22 bytes)   made not entrant: not used
+sum into a local: 0.238 ns/op (min 0.236, max 0.239, 7 runs), 0.000 bytes allocated/op

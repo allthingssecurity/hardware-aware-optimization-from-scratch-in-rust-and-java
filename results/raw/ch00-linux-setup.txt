@@ -1,0 +1,60 @@
+# command: Before you start, followed on Linux: apt, rustup, the JDK 25 tarball, git clone, git checkout ch01, the two first runs (in a Lima VM on the M4 Pro Mac: no counters)
+# machine: aarch64, 4 cores, 3 GiB, page 4096 B, line 64 B, Ubuntu 26.04 LTS, Linux 7.0.0-28-generic (aarch64)
+# rust: rustc 1.100.1 (20ddd0171 2026-11-25)
+# build: cargo build --release -j 2, profile release (opt-level 3, codegen-units 1)
+# java: Temurin-25.0.5.1+2
+# seed: BRISK_SEED=fennick
+# date: 2026-12-18
+# runs: 7 after a warm-up (the median, and the fastest and slowest; BRISK_RUNS)
+# timing: measured on one machine with other programs running; a reader's numbers will differ, the shape should not
+# installed: sudo apt update; sudo apt install build-essential git curl (gcc 15.2.0, git version 2.53.0, curl 8.18.0); rustup's curl line with the default answer (stable was 1.100.1; the first cargo run in code/ installed 1.100.1 again under its own name, printing info: and warn: lines); the Temurin tarball for linux/aarch64 into ~/.jdks with JAVA_HOME in ~/.bashrc; linux-tools-$(uname -r) for perf (perf version 7.0.12)
+# the clone: from a git bundle of main and the tags; ch01 refreshed by a scratch run of code/tools/retag.sh in the VM
+
+$ cargo --version
+cargo 1.100.1 (3acc79c0c 2026-11-05)
+
+$ java -version
+openjdk version "25.0.5.1" 2026-11-17 LTS
+OpenJDK Runtime Environment Temurin-25.0.5.1+2 (build 25.0.5.1+2-LTS)
+OpenJDK 64-Bit Server VM Temurin-25.0.5.1+2 (build 25.0.5.1+2-LTS, mixed mode, sharing)
+
+$ uname -m
+aarch64
+
+$ lscpu | head -n 8
+Architecture:                            aarch64
+CPU op-mode(s):                          64-bit
+Byte Order:                              Little Endian
+CPU(s):                                  4
+On-line CPU(s) list:                     0-3
+Vendor ID:                               Apple
+Model name:                              -
+Model:                                   0
+
+$ cat /proc/sys/kernel/perf_event_paranoid
+2
+
+# with the Ubuntu 26.04 default of 4 (from the first run, before sysctl):
+counters unavailable: perf_event_open: Permission denied (os error 13); kernel.perf_event_paranoid is 4 (time only)
+100,000,000 iterations of 8 dependent adds: 194.631 ms (counters unavailable)
+# after sudo sysctl kernel.perf_event_paranoid=2 (a VM has no hardware counters):
+
+$ cargo run -q --release -- meter
+counters unavailable: perf_event_open: No such file or directory (os error 2); kernel.perf_event_paranoid is 2 (time only)
+100,000,000 iterations of 8 dependent adds: 182.571 ms (counters unavailable)
+
+$ perf stat -e cycles,instructions true
+Error:
+No supported events found.
+The cycles:u event is not supported.
+
+$ java java/FirstLoop.java
+OpenJDK 64-Bit Server VM 25.0.5.1, flags [--add-modules=ALL-DEFAULT]
+sum of long[]: 0.247 ns/op (min 0.246, max 0.249, 7 runs), 0.000 bytes allocated/op
+box into Long[]: 14.1 ns/op (min 11.2, max 17.8, 7 runs), 24.0 bytes allocated/op
+
+$ cargo run -q --release -- quiz ch00-sample --key | tail -n 4
+**ch00-4.** brisk's meter loop does 8 adds, then a subtract and a branch, each time round. How many instructions is that a time round?
+
+10 instructions: 8 + 1 + 1 = 10. brisk meter counted 10.007 a time round on an M4 Pro Mac: a count, the same on every machine.
+

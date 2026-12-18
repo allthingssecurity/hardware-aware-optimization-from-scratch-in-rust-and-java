@@ -1,0 +1,112 @@
+# Chapter 1, "The slow replay": the questions `brisk quiz ch01` asks.
+# By-hand answers come from code/brisk/examples/ch01_byhand.rs
+# (-- --answers); measured ratios from the results/raw/ch01-*.txt files
+# named in `from:`, on an M4 Pro Mac. No time is ever an answer.
+
+id: ch01-1
+ask: Seven runs of a benchmark took 752, 750, 751, 775, 750, 749 and 751 cycles
+  an operation. What is the median, in cycles?
+hint: The median is the middle value once the runs are sorted.
+hint: Sorted: 749, 750, 750, 751, 751, 752, 775. Seven values: the middle one is the 4th.
+answer: 751 cycles: sorted, the runs are 749, 750, 750, 751, 751, 752, 775,
+  and the 4th of 7 is 751. The slow 775 does not move it.
+accept: number 751
+from: code/brisk/examples/ch01_byhand.rs
+skill: I can find the median of seven runs and say why one slow run does not move it.
+
+id: ch01-2
+ask: The meter's loop runs 10 instructions an iteration and takes 8 cycles an
+  iteration. What is its IPC?
+hint: IPC is instructions per cycle.
+hint: Divide the instructions by the cycles: 10 / 8.
+answer: 1.25: 10 instructions / 8 cycles = 1.25 instructions a cycle.
+accept: number 1.25 ±0.01
+from: code/brisk/examples/ch01_byhand.rs
+skill: I can work out IPC from the meter's instructions and cycles.
+
+id: ch01-3
+ask: brisk's bench reports 722 cycles a tick and 178 ns a tick for the naive
+  replay. At how many GHz was the core running, on average?
+hint: A gigahertz is a billion cycles a second, which is one cycle a nanosecond.
+hint: So cycles divided by nanoseconds gives GHz: 722 / 178.
+answer: 4.06 GHz: 722 cycles / 178 ns = 4.06 cycles a nanosecond.
+accept: number 4.06 ±0.05
+from: code/brisk/examples/ch01_byhand.rs
+skill: I can turn cycles and nanoseconds into the clock speed the core ran at.
+
+id: ch01-4
+ask: Tom times a Java method that adds 1 to a static field 100 million times,
+  after a warm-up, and reports the time per add. What did the book's run on
+  JDK 25 report?
+  (a) about the same as the Rust loop with black_box, a fraction of a nanosecond
+  (b) 0.000 ns: the JIT replaced the whole loop with one add
+  (c) several nanoseconds, because Java runs the loop in the interpreter
+hint: Look at what the compiled code does with a loop whose result it can
+  work out in one step.
+hint: The PrintCompilation log shows the method compiled at tier 4, the JIT's
+  strongest level.
+answer: (b): 0.000 ns an add. The JIT's compiled code added 100 million to
+  the field in one step; the loop was gone. Only -Xint (the interpreter) kept it.
+accept: choice b
+from: results/raw/ch01-java-deadloop.txt
+skill: I can tell when a benchmark loop has been removed, and show it with -Xint or the meter.
+
+id: ch01-5
+ask: Hannah's bench runs the replay once before the timed runs and throws that
+  run away. Why, in one line?
+hint: Compare the first run in a new process with the runs after it.
+hint: In Java, think of what the JIT has not done yet when the first run starts.
+answer: The first run pays for work done only once (in Java, the JIT has
+  not yet compiled the code), so it measures the start, not the replay.
+accept: words once|first|settle|start|jit|compile|interpret|not yet|cold
+skill: I can say why one timed run is not enough, and what a warm-up and the median of seven fix.
+
+id: ch01-6
+ask: What does wrapping a value in black_box stop the Rust compiler from doing?
+hint: Think of count, which became a lone ret.
+hint: The compiler may use any fact it can prove about a value; black_box
+  hides the value.
+answer: It stops the compiler from using what it knows about the value: the
+  compiler must treat it as unknown, so it cannot work out the answer ahead
+  of time or remove the work that makes it.
+accept: words unknown|cannot see|can't see|not know|opaque|remove|work out|precompute|ahead|fold|delete
+skill: I can keep a benchmark's work from being removed with black_box in Rust and Bench.consume in Java.
+
+id: ch01-7
+ask: A replay run reports "P-core share 0.0 %". What should Hannah do with
+  its time?
+  (a) quote it: it is one more run like the others
+  (b) rerun it: it ran on the efficient cores, a slower core
+  (c) halve it, because E cores are half as fast
+hint: P-core share is the fraction of the run's cycles that were on the fast cores.
+answer: (b): rerun it. Its cycles all ran on the E cores, where the book's
+  run took almost four times as long a tick as on the P cores; no fixed
+  factor turns one into the other.
+accept: choice b
+from: results/raw/ch01-replay-background.txt
+skill: I can read the meter's P-core share and say why a run off the P cores is rerun.
+
+id: ch01-8
+ask: In the book's run, the naive replay took 178 ns a tick in Rust and 190 ns
+  a tick in Java (medians after a warm-up). How many times slower was Java?
+hint: Slower by a factor: divide the larger time by the smaller.
+hint: 190 / 178.
+answer: 1.07 times: 190 / 178 = 1.07. Warmed up, the JIT brought Java's naive
+  replay close to Rust's.
+accept: number 1.07 ±0.02
+from: results/raw/ch01-table.txt
+skill: I can read a speed-up or a slow-down from two rows of the running table.
+
+id: ch01-9
+ask: The naive replay runs at an IPC of about 5.7 on a P core. Is the replay
+  slow because the core spends most cycles waiting, or for another reason?
+  Say it in one line.
+hint: An IPC of 5.7 means five or six instructions finish in every cycle.
+hint: Compare the instructions a tick with the bytes a tick: about 4,100
+  against about 43.
+answer: Not waiting: the core finishes five or six instructions every cycle;
+  the replay is slow because it runs about 4,100 instructions for every
+  43-byte line.
+accept: words not waiting|busy|too many instructions|many instructions|instructions a tick|instructions per tick|4,100|4100|4,136|4136|lots of instructions|more instructions
+from: results/raw/ch01-replay-bench.txt
+skill: I can read IPC: a low one means the core waits, a high one means it is busy with many instructions.

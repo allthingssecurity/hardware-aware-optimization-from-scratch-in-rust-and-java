@@ -1,0 +1,23 @@
+# command: cargo run -q --release -- replay day.txt (in code/)
+# machine: Apple M4 Pro, 12 cores (8 P + 4 E), 48 GiB, page 16384 B, line 128 B, macOS 27.2.1 (arm64), model Mac16,8
+# rust: rustc 1.100.1 (20ddd0171 2026-11-25)
+# build: cargo build --release -j 2, profile release (opt-level 3, codegen-units 1)
+# java: Temurin-25.0.5.1+2
+# seed: BRISK_SEED=fennick
+# input: code/lab/out/ch00/day-100k.txt (4290693 bytes, sha256 6cf314cd3719)
+# date: 2026-12-18
+# runs: 7 after a warm-up (the median, and the fastest and slowest; BRISK_RUNS)
+# timing: measured on one machine with other programs running; a reader's numbers will differ, the shape should not
+100,000 ticks: 80,186 quotes, 19,814 trades, 1,480 crossed
+symbol   trades     volume      vwap       low      high       bid       ask
+ALDR       4682    4951300    1156.4    1088.0    1239.5    1123.5    1124.5
+BRKH       4025    4185700     498.2     472.5     533.0     500.0     502.0
+CAVN       3406    3613000    3177.8    3146.5    3214.0    3182.0    3184.5
+DUNM       2785    2921500     114.5      83.5     150.5     109.5     110.0
+ELMS       2162    2258100     769.2     739.0     805.5     759.0     762.0
+FROW       1524    1579300    2196.6    2176.5    2214.5    2205.0    2208.0
+GLEN        896     958800     159.9     148.5     175.0     159.5     161.0
+HTHR        334     352900     554.2     539.5     568.0     562.5     564.0
+digest a66bc139e9923bdb
+time 19.593 ms, 430,916,422 instructions, 76,907,333 cycles, IPC 5.60, P-core share 100.0 %
+per tick 196 ns, 4309 instructions, 769 cycles

@@ -1,0 +1,33 @@
+//! brisk: Fennick & Rowe's overnight tick replay, made fast one hardware
+//! idea at a time.
+//!
+//! The library the book "Hardware-Aware Optimization from Scratch in Rust
+//! and Java" builds, one chapter at a time. The scaffold holds the tools
+//! every chapter measures with and the input every chapter replays:
+//!
+//! - `meter`: wall time, instructions, cycles and IPC around a piece of
+//!   work (proc_pid_rusage on macOS, perf_event_open on Linux);
+//! - `bench`: warm-up, 7 timed runs, the median and the spread, the fast
+//!   cores asked for, runs off the P cores flagged;
+//! - `ticks`: the synthetic trading day (seed "fennick") and its two file
+//!   formats;
+//! - `replay`: the naive pipeline (reader, parser, book, stats) that
+//!   chapter 1 times;
+//! - `quiz`: the offline tutor (`brisk quiz chNN`);
+//! - `sys`: the C functions above, declared by hand.
+//!
+//! Each chapter adds its own modules here. It is learning code: measured,
+//! tested, and not hardened for production.
+
+#![deny(unsafe_op_in_unsafe_fn)]
+#![warn(clippy::undocumented_unsafe_blocks)]
+
+pub mod bench;
+pub mod meter;
+pub mod quiz;
+pub mod replay;
+pub mod sys;
+pub mod ticks;
+
+/// The version `brisk --version` prints: 0.N.0 at tag chNN.
+pub const VERSION: &str = env!("CARGO_PKG_VERSION");

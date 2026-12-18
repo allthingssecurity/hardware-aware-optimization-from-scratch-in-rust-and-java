@@ -1,0 +1,15 @@
+# builds: one shared folder for the whole book (code/.cargo/config.toml)
+target/
+.venv/
+# the tutor's progress (brisk quiz)
+code/quiz/.progress
+code/quiz/.progress.tmp
+# the lab helpers' scratch output
+code/lab/out/
+# reader tick files (made by the chapters)
+code/day.txt
+code/bigday.txt
+# build output
+__pycache__/
+*.pyc
+.DS_Store
