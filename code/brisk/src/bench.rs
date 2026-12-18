@@ -180,6 +180,28 @@ impl Bench {
     }
 }
 
+impl Bench {
+    /// `run`, done again (up to 3 times in all) when some of its runs
+    /// spent cycles off the P cores: the Mac was busy, and a flagged median
+    /// is never quoted (STYLE.md). Returns the last report, which is still
+    /// flagged if all three were.
+    pub fn run_unflagged<R>(
+        &self,
+        name: &str,
+        ops: u64,
+        mut f: impl FnMut() -> R,
+    ) -> Report {
+        let mut report = self.run(name, ops, &mut f);
+        for _ in 1..3 {
+            if report.flagged().is_empty() {
+                break;
+            }
+            report = self.run(name, ops, &mut f);
+        }
+        report
+    }
+}
+
 impl Report {
     /// Nanoseconds per operation, over the runs.
     pub fn ns_per_op(&self) -> Stats {

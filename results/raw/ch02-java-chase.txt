@@ -1,0 +1,24 @@
+# command: java java/Chase.java (in the book's folder)
+# machine: Apple M4 Pro, 12 cores (8 P + 4 E), 48 GiB, page 16384 B, line 128 B, macOS 27.2.1 (arm64), model Mac16,8
+# rust: rustc 1.100.1 (20ddd0171 2026-11-25)
+# build: cargo build --release -j 2, profile release (opt-level 3, codegen-units 1)
+# java: Temurin-25.0.5.1+2
+# seed: BRISK_SEED=fennick
+# date: 2026-12-18
+# runs: 7 after a warm-up (the median, and the fastest and slowest; BRISK_RUNS)
+# timing: measured on one machine with other programs running; a reader's numbers will differ, the shape should not
+OpenJDK 64-Bit Server VM 25.0.5.1, flags [--add-modules=ALL-DEFAULT]
+chase 16 KiB: 1.33 ns/op (min 1.33, max 1.37, 7 runs), 0.000 bytes allocated/op
+chase 64 KiB: 1.33 ns/op (min 1.33, max 1.35, 7 runs), 0.000 bytes allocated/op
+chase 128 KiB: 1.36 ns/op (min 1.36, max 1.36, 7 runs), 0.000 bytes allocated/op
+chase 192 KiB: 5.90 ns/op (min 5.87, max 6.01, 7 runs), 0.000 bytes allocated/op
+chase 512 KiB: 6.46 ns/op (min 6.36, max 6.50, 7 runs), 0.000 bytes allocated/op
+chase 1 MiB: 6.52 ns/op (min 6.38, max 7.19, 7 runs), 0.000 bytes allocated/op
+chase 4 MiB: 7.96 ns/op (min 7.76, max 8.32, 7 runs), 0.000 bytes allocated/op
+chase 8 MiB: 9.72 ns/op (min 9.05, max 10.3, 7 runs), 0.000 bytes allocated/op
+chase 16 MiB: 21.0 ns/op (min 18.9, max 24.3, 7 runs), 0.000 bytes allocated/op
+chase 32 MiB: 55.9 ns/op (min 50.6, max 64.2, 7 runs), 0.000 bytes allocated/op
+chase 64 MiB: 115 ns/op (min 114, max 116, 7 runs), 0.000 bytes allocated/op
+chase 128 MiB: 121 ns/op (min 120, max 122, 7 runs), 0.000 bytes allocated/op
+chase 256 MiB: 122 ns/op (min 121, max 122, 7 runs), 0.000 bytes allocated/op
+chase 256 MiB in order: 8.77 ns/op (min 8.76, max 8.80, 7 runs), 0.000 bytes allocated/op

@@ -1,0 +1,58 @@
+# command: cargo run -q --release --example ch02_byhand -- --answers (in code/)
+# machine: Apple M4 Pro, 12 cores (8 P + 4 E), 48 GiB, page 16384 B, line 128 B, macOS 27.2.1 (arm64), model Mac16,8
+# rust: rustc 1.100.1 (20ddd0171 2026-11-25)
+# build: cargo build --release -j 2, profile release (opt-level 3, codegen-units 1)
+# java: Temurin-25.0.5.1+2
+# seed: BRISK_SEED=fennick
+# date: 2026-12-18
+§2.2 1,024 B / 128 B = 8 nodes
+§2.2 visiting order (seed fennick): 0 -> 2 -> 1 -> 6 -> 3 -> 4 -> 5 -> 7 -> 0
+§2.2 their first bytes: 0, 256, 128, 768, 384, 512, 640, 896
+§2.2 16 MiB / 128 B = 131,072 nodes
+§2.3 160 KiB: 4.7 / 0.888 = 5 times
+§2.3 131,072 B / 1,024 = 128 KiB
+§2.3 128 KiB / 128 B = 1,024 nodes
+§2.3 16,777,216 B / 1,048,576 = 16 MiB
+§2.3 16 MiB: 21.8 / 5.98 = 4 times
+§2.4 0.888 ns × 4.29 GHz = 3.8 cycles
+§2.4 122 ns × 4.29 GHz = 523 cycles
+§2.4 122 / 0.888 = 137 times
+§2.5 131,072 B / 64 B = 2,048 lines
+§2.5 256 MiB = 268,435,456 B
+§2.5 268,435,456 / 8 = 33,554,432 loads
+§2.5 268,435,456 / 128 = 2,097,152 loads
+§2.5 33,554,432 × 0.113 ns = 3,791,651 ns = 3.79 ms
+§2.5 2,097,152 × 2.41 ns = 5,054,136 ns = 5.05 ms
+§2.5 3.79 ms = 0.00379 s; 268,435,456 B / 0.00379 s = 70.8 billion B a second = 71 GB/s
+§2.6 122 / 8.86 = 13.8 times
+§2.6 8.86 / 122 = 0.07 = 7 %; hidden 100 % − 7 % = 93 %
+§2.7 16,384 B / 128 B = 128 nodes a page
+§2.7 2,048 nodes × 128 B = 262,144 B = 256 KiB
+§2.7 192 pages: 3.41 − 0.888 = 2.52 ns
+§2.7 1,024 pages: 3.99 − 0.890 = 3.10 ns
+§2.7 3,072 pages: 7.72 − 6.00 = 1.72 ns
+§2.7 4,096 pages: 14.8 − 6.02 = 8.78 ns
+§2.7 128 entries × 16 KiB = 2,048 KiB = 2 MiB
+§2.7 3,072 entries × 16 KiB = 49,152 KiB = 48 MiB
+§2.7 128 entries × 4 KiB = 512 KiB
+§2.7 3,072 entries × 4 KiB = 12,288 KiB = 12 MiB
+§2.8 4,290,693 B / 128 B = 33,522 lines (rounded up)
+§2.8 4,290,693 B / 16,384 B = 262 pages (rounded up)
+§2.8 70,605,962 B / 4,290,693 B = 16.5 times the day
+§2.8 big day / day, naive: 185 / 190 = 0.97 times
+§2.8 70,605,962 B / 1,048,576 = 67 MiB; 4,290,693 B / 1,048,576 = 4 MiB
+§2.8 1 − 3761 / 4140 = 9 % fewer instructions
+§2.8 naive / in place: 190 / 184 = 1.03 times
+§2.9 122 / 8.77 = 13.9 times
+§2.9 naive / in place: 204 / 193 = 1.06 times
+-- answers --
+G2.1 122 / 0.888 = 137 times
+G2.2 stride 8: 3.79 ms, stride 128: 5.05 ms a pass
+G2.3 122 / 8.86 = 13.8 times
+G2.4 naive, big day / day: 185 / 190 = 0.97 times
+2.Y1 65,536 B / 64 B = 1,024 lines
+2.Y1 65,536 B / 128 B = 512 nodes
+2.Y2 3,072 × 4 KiB = 12,288 KiB = 12 MiB
+2.Y2 3,072 × 2 MiB = 6,144 MiB = 6 GiB
+ch02-6 121 ns × 4.5 GHz = 544.5 cycles
+ch02-7 3,072 × 16 KiB = 49,152 KiB = 48 MiB

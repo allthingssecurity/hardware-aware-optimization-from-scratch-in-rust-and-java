@@ -1,0 +1,121 @@
+# Chapter 2, "How far away is memory?": the tutor's questions.
+# Try it: cargo run -q --release -- quiz ch02   (in code/)
+# Every number is a count, a size or a ratio from the chapter, printed by
+# code/brisk/examples/ch02_byhand.rs or read from results/raw/ch02-*.txt;
+# no time is ever an answer (your machine's times differ).
+
+id: ch02-1
+ask: A pointer chase on an M4 Pro Mac takes the same time a step at 16 KiB,
+  64 KiB and 128 KiB. At 512 KiB, how does a step compare with the step at
+  64 KiB?
+  (a) about the same
+  (b) between 5 and 10 times as long
+  (c) more than 100 times as long
+hint: The P core's L1 is 128 KiB; past it, the data comes from the next level.
+hint: Look at the staircase: the step after L1 is L2.
+answer: (b): about 7 times (0.888 ns against 5.98 on an M4 Pro Mac): 512
+  KiB is past the 128 KiB L1, and each step now waits about 27 cycles for
+  L2 instead of 4 for L1.
+accept: choice b
+from: results/raw/ch02-chase.txt
+skill: I can read the latency staircase and name the level each step comes from.
+
+id: ch02-2
+ask: The M4 Pro's L1 data cache is 128 KiB, and it keeps memory in lines
+  of 64 bytes. How many lines does it hold?
+hint: A cache holds whole lines, never single bytes.
+hint: Divide the cache's size by the line's size, both in bytes.
+hint: 128 KiB = 131,072 bytes, and 131,072 / 64.
+answer: 2,048 lines: 131,072 / 64 = 2,048.
+accept: number 2048
+from: code/brisk/examples/ch02_byhand.rs
+skill: I can work out how many lines a cache of a given size holds.
+
+id: ch02-3
+ask: Why must the chase visit its nodes in one single loop through all of
+  them, rather than any shuffled order?
+hint: Think of a shuffle that splits 1,000 nodes into a loop of 3 and a
+  loop of 997.
+hint: A walk that starts in the small loop never leaves it.
+answer: A shorter loop would visit only a few nodes over and over; they stay
+  in the nearest cache, so the walk would measure that cache instead of the
+  working set it was given.
+accept: words few nodes|small loop|short loop|smaller loop|only a few|stay in|stays in|fits in|working set|same nodes|revisit
+skill: I can say why a pointer chase is one random loop through every node.
+
+id: ch02-4
+ask: The chase over 256 MiB is run twice with the same nodes and the same
+  code: once visiting them in address order, once shuffled. How much
+  faster is the walk in address order?
+  (a) about the same
+  (b) about twice as fast
+  (c) more than ten times as fast
+hint: Every step still waits for the one before. But in order, the next
+  address can be guessed.
+hint: Something fetches the next lines before the walk asks for them.
+answer: (c): about 13.8 times faster on an M4 Pro Mac (8.86 ns a step
+  against 122): the prefetcher sees the regular pattern and brings the next lines
+  early; a shuffled walk gives it nothing to follow.
+accept: choice c
+from: results/raw/ch02-prefetch.txt
+skill: I can predict when the prefetcher hides memory's latency and when it cannot.
+
+id: ch02-5
+ask: Over a 256 MiB array, one pass reads every 8-byte number, another
+  reads one number in every 128 bytes. Why is the second pass not 16 times
+  faster?
+hint: What does memory send when you ask for one number?
+hint: Both passes ask for every 128-byte piece of the array once.
+answer: Memory moves in lines (128 bytes beyond L1 on an M4 Pro): both passes
+  bring in every line once, and the line is what costs; the other 15
+  numbers in each line came with it.
+accept: words line|128 bytes|128-byte|whole piece|same lines|every line
+skill: I can explain why skipping numbers inside a line saves no time.
+
+id: ch02-6
+ask: A load takes 121 ns from main memory, and the core's clock runs at
+  4.5 GHz. About how many cycles does the core wait?
+hint: A clock of 4.5 GHz ticks 4.5 times every nanosecond.
+hint: cycles = ns × GHz.
+hint: 121 × 4.5.
+answer: About 545 cycles: 121 × 4.5 = 544.5.
+accept: number 545 ±10
+from: code/brisk/examples/ch02_byhand.rs
+skill: I can turn nanoseconds into cycles with the clock speed.
+
+id: ch02-7
+ask: A TLB has 3,072 entries. How many MiB of memory does it reach with
+  16 KiB pages?
+hint: Each entry covers one page.
+hint: Reach = entries × page size.
+hint: 3,072 × 16 KiB = 49,152 KiB; divide by 1,024 for MiB.
+answer: 48 MiB: 3,072 × 16 KiB = 49,152 KiB = 48 MiB (with 4 KiB pages,
+  12 MiB).
+accept: number 48
+from: code/brisk/examples/ch02_byhand.rs
+skill: I can work out a TLB's reach from its entries and the page size.
+
+id: ch02-8
+ask: Tom runs the same shuffled chase in Java over 256 MiB. Did the JIT make
+  it much faster than Rust's, in the book's run?
+  (a) yes, several times faster
+  (b) no, about the same
+  (c) no, several times slower
+hint: Once the data is in main memory, what does each step wait for?
+answer: (b): about the same (122 ns against 122 on an M4 Pro Mac): the wait
+  for main memory is the same whichever compiler made the loop.
+accept: choice b
+from: results/raw/ch02-java-chase.txt
+skill: I can say why Java's chase shows the same staircase as Rust's.
+
+id: ch02-9
+ask: The replay of a day 16 times bigger, far past every cache, took about
+  the same time per tick as the 100,000-tick day. Why?
+hint: In what order does the replay read the day's bytes?
+hint: Section 2.6 measured what happens to a walk in address order.
+answer: The replay reads the day in order from start to end, so the
+  prefetcher brings each line before the reader needs it; the core is busy
+  with its instructions, not waiting for memory.
+accept: words prefetch|in order|order|sequential|runner|start to end|front to back
+from: results/raw/ch02-replay-big.txt
+skill: I can tell from IPC and a bigger input whether a program waits for memory.

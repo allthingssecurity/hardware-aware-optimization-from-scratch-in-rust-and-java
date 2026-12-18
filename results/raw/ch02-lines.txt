@@ -1,0 +1,25 @@
+# command: cargo run -q --release --example ch02_lines (in code/)
+# machine: Apple M4 Pro, 12 cores (8 P + 4 E), 48 GiB, page 16384 B, line 128 B, macOS 27.2.1 (arm64), model Mac16,8
+# rust: rustc 1.100.1 (20ddd0171 2026-11-25)
+# build: cargo build --release -j 2, profile release (opt-level 3, codegen-units 1)
+# java: Temurin-25.0.5.1+2
+# seed: BRISK_SEED=fennick
+# date: 2026-12-18
+# runs: 7 after a warm-up (the median, and the fastest and slowest; BRISK_RUNS)
+# timing: measured on one machine with other programs running; a reader's numbers will differ, the shape should not
+stride 8 B over 8 MiB: 0.102 ns/op (min 0.099, max 0.104, 7 runs), 0.406 cycles/op, 2.75 instructions/op, IPC 6.77
+stride 16 B over 8 MiB: 0.148 ns/op (min 0.148, max 0.149, 7 runs), 0.586 cycles/op, 2.75 instructions/op, IPC 4.69
+stride 32 B over 8 MiB: 0.255 ns/op (min 0.254, max 0.256, 7 runs), 1.01 cycles/op, 2.75 instructions/op, IPC 2.73
+stride 64 B over 8 MiB: 0.504 ns/op (min 0.499, max 0.508, 7 runs), 2.01 cycles/op, 2.75 instructions/op, IPC 1.37
+stride 128 B over 8 MiB: 0.516 ns/op (min 0.513, max 0.521, 7 runs), 2.07 cycles/op, 2.75 instructions/op, IPC 1.33
+stride 256 B over 8 MiB: 0.570 ns/op (min 0.559, max 0.584, 7 runs), 2.28 cycles/op, 2.76 instructions/op, IPC 1.21
+stride 512 B over 8 MiB: 0.577 ns/op (min 0.569, max 0.592, 7 runs), 2.30 cycles/op, 2.76 instructions/op, IPC 1.20
+stride 1024 B over 8 MiB: 0.590 ns/op (min 0.581, max 0.603, 7 runs), 2.35 cycles/op, 2.76 instructions/op, IPC 1.18
+stride 8 B over 256 MiB: 0.113 ns/op (min 0.112, max 0.134, 7 runs), 0.444 cycles/op, 2.75 instructions/op, IPC 6.19
+stride 16 B over 256 MiB: 0.201 ns/op (min 0.198, max 0.207, 7 runs), 0.808 cycles/op, 2.75 instructions/op, IPC 3.40
+stride 32 B over 256 MiB: 0.356 ns/op (min 0.352, max 0.360, 7 runs), 1.47 cycles/op, 2.75 instructions/op, IPC 1.87
+stride 64 B over 256 MiB: 0.654 ns/op (min 0.644, max 0.662, 7 runs), 2.66 cycles/op, 2.75 instructions/op, IPC 1.03
+stride 128 B over 256 MiB: 2.41 ns/op (min 2.40, max 2.43, 7 runs), 10.6 cycles/op, 2.75 instructions/op, IPC 0.26
+stride 256 B over 256 MiB: 2.84 ns/op (min 2.79, max 2.87, 7 runs), 11.4 cycles/op, 2.76 instructions/op, IPC 0.24
+stride 512 B over 256 MiB: 3.19 ns/op (min 3.10, max 3.35, 7 runs), 13.2 cycles/op, 2.76 instructions/op, IPC 0.21
+stride 1024 B over 256 MiB: 3.24 ns/op (min 3.15, max 3.33, 7 runs), 12.8 cycles/op, 2.76 instructions/op, IPC 0.22

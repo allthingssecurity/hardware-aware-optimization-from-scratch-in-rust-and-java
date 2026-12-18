@@ -1,0 +1,32 @@
+# command: cargo run -q --release --example ch02_pages (in code/)
+# machine: Apple M4 Pro, 12 cores (8 P + 4 E), 48 GiB, page 16384 B, line 128 B, macOS 27.2.1 (arm64), model Mac16,8
+# rust: rustc 1.100.1 (20ddd0171 2026-11-25)
+# build: cargo build --release -j 2, profile release (opt-level 3, codegen-units 1)
+# java: Temurin-25.0.5.1+2
+# seed: BRISK_SEED=fennick
+# date: 2026-12-18
+# runs: 7 after a warm-up (the median, and the fastest and slowest; BRISK_RUNS)
+# timing: measured on one machine with other programs running; a reader's numbers will differ, the shape should not
+page size: 16384 bytes
+16 pages packed: 0.991 ns/op (min 0.898, max 1.17, 7 runs), 4.01 cycles/op, 5.00 instructions/op, IPC 1.25
+16 pages spread: 0.889 ns/op (min 0.887, max 0.894, 7 runs), 4.01 cycles/op, 5.00 instructions/op, IPC 1.25
+64 pages packed: 0.887 ns/op (min 0.887, max 0.898, 7 runs), 4.00 cycles/op, 5.00 instructions/op, IPC 1.25
+64 pages spread: 0.896 ns/op (min 0.887, max 0.897, 7 runs), 4.00 cycles/op, 5.00 instructions/op, IPC 1.25
+128 pages packed: 0.887 ns/op (min 0.887, max 0.891, 7 runs), 4.00 cycles/op, 5.00 instructions/op, IPC 1.25
+128 pages spread: 0.889 ns/op (min 0.887, max 0.895, 7 runs), 4.01 cycles/op, 5.00 instructions/op, IPC 1.25
+160 pages packed: 0.888 ns/op (min 0.887, max 0.895, 7 runs), 4.00 cycles/op, 5.00 instructions/op, IPC 1.25
+160 pages spread: 1.60 ns/op (min 1.60, max 1.68, 7 runs), 7.21 cycles/op, 5.00 instructions/op, IPC 0.69
+192 pages packed: 0.888 ns/op (min 0.887, max 0.899, 7 runs), 4.00 cycles/op, 5.00 instructions/op, IPC 1.25
+192 pages spread: 3.41 ns/op (min 3.40, max 3.65, 7 runs), 15.4 cycles/op, 5.00 instructions/op, IPC 0.33
+256 pages packed: 0.888 ns/op (min 0.887, max 0.893, 7 runs), 4.01 cycles/op, 5.00 instructions/op, IPC 1.25
+256 pages spread: 3.94 ns/op (min 3.93, max 3.95, 7 runs), 17.8 cycles/op, 5.01 instructions/op, IPC 0.28
+1024 pages packed: 0.890 ns/op (min 0.888, max 0.897, 7 runs), 4.02 cycles/op, 5.00 instructions/op, IPC 1.25
+1024 pages spread: 3.99 ns/op (min 3.98, max 4.01, 7 runs), 18.0 cycles/op, 5.01 instructions/op, IPC 0.28
+2048 pages packed: 5.91 ns/op (min 5.91, max 5.92, 7 runs), 26.7 cycles/op, 5.01 instructions/op, IPC 0.19
+2048 pages spread: 7.47 ns/op (min 7.21, max 7.81, 7 runs), 33.7 cycles/op, 5.01 instructions/op, IPC 0.15
+3072 pages packed: 6.00 ns/op (min 5.90, max 6.03, 7 runs), 27.1 cycles/op, 5.01 instructions/op, IPC 0.18
+3072 pages spread: 7.72 ns/op (min 7.66, max 8.07, 7 runs), 34.7 cycles/op, 5.01 instructions/op, IPC 0.14
+4096 pages packed: 6.02 ns/op (min 6.02, max 6.20, 7 runs), 27.1 cycles/op, 5.01 instructions/op, IPC 0.18
+4096 pages spread: 14.8 ns/op (min 14.6, max 14.9, 7 runs), 66.6 cycles/op, 5.02 instructions/op, IPC 0.08
+8192 pages packed: 5.95 ns/op (min 5.93, max 6.06, 7 runs), 26.8 cycles/op, 5.01 instructions/op, IPC 0.19
+8192 pages spread: 15.1 ns/op (min 14.9, max 15.7, 7 runs), 67.8 cycles/op, 5.03 instructions/op, IPC 0.07

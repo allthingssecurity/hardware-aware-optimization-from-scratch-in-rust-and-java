@@ -15,6 +15,11 @@ import java.util.Locale;
  * HashMap keyed by its name. It prints the same digest as brisk.
  *
  *   java java/NaiveReplay.java code/day.txt       (from the book's folder)
+ *   java java/NaiveReplay.java --in-place code/day.txt
+ *
+ * --in-place (chapter 2) also times replayInPlace, which decodes the day
+ * once into one String and cuts each line out of it, instead of reading
+ * the lines through a BufferedReader.
  *
  * The file is read into memory once, before the clock starts; Bench (beside
  * this file) warms up (20 replays here) and times 7 runs, one tick being
@@ -104,6 +109,25 @@ public class NaiveReplay {
         return s;
     }
 
+    /**
+     * Chapter 2: the day decoded once, each line cut out of it. The parser
+     * still needs each line as a String of its own (split works on one), so
+     * substring makes one, as readLine did.
+     */
+    static Summary replayInPlace(byte[] data) {
+        String day = new String(data, StandardCharsets.UTF_8);
+        Summary s = new Summary();
+        for (int from = 0; from < day.length(); ) {
+            int end = day.indexOf('\n', from);
+            if (end < 0) end = day.length();
+            if (end > from && day.charAt(from) != '#') {
+                apply(s, parse(day.substring(from, end)));
+            }
+            from = end + 1;
+        }
+        return s;
+    }
+
     /** The ticks in the file (lines that are not empty and not # comments), for "per tick". */
     static long countTicks(byte[] data) {
         long n = 0;
@@ -143,8 +167,10 @@ public class NaiveReplay {
     }
 
     public static void main(String[] args) throws IOException {
-        if (args.length != 1) {
-            System.err.println("usage: java java/NaiveReplay.java FILE (a text file from brisk gen --text)");
+        boolean inPlace = args.length == 2 && args[0].equals("--in-place");
+        if (args.length != 1 && !inPlace) {
+            System.err.println("usage: java java/NaiveReplay.java [--in-place] FILE"
+                    + " (a text file from brisk gen --text)");
             System.exit(1);
         }
         // The JIT needs about a dozen replays to finish compiling this one
@@ -153,7 +179,7 @@ public class NaiveReplay {
         if (System.getProperty("brisk.warmup") == null && System.getenv("BRISK_WARMUP") == null) {
             System.setProperty("brisk.warmup", "20");
         }
-        byte[] data = Files.readAllBytes(Path.of(args[0]));
+        byte[] data = Files.readAllBytes(Path.of(args[args.length - 1]));
         System.out.println(Bench.jvm());
         System.out.println("warm-up: " + Bench.WARMUP + " replays, then " + Bench.RUNS + " timed");
         long ticks = countTicks(data);
@@ -162,6 +188,15 @@ public class NaiveReplay {
         System.out.println(String.format(Locale.ROOT, "%,d ticks: %,d quotes, %,d trades, %,d crossed",
                 s.ticks, s.quotes, s.ticks - s.quotes, s.crossed));
         System.out.println(String.format("digest %016x", digest(s)));
+        printReport(r);
+        if (inPlace) {
+            long d = digest(replayInPlace(data));
+            System.out.println(String.format("digest in place %016x", d));
+            printReport(Bench.run("in-place replay", ticks, () -> replayInPlace(data).ticks));
+        }
+    }
+
+    static void printReport(Bench.Report r) {
         System.out.println(r);
         StringBuilder b = new StringBuilder("runs in order, ns per tick:");
         for (double ns : r.nsPerOp()) b.append(' ').append(Bench.fmt(ns));

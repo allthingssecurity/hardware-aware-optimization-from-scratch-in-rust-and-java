@@ -206,25 +206,50 @@ pub fn replay_text(input: impl io::Read) -> Result<Summary, String> {
     Ok(summary)
 }
 
-/// `brisk replay [--bench | --background] FILE`: replay a text tick file
-/// and print what it found, then the time and the meter's counts.
+/// Chapter 2's reader: the same replay, reading the day where it lies.
+/// The naive reader copies every line twice before the parser sees it
+/// (BufReader's buffer, then a new String a line); here the whole day is
+/// checked once to be text, and each line is a `&str` pointing into it.
+pub fn replay_in_place(day: &[u8]) -> Result<Summary, String> {
+    let text =
+        std::str::from_utf8(day).map_err(|e| format!("not text: {e}"))?;
+    let mut summary = Summary::default();
+    for (i, line) in text.lines().enumerate() {
+        if line.starts_with('#') || line.is_empty() {
+            continue;
+        }
+        let tick =
+            parse_line(line).map_err(|e| format!("line {}: {e}", i + 1))?;
+        summary.apply(&tick);
+    }
+    Ok(summary)
+}
+
+/// `brisk replay [--bench | --background] [--in-place] FILE`: replay a
+/// text tick file and print what it found, then the time and the meter's
+/// counts.
 ///
 /// The file is read into memory first, outside the timer, so the time is
 /// the replay's work and not the disk's. One timed run by default;
 /// `--bench` warms up and times BRISK_RUNS runs (7) for the median;
 /// `--background` asks macOS for the efficient cores instead of the fast
-/// ones, to show what a run there looks like.
+/// ones, to show what a run there looks like. `--in-place` (chapter 2)
+/// uses `replay_in_place`; with `--bench` it times the naive replay first
+/// and then the in-place one, in the same process.
 pub fn main(args: &[String]) -> Result<(), String> {
-    let (mode, path) = match args {
-        [path] if !path.starts_with("--") => ("once", path),
-        [flag, path] if flag == "--bench" || flag == "--background" => {
-            (flag.as_str(), path)
+    let usage = "usage: brisk replay [--bench | --background] [--in-place] \
+                 FILE (a text file from brisk gen --text)";
+    let (mut mode, mut in_place, mut path) = ("once", false, None);
+    for a in args {
+        match a.as_str() {
+            "--bench" | "--background" if mode == "once" => mode = a,
+            "--in-place" => in_place = true,
+            p if !p.starts_with("--") && path.is_none() => path = Some(p),
+            _ => return Err(usage.into()),
         }
-        _ => {
-            return Err("usage: brisk replay [--bench | --background] FILE \
-                        (a text file from brisk gen --text)"
-                .into());
-        }
+    }
+    let Some(path) = path else {
+        return Err(usage.into());
     };
     let bytes = std::fs::read(path).map_err(|e| format!("{path}: {e}"))?;
     if bytes.starts_with(&crate::ticks::MAGIC) {
@@ -234,14 +259,20 @@ pub fn main(args: &[String]) -> Result<(), String> {
         ));
     }
     if mode == "--bench" {
-        return bench(path, &bytes);
+        return bench(path, &bytes, in_place);
     }
     if mode == "--background" {
         crate::bench::prefer_efficient_cores();
     } else {
         crate::bench::prefer_fast_cores();
     }
-    let (summary, reading) = crate::meter::measure(|| replay_text(&bytes[..]));
+    let (summary, reading) = crate::meter::measure(|| {
+        if in_place {
+            replay_in_place(&bytes)
+        } else {
+            replay_text(&bytes[..])
+        }
+    });
     let summary = summary.map_err(|e| format!("{path}: {e}"))?;
     print_counts(&summary);
     print!("{}", summary.table());
@@ -257,15 +288,37 @@ pub fn main(args: &[String]) -> Result<(), String> {
 }
 
 /// `brisk replay --bench FILE`: one replay to check the answer, then the
-/// bench (a warm-up and 7 timed runs) on the same bytes.
-fn bench(path: &str, bytes: &[u8]) -> Result<(), String> {
+/// bench (a warm-up and 7 timed runs) on the same bytes. With `in_place`,
+/// the in-place replay is checked against the same answer and timed
+/// after the naive one.
+fn bench(path: &str, bytes: &[u8], in_place: bool) -> Result<(), String> {
     let summary = replay_text(bytes).map_err(|e| format!("{path}: {e}"))?;
     print_counts(&summary);
     println!("digest {:016x}", summary.digest());
+    if in_place {
+        let fast =
+            replay_in_place(bytes).map_err(|e| format!("{path}: {e}"))?;
+        println!("digest in place {:016x}", fast.digest());
+        if fast != summary {
+            return Err("the in-place replay's answer differs".into());
+        }
+    }
     let ticks = summary.ticks;
-    let report = Bench::from_env().run("naive replay", ticks, || {
+    let bench = Bench::from_env();
+    let report = bench.run_unflagged("naive replay", ticks, || {
         replay_text(black_box(bytes)).map(|s| s.ticks)
     });
+    print_report(&report, ticks);
+    if in_place {
+        let report = bench.run_unflagged("in-place replay", ticks, || {
+            replay_in_place(black_box(bytes)).map(|s| s.ticks)
+        });
+        print_report(&report, ticks);
+    }
+    Ok(())
+}
+
+fn print_report(report: &crate::bench::Report, ticks: u64) {
     println!("{report}");
     let runs: Vec<String> = report
         .runs
@@ -273,7 +326,6 @@ fn bench(path: &str, bytes: &[u8]) -> Result<(), String> {
         .map(|r| fmt_per_op(r.ns as f64 / ticks.max(1) as f64))
         .collect();
     println!("runs in order, ns per tick: {}", runs.join(" "));
-    Ok(())
 }
 
 fn print_counts(s: &Summary) {
@@ -366,6 +418,23 @@ mod tests {
         assert!(main(&v).unwrap_err().starts_with("usage"));
         let v: Vec<String> = words(&["no-such-file.txt"]);
         assert!(main(&v).unwrap_err().starts_with("no-such-file.txt: "));
+    }
+
+    #[test]
+    fn in_place_gives_the_naive_answer() {
+        let mut text = Vec::new();
+        write_day(&mut text, SEED, 100_000, Format::Text).unwrap();
+        let naive = replay_text(&text[..]).unwrap();
+        let fast = replay_in_place(&text).unwrap();
+        assert_eq!(fast, naive);
+        assert_eq!(fast.digest(), 0xa66b_c139_e992_3bdb);
+        // the same errors, with the same line numbers
+        let bad = b"# day\n0,08:00:00.000000001,ALDR,B,100.0,100\nx,y\n";
+        assert_eq!(
+            replay_in_place(bad).unwrap_err(),
+            replay_text(&bad[..]).unwrap_err()
+        );
+        assert!(replay_in_place(&[0xff, 0xfe]).is_err());
     }
 
     #[test]

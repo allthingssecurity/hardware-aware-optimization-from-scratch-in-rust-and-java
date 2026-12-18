@@ -1,0 +1,17 @@
+# command: objdump -d -C --no-show-raw-insn target/release/examples/ch02_chase | grep -A 9 'brisk::memory::chase>:' (in the book's folder), the addresses left out
+# machine: Apple M4 Pro, 12 cores (8 P + 4 E), 48 GiB, page 16384 B, line 128 B, macOS 27.2.1 (arm64), model Mac16,8
+# rust: rustc 1.100.1 (20ddd0171 2026-11-25)
+# build: cargo build --release -j 2, profile release (opt-level 3, codegen-units 1)
+# java: Temurin-25.0.5.1+2
+# seed: BRISK_SEED=fennick
+# date: 2026-12-18
+<brisk::memory::chase>:
+    mov	x8, x0
+    mov	w0, w2
+    cbz	x3, (address)
+    cmp	x1, x0
+    b.ls	(address)
+    ldr	w0, [x8, x0, lsl #2]
+    subs	x3, x3, #0x1
+    b.ne	(address)
+    ret

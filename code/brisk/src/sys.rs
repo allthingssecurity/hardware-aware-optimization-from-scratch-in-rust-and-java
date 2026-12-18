@@ -13,6 +13,18 @@
 //!   `ioctl` to start and stop the counter; the counter itself is read with
 //!   std's `File`.
 
+/// The operating system's page size in bytes: the piece of memory it maps
+/// at a time (16,384 on macOS on Apple silicon, 4,096 on most Linux).
+pub fn page_size() -> usize {
+    unsafe extern "C" {
+        fn getpagesize() -> std::ffi::c_int;
+    }
+    // SAFETY: getpagesize takes no arguments, touches no memory of ours
+    // and only returns a number (on macOS and on Linux's C library).
+    let p = unsafe { getpagesize() };
+    if p > 0 { p as usize } else { 4096 }
+}
+
 #[cfg(target_os = "macos")]
 pub mod mac {
     use std::ffi::{c_int, c_void};

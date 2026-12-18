@@ -1,0 +1,65 @@
+# back-to-back reruns (8 Rust, 4 Java; the two full run.sh runs of the re-measure add two more Rust pairs) of chapter 2's replay bench (naive vs in place), one process each, on an M4 Pro Mac with other programs running (load in each header); 2026-12-18
+# rep 1 14:28:37 load { 4.14 4.25 4.18 }
+100,000 ticks: 80,186 quotes, 19,814 trades, 1,480 crossed
+digest a66bc139e9923bdb
+digest in place a66bc139e9923bdb
+naive replay: 189 ns/op (min 188, max 191, 7 runs), 756 cycles/op, 4140 instructions/op, IPC 5.48
+runs in order, ns per tick: 191 189 190 189 188 190 188
+in-place replay: 178 ns/op (min 172, max 181, 7 runs), 717 cycles/op, 3761 instructions/op, IPC 5.25
+runs in order, ns per tick: 181 179 178 178 176 172 172
+# rep 2 14:29:00 load { 3.61 4.12 4.14 }
+100,000 ticks: 80,186 quotes, 19,814 trades, 1,480 crossed
+digest a66bc139e9923bdb
+digest in place a66bc139e9923bdb
+naive replay: 182 ns/op (min 181, max 183, 7 runs), 727 cycles/op, 4140 instructions/op, IPC 5.70
+runs in order, ns per tick: 183 183 181 182 181 183 182
+in-place replay: 169 ns/op (min 166, max 170, 7 runs), 681 cycles/op, 3761 instructions/op, IPC 5.52
+runs in order, ns per tick: 166 169 170 169 169 168 168
+# rep 3 14:30:29 load { 4.44 4.15 4.14 }
+100,000 ticks: 80,186 quotes, 19,814 trades, 1,480 crossed
+digest a66bc139e9923bdb
+digest in place a66bc139e9923bdb
+naive replay: 189 ns/op (min 182, max 194, 7 runs), 757 cycles/op, 4141 instructions/op, IPC 5.47
+runs in order, ns per tick: 190 192 194 189 188 182 187
+in-place replay: 171 ns/op (min 170, max 173, 7 runs), 693 cycles/op, 3761 instructions/op, IPC 5.43
+runs in order, ns per tick: 171 172 171 173 173 170 171
+# rep 4 14:30:50 load { 4.48 4.19 4.15 }
+100,000 ticks: 80,186 quotes, 19,814 trades, 1,480 crossed
+digest a66bc139e9923bdb
+digest in place a66bc139e9923bdb
+naive replay: 183 ns/op (min 179, max 184, 7 runs), 737 cycles/op, 4141 instructions/op, IPC 5.62
+runs in order, ns per tick: 179 182 184 183 183 182 183
+in-place replay: 176 ns/op (min 174, max 177, 7 runs), 706 cycles/op, 3761 instructions/op, IPC 5.32
+runs in order, ns per tick: 176 175 176 174 176 175 177
+# rep 5 14:31:23 load { 3.98 4.11 4.13 }
+100,000 ticks: 80,186 quotes, 19,814 trades, 1,480 crossed
+digest a66bc139e9923bdb
+digest in place a66bc139e9923bdb
+naive replay: 183 ns/op (min 181, max 185, 7 runs), 741 cycles/op, 4140 instructions/op, IPC 5.59
+runs in order, ns per tick: 184 183 185 183 182 183 181
+in-place replay: 171 ns/op (min 169, max 173, 7 runs), 692 cycles/op, 3761 instructions/op, IPC 5.44
+runs in order, ns per tick: 173 169 173 171 171 171 171
+# rep 6 14:31:43 load { 3.65 4.01 4.09 }
+100,000 ticks: 80,186 quotes, 19,814 trades, 1,480 crossed
+digest a66bc139e9923bdb
+digest in place a66bc139e9923bdb
+naive replay: 182 ns/op (min 176, max 192, 7 runs), 740 cycles/op, 4141 instructions/op, IPC 5.59
+runs in order, ns per tick: 192 191 177 176 179 182 182
+in-place replay: 176 ns/op (min 163, max 177, 7 runs), 714 cycles/op, 3761 instructions/op, IPC 5.26
+runs in order, ns per tick: 172 176 177 177 176 167 163
+# rep 7 14:32:04 load { 3.03 3.85 4.03 }
+100,000 ticks: 80,186 quotes, 19,814 trades, 1,480 crossed
+digest a66bc139e9923bdb
+digest in place a66bc139e9923bdb
+naive replay: 191 ns/op (min 187, max 201, 7 runs), 757 cycles/op, 4140 instructions/op, IPC 5.47
+runs in order, ns per tick: 191 190 187 195 189 196 201
+in-place replay: 186 ns/op (min 183, max 187, 7 runs), 731 cycles/op, 3761 instructions/op, IPC 5.15
+runs in order, ns per tick: 187 186 183 185 185 187 187
+# rep 8 14:32:26 load { 3.49 3.90 4.04 }
+100,000 ticks: 80,186 quotes, 19,814 trades, 1,480 crossed
+digest a66bc139e9923bdb
+digest in place a66bc139e9923bdb
+naive replay: 191 ns/op (min 188, max 208, 7 runs), 749 cycles/op, 4140 instructions/op, IPC 5.52
+runs in order, ns per tick: 189 189 188 191 194 208 203
+in-place replay: 175 ns/op (min 172, max 180, 7 runs), 697 cycles/op, 3761 instructions/op, IPC 5.40
+runs in order, ns per tick: 179 175 172 174 173 176 180

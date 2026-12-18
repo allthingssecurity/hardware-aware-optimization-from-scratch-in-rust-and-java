@@ -1,0 +1,17 @@
+# command: cargo run -q --release -- replay --bench --in-place bigday.txt (in code/)
+# machine: Apple M4 Pro, 12 cores (8 P + 4 E), 48 GiB, page 16384 B, line 128 B, macOS 27.2.1 (arm64), model Mac16,8
+# rust: rustc 1.100.1 (20ddd0171 2026-11-25)
+# build: cargo build --release -j 2, profile release (opt-level 3, codegen-units 1)
+# java: Temurin-25.0.5.1+2
+# seed: BRISK_SEED=fennick
+# input: code/lab/out/ch02/bigday.txt (70605962 bytes, sha256 c5a054d1b84a)
+# date: 2026-12-18
+# runs: 7 after a warm-up (the median, and the fastest and slowest; BRISK_RUNS)
+# timing: measured on one machine with other programs running; a reader's numbers will differ, the shape should not
+1,600,000 ticks: 1,280,350 quotes, 319,650 trades, 23,806 crossed
+digest 5d052a5d5bcdaf16
+digest in place 5d052a5d5bcdaf16
+naive replay: 185 ns/op (min 182, max 189, 7 runs), 752 cycles/op, 4163 instructions/op, IPC 5.54
+runs in order, ns per tick: 185 186 189 184 182 183 186
+in-place replay: 166 ns/op (min 160, max 170, 7 runs), 675 cycles/op, 3788 instructions/op, IPC 5.61
+runs in order, ns per tick: 160 162 170 163 166 166 166

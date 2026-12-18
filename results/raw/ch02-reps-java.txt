@@ -1,0 +1,41 @@
+# back-to-back reruns (8 Rust, 4 Java; the two full run.sh runs of the re-measure add two more Rust pairs) of chapter 2's replay bench (naive vs in place), one process each, on an M4 Pro Mac with other programs running (load in each header); 2026-12-18
+# rep 1 14:32:46 load { 2.93 3.75 3.98 }
+OpenJDK 64-Bit Server VM 25.0.5.1, flags [--add-modules=ALL-DEFAULT]
+warm-up: 20 replays, then 7 timed
+100,000 ticks: 80,186 quotes, 19,814 trades, 1,480 crossed
+digest a66bc139e9923bdb
+naive replay: 203 ns/op (min 192, max 215, 7 runs), 1081 bytes allocated/op
+runs in order, ns per tick: 210 192 198 203 215 196 204
+digest in place a66bc139e9923bdb
+in-place replay: 200 ns/op (min 197, max 210, 7 runs), 1179 bytes allocated/op
+runs in order, ns per tick: 202 206 210 200 197 198 197
+# rep 2 14:33:08 load { 3.85 3.89 4.03 }
+OpenJDK 64-Bit Server VM 25.0.5.1, flags [--add-modules=ALL-DEFAULT]
+warm-up: 20 replays, then 7 timed
+100,000 ticks: 80,186 quotes, 19,814 trades, 1,480 crossed
+digest a66bc139e9923bdb
+naive replay: 220 ns/op (min 189, max 309, 7 runs), 1081 bytes allocated/op
+runs in order, ns per tick: 220 189 192 190 275 309 230
+digest in place a66bc139e9923bdb
+in-place replay: 190 ns/op (min 189, max 307, 7 runs), 1179 bytes allocated/op
+runs in order, ns per tick: 189 281 307 204 189 189 190
+# rep 3 14:33:42 load { 3.70 3.87 4.01 }
+OpenJDK 64-Bit Server VM 25.0.5.1, flags [--add-modules=ALL-DEFAULT]
+warm-up: 20 replays, then 7 timed
+100,000 ticks: 80,186 quotes, 19,814 trades, 1,480 crossed
+digest a66bc139e9923bdb
+naive replay: 193 ns/op (min 185, max 207, 7 runs), 1081 bytes allocated/op
+runs in order, ns per tick: 198 185 193 193 207 188 189
+digest in place a66bc139e9923bdb
+in-place replay: 191 ns/op (min 188, max 207, 7 runs), 1179 bytes allocated/op
+runs in order, ns per tick: 207 189 191 189 188 204 191
+# rep 4 14:34:04 load { 2.84 3.65 3.93 }
+OpenJDK 64-Bit Server VM 25.0.5.1, flags [--add-modules=ALL-DEFAULT]
+warm-up: 20 replays, then 7 timed
+100,000 ticks: 80,186 quotes, 19,814 trades, 1,480 crossed
+digest a66bc139e9923bdb
+naive replay: 215 ns/op (min 190, max 303, 7 runs), 1081 bytes allocated/op
+runs in order, ns per tick: 215 190 192 190 238 303 242
+digest in place a66bc139e9923bdb
+in-place replay: 191 ns/op (min 188, max 300, 7 runs), 1179 bytes allocated/op
+runs in order, ns per tick: 191 279 300 203 188 188 188

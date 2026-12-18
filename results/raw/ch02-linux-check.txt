@@ -1,0 +1,131 @@
+# command: the Linux check of chapter 02: sh code/tools/brisk-check.sh, sh code/ch02-how-far-away-is-memory/run.sh, the chapter's commands (in a Lima VM on the M4 Pro Mac: no counters)
+# machine: aarch64, 4 cores, 3 GiB, page 4096 B, line 64 B, Ubuntu 26.04 LTS, Linux 7.0.0-28-generic (aarch64)
+# rust: rustc 1.100.1 (20ddd0171 2026-11-25)
+# build: cargo build --release -j 2, profile release (opt-level 3, codegen-units 1)
+# java: Temurin-25.0.5.1+2
+# seed: BRISK_SEED=fennick
+# date: 2026-12-18
+# runs: 7 after a warm-up (the median, and the fastest and slowest; BRISK_RUNS)
+# timing: measured on one machine with other programs running; a reader's numbers will differ, the shape should not
+# tag: ch02, refreshed with main's scripts, results and text (code/tools/retag.sh), and the Linux fixes
+# perf_event_paranoid: 2; event sources: breakpoint kprobe software tracepoint uprobe 
+
+brisk-check: brisk 0.2.0: builds clean, std only, 45 tests pass (rustc 1.100.1), 5 Java files compile (Temurin-25.0.5.1+2)
+by-hand: byhand: same as the tag's (51 lines)
+quiz: quiz key exit 0, 9 questions
+run.sh: ch02: all runs match the book (results/raw/ch02-*.txt)
+run.sh note: brisk's meter reads no counters here; the checks on counts are skipped
+
+# the lines of results/raw/ch02-*.txt that came out different on this machine (headers aside);
+# the book's own lines are in the files themselves
+== ch02-asm.txt
+    cbz	x3, ce6c
+    b.ls	ce70 <brisk::memory::chase+0x24>  // b.plast
+    b.ne	ce58 <brisk::memory::chase+0xc>  // b.any
+== ch02-chase.txt
+chase 16 KiB: 1.05 ns/op (min 1.03, max 1.06, 7 runs)
+chase 32 KiB: 1.00 ns/op (min 0.994, max 1.02, 7 runs)
+chase 64 KiB: 1.01 ns/op (min 1.00, max 1.02, 7 runs)
+chase 96 KiB: 1.01 ns/op (min 0.994, max 1.03, 7 runs)
+chase 128 KiB: 1.01 ns/op (min 0.970, max 1.03, 7 runs)
+chase 160 KiB: 4.72 ns/op (min 4.68, max 4.75, 7 runs)
+chase 192 KiB: 5.99 ns/op (min 5.89, max 6.02, 7 runs)
+chase 256 KiB: 6.70 ns/op (min 6.51, max 6.75, 7 runs)
+chase 512 KiB: 6.77 ns/op (min 6.74, max 6.83, 7 runs)
+chase 1 MiB: 8.19 ns/op (min 8.03, max 8.20, 7 runs)
+chase 2 MiB: 9.01 ns/op (min 8.60, max 9.31, 7 runs)
+chase 4 MiB: 10.1 ns/op (min 9.96, max 10.8, 7 runs)
+chase 8 MiB: 16.4 ns/op (min 9.55, max 20.5, 7 runs)
+chase 12 MiB: 27.1 ns/op (min 14.1, max 39.3, 7 runs)
+chase 16 MiB: 32.2 ns/op (min 28.6, max 40.9, 7 runs)
+chase 24 MiB: 36.4 ns/op (min 33.8, max 37.3, 7 runs)
+chase 32 MiB: 57.0 ns/op (min 56.0, max 59.6, 7 runs)
+chase 48 MiB: 84.4 ns/op (min 77.8, max 102, 7 runs)
+chase 64 MiB: 120 ns/op (min 119, max 120, 7 runs)
+chase 128 MiB: 128 ns/op (min 127, max 129, 7 runs)
+chase 256 MiB: 134 ns/op (min 133, max 138, 7 runs)
+== ch02-java-chase.txt
+chase 16 KiB: 1.38 ns/op (min 1.35, max 1.38, 7 runs), 0.000 bytes allocated/op
+chase 64 KiB: 1.33 ns/op (min 1.33, max 1.34, 7 runs), 0.000 bytes allocated/op
+chase 128 KiB: 1.38 ns/op (min 1.37, max 1.38, 7 runs), 0.000 bytes allocated/op
+chase 192 KiB: 5.67 ns/op (min 5.60, max 5.74, 7 runs), 0.000 bytes allocated/op
+chase 512 KiB: 6.48 ns/op (min 6.38, max 6.62, 7 runs), 0.000 bytes allocated/op
+chase 1 MiB: 7.34 ns/op (min 7.31, max 7.46, 7 runs), 0.000 bytes allocated/op
+chase 4 MiB: 8.58 ns/op (min 8.47, max 8.63, 7 runs), 0.000 bytes allocated/op
+chase 8 MiB: 8.75 ns/op (min 8.71, max 9.14, 7 runs), 0.000 bytes allocated/op
+chase 16 MiB: 32.8 ns/op (min 26.9, max 42.7, 7 runs), 0.000 bytes allocated/op
+chase 32 MiB: 75.1 ns/op (min 70.3, max 114, 7 runs), 0.000 bytes allocated/op
+chase 64 MiB: 133 ns/op (min 132, max 134, 7 runs), 0.000 bytes allocated/op
+chase 128 MiB: 140 ns/op (min 138, max 142, 7 runs), 0.000 bytes allocated/op
+chase 256 MiB: 155 ns/op (min 149, max 157, 7 runs), 0.000 bytes allocated/op
+chase 256 MiB in order: 10.2 ns/op (min 10.2, max 10.3, 7 runs), 0.000 bytes allocated/op
+== ch02-java-replay.txt
+naive replay: 208 ns/op (min 204, max 209, 7 runs), 1137 bytes allocated/op
+runs in order, ns per tick: 209 207 208 209 208 204 208
+in-place replay: 201 ns/op (min 197, max 204, 7 runs), 1179 bytes allocated/op
+runs in order, ns per tick: 202 204 201 203 201 201 197
+== ch02-lines.txt
+stride 8 B over 8 MiB: 0.106 ns/op (min 0.105, max 0.107, 7 runs)
+stride 16 B over 8 MiB: 0.147 ns/op (min 0.146, max 0.155, 7 runs)
+stride 32 B over 8 MiB: 0.249 ns/op (min 0.247, max 0.257, 7 runs)
+stride 64 B over 8 MiB: 0.509 ns/op (min 0.508, max 0.510, 7 runs)
+stride 128 B over 8 MiB: 0.506 ns/op (min 0.500, max 0.516, 7 runs)
+stride 256 B over 8 MiB: 0.551 ns/op (min 0.548, max 0.555, 7 runs)
+stride 512 B over 8 MiB: 0.551 ns/op (min 0.548, max 0.555, 7 runs)
+stride 1024 B over 8 MiB: 0.560 ns/op (min 0.559, max 0.566, 7 runs)
+stride 8 B over 256 MiB: 0.111 ns/op (min 0.110, max 0.117, 7 runs)
+stride 16 B over 256 MiB: 0.195 ns/op (min 0.193, max 0.196, 7 runs)
+stride 32 B over 256 MiB: 0.358 ns/op (min 0.357, max 0.361, 7 runs)
+stride 64 B over 256 MiB: 0.673 ns/op (min 0.669, max 0.678, 7 runs)
+stride 128 B over 256 MiB: 2.48 ns/op (min 2.47, max 2.52, 7 runs)
+stride 256 B over 256 MiB: 2.82 ns/op (min 2.81, max 2.84, 7 runs)
+stride 512 B over 256 MiB: 3.23 ns/op (min 3.23, max 3.24, 7 runs)
+stride 1024 B over 256 MiB: 2.94 ns/op (min 2.93, max 3.02, 7 runs)
+== ch02-meter.txt
+counters unavailable: perf_event_open: No such file or directory (os error 2); kernel.perf_event_paranoid is 2 (time only)
+100,000,000 iterations of 8 dependent adds: 191.192 ms (counters unavailable)
+== ch02-pages.txt
+page size: 4096 bytes
+16 pages packed: 0.909 ns/op (min 0.890, max 0.940, 7 runs)
+16 pages spread: 0.897 ns/op (min 0.893, max 0.912, 7 runs)
+64 pages packed: 0.903 ns/op (min 0.901, max 0.918, 7 runs)
+64 pages spread: 0.898 ns/op (min 0.895, max 0.905, 7 runs)
+128 pages packed: 0.901 ns/op (min 0.894, max 0.909, 7 runs)
+128 pages spread: 0.902 ns/op (min 0.894, max 0.903, 7 runs)
+160 pages packed: 0.896 ns/op (min 0.893, max 0.902, 7 runs)
+160 pages spread: 1.43 ns/op (min 1.42, max 1.44, 7 runs)
+192 pages packed: 0.902 ns/op (min 0.896, max 0.934, 7 runs)
+192 pages spread: 1.78 ns/op (min 1.78, max 1.79, 7 runs)
+256 pages packed: 0.899 ns/op (min 0.893, max 0.902, 7 runs)
+256 pages spread: 2.24 ns/op (min 2.23, max 2.37, 7 runs)
+1024 pages packed: 0.905 ns/op (min 0.899, max 0.920, 7 runs)
+1024 pages spread: 8.45 ns/op (min 8.36, max 8.49, 7 runs)
+2048 pages packed: 5.93 ns/op (min 5.92, max 6.06, 7 runs)
+2048 pages spread: 8.78 ns/op (min 8.69, max 8.85, 7 runs)
+3072 pages packed: 6.05 ns/op (min 6.02, max 6.31, 7 runs)
+3072 pages spread: 8.73 ns/op (min 8.64, max 8.80, 7 runs)
+4096 pages packed: 6.04 ns/op (min 6.04, max 6.16, 7 runs)
+4096 pages spread: 8.62 ns/op (min 8.54, max 8.72, 7 runs)
+8192 pages packed: 6.51 ns/op (min 6.51, max 6.53, 7 runs)
+8192 pages spread: 8.56 ns/op (min 8.45, max 8.64, 7 runs)
+== ch02-prefetch.txt
+chase 256 MiB in order: 9.29 ns/op (min 9.27, max 9.34, 7 runs)
+chase 256 MiB random: 133 ns/op (min 133, max 134, 7 runs)
+== ch02-replay-big.txt
+naive replay: 164 ns/op (min 161, max 171, 7 runs)
+runs in order, ns per tick: 165 171 163 164 166 161 163
+in-place replay: 151 ns/op (min 147, max 153, 7 runs)
+runs in order, ns per tick: 151 152 147 151 150 151 153
+== ch02-replay.txt
+naive replay: 166 ns/op (min 164, max 173, 7 runs)
+runs in order, ns per tick: 166 165 164 164 173 171 169
+in-place replay: 157 ns/op (min 157, max 159, 7 runs)
+runs in order, ns per tick: 158 159 158 157 157 157 157
+== ch02-sysctl.txt
+PAGESIZE                            4096
+LEVEL1_DCACHE_SIZE                  0
+LEVEL1_DCACHE_LINESIZE              64
+== ch02-table.txt
+| 2 | the reader reads the day in place | 157 | 1.06 | 201 | 1.03 |
+== ch02-test.txt
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s

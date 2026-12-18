@@ -1,0 +1,11 @@
+# command: cargo run -q --release --example ch02_prefetch (in code/)
+# machine: Apple M4 Pro, 12 cores (8 P + 4 E), 48 GiB, page 16384 B, line 128 B, macOS 27.2.1 (arm64), model Mac16,8
+# rust: rustc 1.100.1 (20ddd0171 2026-11-25)
+# build: cargo build --release -j 2, profile release (opt-level 3, codegen-units 1)
+# java: Temurin-25.0.5.1+2
+# seed: BRISK_SEED=fennick
+# date: 2026-12-18
+# runs: 7 after a warm-up (the median, and the fastest and slowest; BRISK_RUNS)
+# timing: measured on one machine with other programs running; a reader's numbers will differ, the shape should not
+chase 256 MiB in order: 8.86 ns/op (min 8.84, max 9.07, 7 runs), 39.3 cycles/op, 5.01 instructions/op, IPC 0.13
+chase 256 MiB random: 122 ns/op (min 121, max 123, 7 runs), 548 cycles/op, 5.12 instructions/op, IPC 0.01

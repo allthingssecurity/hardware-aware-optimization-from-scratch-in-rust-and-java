@@ -13,6 +13,8 @@
 //!   formats;
 //! - `replay`: the naive pipeline (reader, parser, book, stats) that
 //!   chapter 1 times;
+//! - `memory` (chapter 2): walks through memory that time one load: the
+//!   pointer chase, a strided sum, one node per page;
 //! - `quiz`: the offline tutor (`brisk quiz chNN`);
 //! - `sys`: the C functions above, declared by hand.
 //!
@@ -23,6 +25,7 @@
 #![warn(clippy::undocumented_unsafe_blocks)]
 
 pub mod bench;
+pub mod memory;
 pub mod meter;
 pub mod quiz;
 pub mod replay;
