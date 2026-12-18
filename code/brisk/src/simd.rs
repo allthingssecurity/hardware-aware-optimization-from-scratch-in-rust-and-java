@@ -19,6 +19,7 @@
 
 use crate::branch::{parse_fields, parse_tick};
 use crate::store::Store;
+use crate::ticks::Tick;
 
 /// Hand `x` to an empty piece of inline assembly that says it may have
 /// changed it, and take it back. No instruction runs, but the compiler can
@@ -249,6 +250,15 @@ pub fn separators(text: &[u8], out: &mut Vec<u32>) {
 /// is not five commas and an end goes to chapter 4's `parse_tick`, so a
 /// bad line gives the same error, with the same line number.
 pub fn load(day: &[u8]) -> Result<Store, String> {
+    load_each(day, |_| ())
+}
+
+/// `load`, calling `each` with every tick it stores (chapter 6: the
+/// workers of `share.rs` count their ticks as they go).
+pub fn load_each(
+    day: &[u8],
+    mut each: impl FnMut(&Tick),
+) -> Result<Store, String> {
     let text =
         std::str::from_utf8(day).map_err(|e| format!("not text: {e}"))?;
     let mut seps = Vec::with_capacity(day.len() / 6);
@@ -290,7 +300,9 @@ pub fn load(day: &[u8]) -> Result<Store, String> {
             } else {
                 parse_tick(line)
             };
-            store.push(&tick.map_err(|e| format!("line {line_no}: {e}"))?);
+            let tick = tick.map_err(|e| format!("line {line_no}: {e}"))?;
+            store.push(&tick);
+            each(&tick);
         }
         (start, n) = (p + 1, 0);
     }

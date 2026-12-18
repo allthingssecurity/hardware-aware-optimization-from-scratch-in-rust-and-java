@@ -1,0 +1,54 @@
+# Before Part III: a short review of Parts I and II, mixed on purpose
+# (TUTOR.md, section 3), asked by `brisk quiz part3-review`. The same
+# questions are in part3-opener.md; their hints and answers are in
+# appendix-answers.md (Part III). By-hand answers:
+# code/brisk/examples/ch06_byhand.rs (-- --answers, the lines P3.R1 to
+# P3.R4).
+
+id: p3-1
+ask: A sum of 4,096 numbers runs once into one running total, and once into
+  four running totals added together at the end: the same adds either way.
+  Why are four totals faster? One line.
+hint: What does each add need before it can start?
+hint: With one total, every add waits for the answer of the add before it.
+answer: One total is one chain, each add waiting for the last; four totals
+  are four chains that do not wait for each other, so the core works on them
+  side by side (2.42 cycles a number against 0.647 on an M4 Pro Mac).
+accept: words wait|independent|chain|at the same time|at once|side by side|overlap|in parallel|together
+from: results/raw/ch05-chains.txt
+
+id: p3-2
+ask: Beyond L1 on an M4 Pro, memory moves in lines of 128 bytes. How many
+  8-byte numbers (u64 or long) does one line hold?
+hint: The numbers lie side by side with no gap.
+hint: 128 / 8.
+answer: 16: 128 bytes / 8 bytes = 16 numbers in one line.
+accept: number 16
+from: code/brisk/examples/ch06_byhand.rs
+
+id: p3-3
+ask: A loop adds up the numbers of at least 128 from a million numbers
+  between 0 and 255, with an if the compiler kept as a branch. It runs over
+  the numbers sorted, then over the same numbers shuffled. The shuffled run
+  takes:
+  (a) about the same time
+  (b) about 2 times as long
+  (c) about 10 times as long
+hint: Sorted, the answers to "at least 128?" come in two long runs. And
+  shuffled?
+hint: On shuffled numbers the core guesses the branch no better than a coin
+  toss, and each wrong guess throws work away.
+answer: (c): 10.7 cycles a number shuffled against 1.02 sorted on an M4 Pro
+  Mac, 10.5 times, with the same 6.01 instructions a number.
+accept: choice c
+from: results/raw/ch04-branch.txt
+
+id: p3-4
+ask: A Java Long holds one 8-byte long. With JDK 25's default headers (12
+  bytes), how many bytes does one Long object take?
+hint: Header plus the value, then HotSpot's rule about where objects start.
+hint: 12 + 8 = 20, and every object starts on a multiple of 8 bytes.
+answer: 24 bytes: 12 + 8 = 20, rounded up to a multiple of 8, with 4 bytes
+  of padding.
+accept: number 24
+from: results/raw/ch03-java-boxes.txt

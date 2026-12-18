@@ -1,0 +1,94 @@
+# command: the Linux check of chapter 06: sh code/tools/brisk-check.sh, sh code/ch06-two-cores-one-line/run.sh, the chapter's commands (in a Lima VM on the M4 Pro Mac: no counters)
+# machine: aarch64, 4 cores, 3 GiB, page 4096 B, line 64 B, Ubuntu 26.04 LTS, Linux 7.0.0-28-generic (aarch64)
+# rust: rustc 1.100.1 (20ddd0171 2026-11-25)
+# build: cargo build --release -j 2, profile release (opt-level 3, codegen-units 1)
+# java: Temurin-25.0.5.1+2
+# seed: BRISK_SEED=fennick
+# date: 2026-12-18
+# runs: 7 after a warm-up (the median, and the fastest and slowest; BRISK_RUNS)
+# timing: measured on one machine with other programs running; a reader's numbers will differ, the shape should not
+# tag: ch06, refreshed with main's scripts, results and text (code/tools/retag.sh), and the Linux fixes
+# perf_event_paranoid: 2; event sources: breakpoint kprobe software tracepoint uprobe 
+
+brisk-check: brisk 0.6.0: builds clean, std only, 68 tests pass (rustc 1.100.1), 13 Java files compile (Temurin-25.0.5.1+2)
+by-hand: byhand: same as the tag's (56 lines)
+quiz: quiz key exit 0, 9 questions
+run.sh: ch06: all runs match the book (results/raw/ch06-*.txt), with the bound below widened
+run.sh note: brisk's meter reads no counters here; the checks on counts are skipped
+run.sh DIFFERS (borderline): four threads with counters side by side against the one-thread scan, the bound 0.4 to 1.3: 1.18, 1.32, 1.26 and 1.30 in the first four runs; 1.24, 1.23, 0.83 and 1.35 in four more. The text says about as fast as one, sometimes slower. The bound was widened in the VM copy of run.sh only, to run the rest
+
+# the lines of results/raw/ch06-*.txt that came out different on this machine (headers aside);
+# the book's own lines are in the files themselves
+== ch06-asm.txt
+    cbz	x1, f0d0 <brisk::share::add_n+0x34>
+    stp	x29, x30, [sp, #-32]!
+    stp	x20, x19, [sp, #16]
+    mov	x29, sp
+    mov	x19, x1
+    mov	x20, x0
+== ch06-java-contended.txt
+plain long fields, side by side: 0.017 ns/op (min 0.016, max 0.024, 7 runs), 0.000 bytes allocated/op
+AtomicLongArray, 8 bytes apart: 6.50 ns/op (min 1.64, max 6.78, 7 runs), 0.000 bytes allocated/op
+AtomicLongArray, 128 bytes apart: 1.65 ns/op (min 1.64, max 1.70, 7 runs), 0.000 bytes allocated/op
+AtomicLong, made one after the other: 1.70 ns/op (min 1.63, max 6.59, 7 runs), 0.000 bytes allocated/op
+AtomicLong, padded by hand: 1.64 ns/op (min 1.63, max 1.65, 7 runs), 0.000 bytes allocated/op
+AtomicLong, @Contended: 1.65 ns/op (min 1.63, max 1.65, 7 runs), 0.000 bytes allocated/op
+== ch06-java-replay.txt
+naive replay: 187 ns/op (min 186, max 188, 7 runs), 1137 bytes allocated/op
+1 thread, counters padded: 76.0 ns/op (min 74.6, max 93.7, 7 runs), 0.013 bytes allocated/op
+4 threads, counters side by side: 44.0 ns/op (min 34.8, max 52.3, 7 runs), 0.028 bytes allocated/op
+4 threads, counters padded: 23.4 ns/op (min 22.6, max 45.4, 7 runs), 0.028 bytes allocated/op
+4 threads, counted locally: 22.4 ns/op (min 22.1, max 42.6, 7 runs), 0.028 bytes allocated/op
+== ch06-java-share.txt
+plain long fields, side by side: 0.017 ns/op (min 0.016, max 0.031, 7 runs), 0.000 bytes allocated/op
+AtomicLongArray, 8 bytes apart: 7.46 ns/op (min 6.40, max 8.98, 7 runs), 0.000 bytes allocated/op
+AtomicLongArray, 128 bytes apart: 1.65 ns/op (min 1.63, max 2.83, 7 runs), 0.000 bytes allocated/op
+AtomicLong, made one after the other: 1.66 ns/op (min 1.64, max 6.61, 7 runs), 0.000 bytes allocated/op
+AtomicLong, padded by hand: 1.84 ns/op (min 1.78, max 2.13, 7 runs), 0.000 bytes allocated/op
+AtomicLong, @Contended: 1.76 ns/op (min 1.65, max 6.67, 7 runs), 0.000 bytes allocated/op
+== ch06-meter.txt
+counters unavailable: perf_event_open: No such file or directory (os error 2); kernel.perf_event_paranoid is 2 (time only)
+100,000,000 iterations of 8 dependent adds: 178.965 ms (counters unavailable)
+== ch06-replay-more.txt
+scan replay: 53.2 ns/op (min 52.9, max 54.8, 7 runs)
+4 threads, counters side by side: 43.4 ns/op (min 41.0, max 44.0, 7 runs)
+scan replay: 52.2 ns/op (min 51.8, max 54.0, 7 runs)
+4 threads, counters side by side: 63.0 ns/op (min 43.0, max 63.7, 7 runs)
+scan replay: 57.5 ns/op (min 55.5, max 58.7, 7 runs)
+4 threads, counters side by side: 42.6 ns/op (min 40.2, max 82.8, 7 runs)
+== ch06-replay.txt
+naive replay: 177 ns/op (min 171, max 182, 7 runs)
+runs in order, ns per tick: 182 180 177 171 177 175 173
+scan replay: 53.6 ns/op (min 50.7, max 54.5, 7 runs)
+runs in order, ns per tick: 54.5 50.7 51.4 52.4 54.3 54.3 53.6
+4 threads, counters side by side: 43.2 ns/op (min 38.8, max 76.8, 7 runs)
+runs in order, ns per tick: 43.2 38.8 39.4 76.8 43.4 43.1 62.4
+4 threads, counters padded: 16.8 ns/op (min 16.5, max 17.4, 7 runs)
+runs in order, ns per tick: 16.5 16.5 16.9 16.8 16.5 16.8 17.4
+4 threads, counted locally: 16.5 ns/op (min 16.3, max 16.8, 7 runs)
+runs in order, ns per tick: 16.8 16.5 16.5 16.8 16.5 16.4 16.3
+== ch06-share-15.txt
+4 threads, 64 bytes apart: 1.80 ns/op (min 1.80, max 1.81, 15 runs)
+runs in order, ns per add: 1.81 1.81 1.81 1.80 1.80 1.80 1.81 1.80 1.80 1.80 1.80 1.80 1.80 1.80 1.80
+4 threads, 128 bytes apart: 1.80 ns/op (min 1.80, max 1.91, 15 runs)
+runs in order, ns per add: 1.80 1.80 1.91 1.80 1.80 1.80 1.80 1.80 1.80 1.80 1.82 1.82 1.81 1.81 1.80
+== ch06-share-yourturn.txt
+2 threads, 32 bytes apart: 7.92 ns/op (min 7.13, max 8.94, 7 runs)
+runs in order, ns per add: 8.94 8.37 8.15 7.92 7.33 7.21 7.13
+2 threads, 96 bytes apart: 1.97 ns/op (min 1.65, max 4.75, 7 runs)
+runs in order, ns per add: 1.65 1.71 1.80 4.75 1.97 2.45 2.09
+== ch06-share.txt
+1 thread alone: 1.60 ns/op (min 1.60, max 1.63, 7 runs)
+2 threads, one counter: 6.40 ns/op (min 6.17, max 6.63, 7 runs)
+2 threads, 8 bytes apart: 6.39 ns/op (min 6.18, max 6.90, 7 runs)
+2 threads, 64 bytes apart: 1.64 ns/op (min 1.63, max 1.65, 7 runs)
+2 threads, 128 bytes apart: 1.63 ns/op (min 1.63, max 1.65, 7 runs)
+2 threads, 256 bytes apart: 1.64 ns/op (min 1.63, max 1.81, 7 runs)
+4 threads, 8 bytes apart: 26.1 ns/op (min 24.9, max 39.3, 7 runs)
+4 threads, 64 bytes apart: 1.80 ns/op (min 1.80, max 2.12, 7 runs)
+4 threads, 128 bytes apart: 1.80 ns/op (min 1.80, max 1.82, 7 runs)
+4 threads, 256 bytes apart: 1.80 ns/op (min 1.80, max 1.80, 7 runs)
+== ch06-table.txt
+| 6 | the parse on 4 threads, each counting on its own 128-byte block | 16.8 | 10.5 | 23.4 | 8.0 |
+== ch06-test.txt
+test result: ok. 65 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.12s

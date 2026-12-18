@@ -1,0 +1,15 @@
+# command: BRISK_RUNS=15 cargo run -q --release --example ch06_share -- 4 64, then -- 4 128 (in code/)
+# machine: Apple M4 Pro, 12 cores (8 P + 4 E), 48 GiB, page 16384 B, line 128 B, macOS 27.2.1 (arm64), model Mac16,8
+# rust: rustc 1.100.1 (20ddd0171 2026-11-25)
+# build: cargo build --release -j 2, profile release (opt-level 3, codegen-units 1)
+# java: Temurin-25.0.5.1+2
+# seed: BRISK_SEED=fennick
+# date: 2026-12-18
+# runs: 15 after a warm-up (the median, and the fastest and slowest; BRISK_RUNS)
+# timing: measured on one machine with other programs running; a reader's numbers will differ, the shape should not
+4 threads, 64 bytes apart: 1.79 ns/op (min 1.79, max 1.80, 15 runs), 28.1 cycles/op, 12.1 instructions/op, IPC 0.43
+runs in order, ns per add: 1.79 1.79 1.79 1.79 1.79 1.79 1.79 1.79 1.79 1.80 1.79 1.79 1.79 1.79 1.79
+each thread added 5,000,000 times; no add was lost
+4 threads, 128 bytes apart: 1.79 ns/op (min 1.79, max 1.80, 15 runs), 28.1 cycles/op, 12.1 instructions/op, IPC 0.43
+runs in order, ns per add: 1.79 1.79 1.80 1.79 1.79 1.79 1.79 1.79 1.79 1.79 1.79 1.79 1.80 1.79 1.79
+each thread added 5,000,000 times; no add was lost

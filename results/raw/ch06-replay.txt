@@ -1,0 +1,29 @@
+# command: cargo run -q --release -- replay --bench --threads 4 day.txt (in code/)
+# machine: Apple M4 Pro, 12 cores (8 P + 4 E), 48 GiB, page 16384 B, line 128 B, macOS 27.2.1 (arm64), model Mac16,8
+# rust: rustc 1.100.1 (20ddd0171 2026-11-25)
+# build: cargo build --release -j 2, profile release (opt-level 3, codegen-units 1)
+# java: Temurin-25.0.5.1+2
+# seed: BRISK_SEED=fennick
+# input: code/lab/out/ch06/day.txt (4290693 bytes, sha256 6cf314cd3719)
+# date: 2026-12-18
+# runs: 7 after a warm-up (the median, and the fastest and slowest; BRISK_RUNS)
+# timing: measured on one machine with other programs running; a reader's numbers will differ, the shape should not
+100,000 ticks: 80,186 quotes, 19,814 trades, 1,480 crossed
+digest a66bc139e9923bdb
+digest 4 threads, counters side by side a66bc139e9923bdb
+digest 4 threads, counters padded a66bc139e9923bdb
+worker 1: 25,219 ticks, 20,255 quotes, 4,964 trades
+worker 2: 24,929 ticks, 19,953 quotes, 4,976 trades
+worker 3: 24,930 ticks, 19,986 quotes, 4,944 trades
+worker 4: 24,922 ticks, 19,992 quotes, 4,930 trades
+digest 4 threads, counted locally a66bc139e9923bdb
+naive replay: 182 ns/op (min 181, max 187, 7 runs), 751 cycles/op, 4140 instructions/op, IPC 5.51
+runs in order, ns per tick: 187 184 184 182 182 181 182
+scan replay: 48.6 ns/op (min 48.4, max 49.0, 7 runs), 197 cycles/op, 1186 instructions/op, IPC 6.01
+runs in order, ns per tick: 48.4 49.0 48.6 48.6 48.7 48.6 48.5
+4 threads, counters side by side: 40.7 ns/op (min 40.5, max 40.9, 7 runs), 515 cycles/op, 1217 instructions/op, IPC 2.36
+runs in order, ns per tick: 40.7 40.5 40.8 40.6 40.9 40.7 40.5
+4 threads, counters padded: 14.5 ns/op (min 14.1, max 14.9, 7 runs), 200 cycles/op, 1217 instructions/op, IPC 6.07
+runs in order, ns per tick: 14.5 14.5 14.2 14.1 14.3 14.7 14.9
+4 threads, counted locally: 14.5 ns/op (min 14.4, max 14.8, 7 runs), 202 cycles/op, 1215 instructions/op, IPC 6.02
+runs in order, ns per tick: 14.8 14.5 14.6 14.5 14.5 14.5 14.4

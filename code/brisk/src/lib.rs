@@ -22,6 +22,8 @@
 //! - `simd` (chapter 5): sums with one running total and with several,
 //!   NEON's four-lane adds, and the scan that finds the day's commas and
 //!   line ends sixteen bytes at a time;
+//! - `share` (chapter 6): counters several threads add to, side by side
+//!   or 128 bytes apart, and the replay's parse split across threads;
 //! - `quiz`: the offline tutor (`brisk quiz chNN`);
 //! - `sys`: the C functions above, declared by hand.
 //!
@@ -37,6 +39,7 @@ pub mod memory;
 pub mod meter;
 pub mod quiz;
 pub mod replay;
+pub mod share;
 pub mod simd;
 pub mod store;
 pub mod sys;

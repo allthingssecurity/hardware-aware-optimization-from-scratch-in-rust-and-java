@@ -1,0 +1,20 @@
+# command: cargo run -q --release --example ch06_share (in code/)
+# machine: Apple M4 Pro, 12 cores (8 P + 4 E), 48 GiB, page 16384 B, line 128 B, macOS 27.2.1 (arm64), model Mac16,8
+# rust: rustc 1.100.1 (20ddd0171 2026-11-25)
+# build: cargo build --release -j 2, profile release (opt-level 3, codegen-units 1)
+# java: Temurin-25.0.5.1+2
+# seed: BRISK_SEED=fennick
+# date: 2026-12-18
+# runs: 7 after a warm-up (the median, and the fastest and slowest; BRISK_RUNS)
+# timing: measured on one machine with other programs running; a reader's numbers will differ, the shape should not
+1 thread alone: 1.75 ns/op (min 1.64, max 1.78, 7 runs), 7.03 cycles/op, 3.03 instructions/op, IPC 0.43
+2 threads, one counter: 7.10 ns/op (min 6.96, max 8.00, 7 runs), 54.9 cycles/op, 6.06 instructions/op, IPC 0.11
+2 threads, 8 bytes apart: 7.23 ns/op (min 6.91, max 8.32, 7 runs), 53.5 cycles/op, 6.06 instructions/op, IPC 0.11
+2 threads, 64 bytes apart: 1.75 ns/op (min 1.59, max 1.78, 7 runs), 14.0 cycles/op, 6.05 instructions/op, IPC 0.43
+2 threads, 128 bytes apart: 1.75 ns/op (min 1.60, max 1.78, 7 runs), 14.0 cycles/op, 6.05 instructions/op, IPC 0.43
+2 threads, 256 bytes apart: 1.63 ns/op (min 1.60, max 1.73, 7 runs), 14.0 cycles/op, 6.05 instructions/op, IPC 0.43
+4 threads, 8 bytes apart: 24.5 ns/op (min 24.3, max 27.6, 7 runs), 369 cycles/op, 12.2 instructions/op, IPC 0.03
+4 threads, 64 bytes apart: 1.80 ns/op (min 1.79, max 1.80, 7 runs), 28.1 cycles/op, 12.1 instructions/op, IPC 0.43
+4 threads, 128 bytes apart: 1.79 ns/op (min 1.79, max 1.79, 7 runs), 28.1 cycles/op, 12.1 instructions/op, IPC 0.43
+4 threads, 256 bytes apart: 1.79 ns/op (min 1.79, max 1.80, 7 runs), 28.1 cycles/op, 12.1 instructions/op, IPC 0.43
+each thread added 5,000,000 times; no add was lost

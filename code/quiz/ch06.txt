@@ -1,0 +1,136 @@
+# Chapter 6, "Two cores, one line": the questions `brisk quiz ch06` asks.
+# By-hand answers come from code/brisk/examples/ch06_byhand.rs
+# (-- --answers); measured ratios from the results/raw/ch06-*.txt files
+# named in `from:`, on an M4 Pro Mac. No time is ever an answer.
+
+id: ch06-1
+ask: One thread adds 1 to its counter 5 million times. Then two threads each
+  add 1 to a counter of their own, 5 million times, with the two counters 8
+  bytes apart in memory. Nothing is shared between the threads. Each add now
+  takes:
+  (a) about the same time as one thread alone
+  (b) about twice as long
+  (c) about 4 times as long or more
+hint: The two counters are different variables, but are they in different
+  blocks of memory?
+hint: 8 bytes apart, both counters sit in one 128-byte block, and a core
+  must hold the block to write to it.
+answer: (c): 7.23 ns an add against 1.75 alone on an M4 Pro Mac, 4.1 times.
+  The block holding both counters moves from one core to the other on every
+  add, and each core waits for it.
+accept: choice c
+from: results/raw/ch06-share.txt
+skill: I can predict when two threads writing their own variables will slow each other down.
+
+id: ch06-2
+ask: On an M4 Pro Mac, cores pass memory to each other in blocks of 128
+  bytes. How many 8-byte counters (u64 or long) fit in one block?
+hint: Divide the block's bytes by one counter's bytes.
+hint: 128 / 8.
+answer: 16: 128 / 8 = 16. Sixteen threads' counters side by side would all
+  share one block.
+accept: number 16
+from: code/brisk/examples/ch06_byhand.rs
+skill: I can work out how many variables share one 128-byte block.
+
+id: ch06-3
+ask: Two threads each add to a counter of their own, 8 bytes apart, and
+  neither ever reads the other's. Why do they slow each other down? One
+  line.
+hint: What does a core need before it may write to a block of memory?
+hint: Only one core at a time may hold a block it writes to.
+answer: Both counters are in one block, and a core must hold the block to
+  write to it, so the block moves from core to core on every add and each
+  core waits for it: false sharing.
+accept: words block|line|move|travel|back and forth|ping|false sharing|same line|same block|coheren|own|hold
+from: results/raw/ch06-share.txt
+skill: I can say what false sharing is and why the hardware cannot avoid it.
+
+id: ch06-4
+ask: Each of brisk's workers keeps three u64 counters (ticks, quotes,
+  trades). In an array side by side, how many bytes do four workers'
+  counters take?
+hint: One worker's three counters: 3 × 8 bytes.
+hint: Then four workers: 4 × 24.
+answer: 96 bytes: 3 × 8 = 24 a worker, 4 × 24 = 96, which fits inside one
+  128-byte block, so all four workers write to the same block.
+accept: number 96
+from: code/brisk/examples/ch06_byhand.rs
+skill: I can work out how many bytes a group of counters takes, and whether it fits in one block.
+
+id: ch06-5
+ask: Tom marks his counter class @Contended and runs his program with
+  --add-exports but without -XX:-RestrictContended. Which of these tells
+  him, in every run, whether the JVM honoured the annotation?
+  (a) the time an add takes, against counters padded by hand
+  (b) the bytes an object takes, from the allocated-bytes counter
+hint: Who decides whether the annotation is honoured?
+hint: Ignored, the annotation leaves two 24-byte objects wherever the JVM
+  puts them: in one block in some runs, in two in others.
+answer: (b): each object took 24 bytes, the same as a plain AtomicLong, so
+  the JVM ignored the annotation; with -XX:-RestrictContended each took 280.
+  The time is luck once the annotation is ignored: 6.49 ns an add against
+  1.60 padded by hand in the book's run on an M4 Pro Mac, as fast as
+  padding by hand in a later rerun.
+accept: choice b
+from: results/raw/ch06-java-share.txt
+skill: I can say what @Contended needs to work, and check that it did.
+
+id: ch06-6
+ask: Tom's two threads add to two plain long fields of one object, 8 bytes
+  apart, and the bench reports 0.009 ns an add. Why is it so fast, when two
+  AtomicLongs side by side take several ns? One line.
+hint: Does the loop write to memory on every add?
+hint: The JIT may keep a plain field in a register for the whole loop.
+answer: The JIT kept each count in a register (or added the whole count at
+  once) and wrote memory only at the end, so no block moved between the
+  cores; an AtomicLong's add must write memory every time.
+accept: words register|JIT|C2|fold|once|whole loop|removed|optimi|no memory|end|compiler
+from: results/raw/ch06-java-share.txt
+skill: I can tell when the JIT has removed the very effect a Java benchmark meant to show.
+
+id: ch06-7
+ask: With -XX:-RestrictContended, the JVM puts 128 bytes of padding before
+  and after the fields of a @Contended class. An AtomicLong alone takes 24
+  bytes. How many bytes does the @Contended one take?
+hint: Add the padding on both sides to the object's own bytes.
+hint: 24 + 128 + 128.
+answer: 280 bytes: 24 + 128 + 128 = 280, which is what the JVM's
+  allocated-bytes counter reported.
+accept: number 280
+from: code/brisk/examples/ch06_byhand.rs
+skill: I can work out what padding costs in bytes, and check it against the allocated-bytes counter.
+
+id: ch06-8
+ask: brisk's parse is split across four threads, each counting its ticks in
+  counters that sit side by side in one array. Against chapter 5's scan
+  replay on one thread, the four threads are:
+  (a) about 4 times faster
+  (b) about 2 times faster
+  (c) anywhere from about a third faster to a third slower
+hint: Each worker adds to its counters on every tick. Where are the four
+  workers' counters?
+hint: 4 × 24 = 96 bytes: one block, moving between four cores 200,000
+  times a replay.
+answer: (c): 40.7 ns a tick against 48.6 on an M4 Pro Mac in one run, 1.19
+  times faster, with 2.6 times the cycles a tick; in two later runs 1.34
+  and 1.36 times slower. Which way it goes depends on where the counters
+  land and what else runs. With each worker's counters padded to 128
+  bytes, 14.5 ns, 3.35 times faster.
+accept: choice c
+from: results/raw/ch06-replay.txt
+skill: I can predict how shared counters change the gain from splitting work across cores.
+
+id: ch06-9
+ask: Two threads each add to their own AtomicLongArray slot, 128 bytes
+  apart, but one of them uses slot 0 and the other slot 16. They run slower
+  than with slots 16 and 32. What else, in the array's first bytes, does
+  every add read? One line.
+hint: What does Java check before it touches slot i of an array?
+hint: The check compares i with a number stored at the start of the array.
+answer: The array's length, which every add reads for its index check; it
+  sits in the same 128-byte block as slot 0, so the thread writing slot 0
+  moves the block away from the thread that only reads the length.
+accept: words length|size|index check|bounds|header
+from: results/raw/warstories-ch06.md
+skill: I can find a block that one thread writes and another only reads, and keep the write away from it.

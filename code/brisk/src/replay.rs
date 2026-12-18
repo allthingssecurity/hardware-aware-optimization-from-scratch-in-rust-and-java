@@ -246,6 +246,10 @@ pub enum Kind {
     /// sixteen bytes at a time with NEON (`simd.rs`), then each line's
     /// fields parsed as chapter 4's are, and the same pass.
     Scan,
+    /// Chapter 6's: the day cut into one piece a thread, each piece
+    /// scanned and parsed by chapter 5's code on its own thread, which
+    /// counts its ticks on a padded counter (`share.rs`); then the pass.
+    Split(usize),
 }
 
 impl Kind {
@@ -258,6 +262,7 @@ impl Kind {
             Kind::Soa => "soa replay",
             Kind::Lookup => "lookup replay",
             Kind::Scan => "scan replay",
+            Kind::Split(_) => "split replay",
         }
     }
 
@@ -282,13 +287,17 @@ impl Kind {
                 use crate::{branch, simd};
                 Ok(branch::replay(&simd::load(day)?).summary())
             }
+            Kind::Split(n) => {
+                use crate::share::{Layout, replay_split};
+                Ok(replay_split(day, n, Layout::Padded)?.0.summary())
+            }
         }
     }
 }
 
 /// `brisk replay [--bench | --background] [--in-place | --store aos|soa |
-/// --lookup | --scan] FILE`: replay a text tick file and print what it
-/// found, then the time and the meter's counts.
+/// --lookup | --scan | --threads N] FILE`: replay a text tick file and
+/// print what it found, then the time and the meter's counts.
 ///
 /// The file is read into memory first, outside the timer, so the time is
 /// the replay's work and not the disk's. One timed run by default;
@@ -301,11 +310,14 @@ impl Kind {
 /// (chapter 5) finds every comma and line end first with `simd.rs`. With
 /// `--bench`, each is timed after the naive replay, in the same process;
 /// `--lookup` after chapter 3's `--store soa` as well, and `--scan` after
-/// chapter 4's `--lookup`.
+/// chapter 4's `--lookup`. `--threads N` (chapter 6) splits the parse
+/// across N threads (1 to 8); with `--bench` it is timed after chapter
+/// 5's `--scan`, with the workers' counters in each of the three layouts
+/// of `share.rs`.
 pub fn main(args: &[String]) -> Result<(), String> {
     let usage = "usage: brisk replay [--bench | --background] \
-                 [--in-place | --store aos|soa | --lookup | --scan] FILE \
-                 (a text file from brisk gen --text)";
+                 [--in-place | --store aos|soa | --lookup | --scan | \
+                 --threads N] FILE (a text file from brisk gen --text)";
     let (mut mode, mut kind, mut path) = ("once", Kind::Naive, None);
     let mut it = args.iter();
     while let Some(a) = it.next() {
@@ -321,6 +333,13 @@ pub fn main(args: &[String]) -> Result<(), String> {
             }
             "--lookup" if kind == Kind::Naive => kind = Kind::Lookup,
             "--scan" if kind == Kind::Naive => kind = Kind::Scan,
+            "--threads" if kind == Kind::Naive => {
+                let max = crate::share::MAX_THREADS;
+                kind = match it.next().and_then(|n| n.parse().ok()) {
+                    Some(n) if (1..=max).contains(&n) => Kind::Split(n),
+                    _ => return Err(format!("--threads takes 1 to {max}")),
+                }
+            }
             p if !p.starts_with("--") && path.is_none() => path = Some(p),
             _ => return Err(usage.into()),
         }
@@ -343,18 +362,98 @@ pub fn main(args: &[String]) -> Result<(), String> {
     } else {
         crate::bench::prefer_fast_cores();
     }
+    if let Kind::Split(n) = kind {
+        return once_split(path, &bytes, n);
+    }
     let (summary, reading) = crate::meter::measure(|| kind.run(&bytes));
     let summary = summary.map_err(|e| format!("{path}: {e}"))?;
     print_counts(&summary);
     print!("{}", summary.table());
     println!("digest {:016x}", summary.digest());
+    print_time(&reading, summary.ticks);
+    Ok(())
+}
+
+fn print_time(reading: &crate::meter::Reading, ticks: u64) {
     println!("time {reading}");
-    let per = |x: u64| fmt_per_op(x as f64 / summary.ticks.max(1) as f64);
+    let per = |x: u64| fmt_per_op(x as f64 / ticks.max(1) as f64);
     print!("per tick {} ns", per(reading.ns));
     if let (Some(i), Some(c)) = (reading.instructions(), reading.cycles()) {
         print!(", {} instructions, {} cycles", per(i), per(c));
     }
     println!();
+}
+
+/// `brisk replay --threads N FILE`: one split replay, its answer, each
+/// worker's counts, and the time.
+fn once_split(path: &str, bytes: &[u8], n: usize) -> Result<(), String> {
+    use crate::share::{Layout, replay_split};
+    let (r, reading) =
+        crate::meter::measure(|| replay_split(bytes, n, Layout::Padded));
+    let (ledger, counts) = r.map_err(|e| format!("{path}: {e}"))?;
+    let summary = ledger.summary();
+    print_counts(&summary);
+    print_workers(&counts);
+    print!("{}", summary.table());
+    println!("digest {:016x}", summary.digest());
+    print_time(&reading, summary.ticks);
+    Ok(())
+}
+
+fn print_workers(counts: &[[u64; 3]]) {
+    for (k, c) in counts.iter().enumerate() {
+        println!(
+            "worker {}: {} ticks, {} quotes, {} trades",
+            k + 1,
+            group(c[0]),
+            group(c[1]),
+            group(c[2])
+        );
+    }
+}
+
+/// `brisk replay --bench --threads N FILE`: the naive replay and chapter
+/// 5's scan replay, then the split replay with the workers' counters side
+/// by side, padded, and kept locally, all in one process, each checked
+/// against the naive replay's answer first.
+fn bench_split(path: &str, bytes: &[u8], n: usize) -> Result<(), String> {
+    use crate::share::{Layout, replay_split};
+    let summary = replay_text(bytes).map_err(|e| format!("{path}: {e}"))?;
+    print_counts(&summary);
+    println!("digest {:016x}", summary.digest());
+    let layouts = [Layout::SideBySide, Layout::Padded, Layout::Local];
+    for layout in layouts {
+        let (l, counts) = replay_split(bytes, n, layout)
+            .map_err(|e| format!("{path}: {e}"))?;
+        let d = l.summary().digest();
+        println!("digest {n} threads, {} {d:016x}", layout.name());
+        if l.summary() != summary {
+            return Err(format!(
+                "the split replay ({})'s answer differs",
+                layout.name()
+            ));
+        }
+        if layout == Layout::Padded {
+            print_workers(&counts);
+        }
+    }
+    let ticks = summary.ticks;
+    let bench = Bench::from_env();
+    let report = bench.run_unflagged("naive replay", ticks, || {
+        replay_text(black_box(bytes)).map(|s| s.ticks)
+    });
+    print_report(&report, ticks);
+    let report = bench.run_unflagged("scan replay", ticks, || {
+        Kind::Scan.run(black_box(bytes)).map(|s| s.ticks)
+    });
+    print_report(&report, ticks);
+    for layout in layouts {
+        let name = format!("{n} threads, {}", layout.name());
+        let report = bench.run_unflagged(&name, ticks, || {
+            replay_split(black_box(bytes), n, layout).map(|r| r.0.ticks)
+        });
+        print_report(&report, ticks);
+    }
     Ok(())
 }
 
@@ -365,6 +464,9 @@ pub fn main(args: &[String]) -> Result<(), String> {
 /// the scan replay after the lookup replay, so the step from one chapter
 /// to the next is measured in one process.
 fn bench(path: &str, bytes: &[u8], kind: Kind) -> Result<(), String> {
+    if let Kind::Split(n) = kind {
+        return bench_split(path, bytes, n);
+    }
     let summary = replay_text(bytes).map_err(|e| format!("{path}: {e}"))?;
     print_counts(&summary);
     println!("digest {:016x}", summary.digest());
@@ -525,6 +627,22 @@ mod tests {
         let v: Vec<String> = words(&["--scan", "--lookup", "d"]);
         assert!(main(&v).unwrap_err().starts_with("usage"));
         let v: Vec<String> = words(&["--scan", "no-such-file.txt"]);
+        assert!(main(&v).unwrap_err().starts_with("no-such-file.txt: "));
+        // chapter 6: --threads N, 1 to 8
+        for bad in [
+            &["--threads", "0", "d"][..],
+            &["--threads", "9", "d"],
+            &["--threads", "x", "d"],
+            &["--threads"],
+        ] {
+            let v: Vec<String> = words(bad);
+            assert!(
+                main(&v).unwrap_err().starts_with("--threads takes 1 to 8")
+            );
+        }
+        let v: Vec<String> = words(&["--threads", "4", "--scan", "d"]);
+        assert!(main(&v).unwrap_err().starts_with("usage"));
+        let v: Vec<String> = words(&["--threads", "4", "no-such-file.txt"]);
         assert!(main(&v).unwrap_err().starts_with("no-such-file.txt: "));
     }
 

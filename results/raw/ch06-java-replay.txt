@@ -1,0 +1,25 @@
+# command: java --add-modules jdk.incubator.vector java/SplitReplay.java code/day.txt (in the book's folder)
+# machine: Apple M4 Pro, 12 cores (8 P + 4 E), 48 GiB, page 16384 B, line 128 B, macOS 27.2.1 (arm64), model Mac16,8
+# rust: rustc 1.100.1 (20ddd0171 2026-11-25)
+# build: cargo build --release -j 2, profile release (opt-level 3, codegen-units 1)
+# java: Temurin-25.0.5.1+2
+# seed: BRISK_SEED=fennick
+# input: code/lab/out/ch06/day.txt (4290693 bytes, sha256 6cf314cd3719)
+# date: 2026-12-18
+# runs: 7 after a warm-up (the median, and the fastest and slowest; BRISK_RUNS)
+# timing: measured on one machine with other programs running; a reader's numbers will differ, the shape should not
+WARNING: Using incubator modules: jdk.incubator.vector
+OpenJDK 64-Bit Server VM 25.0.5.1, flags [--add-modules=jdk.incubator.vector, --add-modules=ALL-DEFAULT]
+naive replay: 190 ns/op (min 186, max 306, 7 runs), 1081 bytes allocated/op
+digest a66bc139e9923bdb (naive)
+digest a66bc139e9923bdb (4 threads, counters side by side)
+digest a66bc139e9923bdb (4 threads, counters padded)
+worker 1: 25,219 ticks, 20,255 quotes, 4,964 trades
+worker 2: 24,929 ticks, 19,953 quotes, 4,976 trades
+worker 3: 24,930 ticks, 19,986 quotes, 4,944 trades
+worker 4: 24,922 ticks, 19,992 quotes, 4,930 trades
+digest a66bc139e9923bdb (4 threads, counted locally)
+1 thread, counters padded: 80.3 ns/op (min 79.9, max 81.7, 7 runs), 0.013 bytes allocated/op
+4 threads, counters side by side: 47.3 ns/op (min 38.9, max 91.8, 7 runs), 0.028 bytes allocated/op
+4 threads, counters padded: 21.9 ns/op (min 21.3, max 22.3, 7 runs), 0.028 bytes allocated/op
+4 threads, counted locally: 21.6 ns/op (min 21.3, max 22.1, 7 runs), 0.028 bytes allocated/op
