@@ -1,0 +1,13 @@
+# command: cargo run -q --release --example ch05_float (in code/)
+# machine: Apple M4 Pro, 12 cores (8 P + 4 E), 48 GiB, page 16384 B, line 128 B, macOS 27.2.1 (arm64), model Mac16,8
+# rust: rustc 1.100.1 (20ddd0171 2026-11-25)
+# build: cargo build --release -j 2, profile release (opt-level 3, codegen-units 1)
+# java: Temurin-25.0.5.1+2
+# seed: BRISK_SEED=fennick
+# date: 2026-12-18
+1.0 added 20,000,000 times: 16777216
+67,108,864 numbers from 0 to 3 in steps of 0.5
+f64, in order (exact): 100663293
+f32, in order: 67108864
+f32, 16 running totals: 100663288
+f32, NEON, 4 vector totals: 100663296

@@ -1,0 +1,16 @@
+# command: java --add-modules jdk.incubator.vector java/ScanReplay.java code/day.txt (in the book's folder), six times, the naive replay's line
+# machine: Apple M4 Pro, 12 cores (8 P + 4 E), 48 GiB, page 16384 B, line 128 B, macOS 27.2.1 (arm64), model Mac16,8
+# rust: rustc 1.100.1 (20ddd0171 2026-11-25)
+# build: cargo build --release -j 2, profile release (opt-level 3, codegen-units 1)
+# java: Temurin-25.0.5.1+2
+# seed: BRISK_SEED=fennick
+# input: code/lab/out/ch05/day.txt (4290693 bytes, sha256 6cf314cd3719)
+# date: 2026-12-18
+# runs: 7 after a warm-up (the median, and the fastest and slowest; BRISK_RUNS)
+# timing: measured on one machine with other programs running; a reader's numbers will differ, the shape should not
+run 1: naive replay: 190 ns/op (min 185, max 201, 7 runs), 1081 bytes allocated/op
+run 2: naive replay: 212 ns/op (min 197, max 368, 7 runs), 1137 bytes allocated/op
+run 3: naive replay: 203 ns/op (min 187, max 229, 7 runs), 1081 bytes allocated/op
+run 4: naive replay: 196 ns/op (min 194, max 215, 7 runs), 1081 bytes allocated/op
+run 5: naive replay: 211 ns/op (min 201, max 391, 7 runs), 1081 bytes allocated/op
+run 6: naive replay: 192 ns/op (min 189, max 298, 7 runs), 1137 bytes allocated/op

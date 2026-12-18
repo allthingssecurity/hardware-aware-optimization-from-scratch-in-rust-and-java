@@ -1,0 +1,64 @@
+# command: cargo run -q --release --example ch05_byhand -- --answers (in code/)
+# machine: Apple M4 Pro, 12 cores (8 P + 4 E), 48 GiB, page 16384 B, line 128 B, macOS 27.2.1 (arm64), model Mac16,8
+# rust: rustc 1.100.1 (20ddd0171 2026-11-25)
+# build: cargo build --release -j 2, profile release (opt-level 3, codegen-units 1)
+# java: Temurin-25.0.5.1+2
+# seed: BRISK_SEED=fennick
+# date: 2026-12-18
+§5.1 4,096 numbers × 8 bytes = 32,768 bytes
+§5.1 4,096 numbers: 7 × 585 = 4,095, 1 over; 585 × 10.5 = 6142.5, and the one over is 0: sum 6142.5
+§5.1 1 to 8, one total: 1, 3, 6, 10, 15, 21, 28, 36: 8 adds, each after the one before
+§5.1 one total: 2.42 cycles and 4.00 instructions a number
+§5.1 the clock of each line, GHz: 2.42 / 0.616 = 3.9; 1.16 / 0.283 = 4.1; 0.647 / 0.147 = 4.4; 0.349 / 0.079 = 4.4; 0.263 / 0.059 = 4.5
+§5.1 with 100 warm-ups: 2.42 / 0.549 = 4.4 GHz
+§5.2 two totals: 1 + 3 + 5 + 7 = 16, 2 + 4 + 6 + 8 = 20, 16 + 20 = 36: 4 adds in each chain, then 1
+§5.2 four totals: 1 + 5 = 6, 2 + 6 = 8, 3 + 7 = 10, 4 + 8 = 12; 6 + 8 + 10 + 12 = 36: 2 adds in each chain, then 3
+§5.2 2 totals: 2.42 / 1.16 = 2.1 times fewer cycles than 1
+§5.2 4 totals: 2.42 / 0.647 = 3.7 times fewer cycles than 1
+§5.2 8 totals: 2.42 / 0.349 = 6.9 times fewer cycles than 1
+§5.2 16 totals: 2.42 / 0.263 = 9.2 times fewer cycles than 1
+§5.2 16 totals: 1 / 0.263 = 3.8 adds a cycle; 8 against 16: 0.349 / 0.263 = 1.3 times
+§5.3 4 lanes × 4 bytes = 16 bytes = 128 bits; 16 lanes × 1 byte = 16 bytes
+§5.3 16,384 numbers × 4 bytes = 65,536 bytes; 16,384 = 7 × 2,340 + 4; 2,340 × 10.5 + 0 + 0.5 + 1.0 + 1.5 = 24573.0
+§5.3 NEON, 1 vector total: 2.11 / 0.607 = 3.5 times fewer cycles than in order; 0.607 × 4 = 2.43 cycles a vector add
+§5.3 NEON, 4 vector totals: 0.607 / 0.171 = 3.5 times fewer than 1; 2.11 / 0.171 = 12.3 times fewer than in order
+§5.4 2^24 = 16,777,216; 16,777,216 + 1 = 16,777,217 is no f32: 16,777,216 + 1.0 = 16777216
+§5.4 2^26 = 67,108,864; the next f32 is 67108872, 8 apart; 67,108,864 + 3.0 = 67108864
+§5.4 the tie: the last kept binary digit of 16,777,216 is 0, of 16,777,218 is 1
+§5.4 67,108,864 numbers: 7 × 9,586,980 = 67,108,860, 4 over; 9,586,980 × 10.5 = 100,663,290; + 0 + 0.5 + 1.0 + 1.5 = 100,663,293
+§5.4 below 2^26 the gap is 4 (at 2^25), and 3.0 is more than half of it; at 2^26 it is 8, and 3.0 is less than half
+§5.4 in order: 100,663,293 − 67,108,864 = 33,554,429 lost, 33 % of the sum
+§5.4 the f32s either side of 100,663,293: 100,663,288 and 100,663,296; the nearest is 100,663,296
+§5.4 sixteen totals: 100,663,293 / 16 = about 6.3 million each, under 2^24
+§5.4 u32: 2.11 / 0.123 = 17 times fewer cycles; 16 totals written in the source: 2.11 / 0.162 = 13 times
+§5.4 the loops: in order 2 ldp + 12 mov + 16 fadd + subs + b.ne = 32 instructions for 16 numbers = 2.00 a number; 16 totals 2 ldp + 4 fadd.4s + subs + b.ne = 8 for 16 = 0.50
+§5.5 the lookup replay's instructions: chapter 4's build 1546 − this build's 1524 = 22 fewer
+§5.5 4,290,693 bytes / 100,000 ticks = 42.9 bytes a tick
+§5.5 6 a tick × 100,000 = 600,000, + 3 in the first line = 600,003
+§5.5 4,290,693 / 16 = 268,168 blocks of 16 bytes and 5 bytes left; 42.9 / 16 = 2.7 compares a tick
+§5.5 17,08:00:01.234567890,ALDR,T,1234.5,300: 39 bytes and a line end; commas and line end at 2, 21, 26, 28, 35, 39
+§5.5 hex: 0xff = 11111111, 0x8 = 1000; lane k holds bits 4 × k to 4 × k + 3, lane 2 bits 8 to 11
+§5.5 the first 16 bytes, 17,08:00:01.2345: bit 11, 11 / 4 = lane 2
+§5.5 the scans: 77.0 / 22.1 = 3.5 times fewer cycles, 342 / 112 = 3.1 times fewer instructions; a u64: 77.0 / 28.1 = 2.7
+§5.5 the replay: 63.0 / 48.0 = 1.31 times faster; 1524 − 1186 = 338 instructions and 261 − 195 = 66 cycles fewer a tick
+§5.5 × naive: 183 / 48.0 = 3.8
+§5.6 Java: in order / 1 vector total 0.490 / 0.114 = 4.3; 1 / 4 vector totals 0.114 / 0.040 = 2.9; in order / 4 vector totals 0.490 / 0.040 = 12; 4 ordinary totals 0.490 / 0.167 = 2.9
+§5.6 Java's int sum against Rust's u32 sum: 0.226 / 0.028 = 8.1 times
+§5.6 Java's int sum: 0.226 × 4.5 = 1.0 cycle a number; Rust's u32 sum 1 / 0.123 = 8.1 numbers a cycle
+§5.6 four ordinary totals: 103,539,376 − 100,663,293 = 2,876,083 too many; each total about 100,663,293 / 4 = 25.2 million, past 2^24
+§5.6 Java scans: 16.7 / 7.50 = 2.2 times; the replay: 79.0 / 72.4 = 1.09 times; × naive 192 / 72.4 = 2.7
+§5.6 Java bytes a tick: 88.9 − 64.9 = 24.0 = 6 positions × 4 bytes
+§5.6 the naive replay in six runs: 1,081 bytes 4 times, 1,137 bytes 2 times
+§5.7 × naive: Rust 183 / 48.0 = 3.8, Java 192 / 72.4 = 2.7; row 4's 65.7 / 48.0 = 1.37, this run's 63.0 / 48.0 = 1.31
+-- answers --
+G5.1 four totals: 2.42 / 0.647 = 3.7 times fewer cycles a number than one
+G5.2 NEON with one vector total: 2.11 / 0.607 = 3.5 times fewer cycles than in order
+G5.3 1.0 added 20,000,000 times in an f32: 16777216
+G5.4 C2's int sum against Rust's u32 sum: 0.226 / 0.028 = 8.1 times slower
+5.Y1 2^25 = 33,554,432, next f32 33554436 (4 apart): + 1.5 = 33554432; + 2.0 = 33554432; + 3.0 = 33554436
+5.Y2 the book's run: 8 against 16 totals 0.349 / 0.263 = 1.3 times (not 2); 1 / 0.263 = 3.8 adds a cycle
+5.Y3 ,ALDR,T,1234.5,3: bits 3, 23, 31, 59; / 4 = lanes 0, 5, 7, 14
+ch05-2 128 bits / 32 bits = 4 f32 lanes
+ch05-4 67,108,864 + 3.0 = 67108864
+ch05-7 100,000 × (5 + 1) + 2 + 1 = 600,003
+ch05-8 63.0 / 48.0 = 1.31 times faster

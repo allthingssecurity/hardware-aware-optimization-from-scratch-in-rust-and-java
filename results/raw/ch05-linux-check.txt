@@ -1,0 +1,151 @@
+# command: the Linux check of chapter 05: sh code/tools/brisk-check.sh, sh code/ch05-many-numbers-at-once/run.sh, the chapter's commands (in a Lima VM on the M4 Pro Mac: no counters)
+# machine: aarch64, 4 cores, 3 GiB, page 4096 B, line 64 B, Ubuntu 26.04 LTS, Linux 7.0.0-28-generic (aarch64)
+# rust: rustc 1.100.1 (20ddd0171 2026-11-25)
+# build: cargo build --release -j 2, profile release (opt-level 3, codegen-units 1)
+# java: Temurin-25.0.5.1+2
+# seed: BRISK_SEED=fennick
+# date: 2026-12-18
+# runs: 7 after a warm-up (the median, and the fastest and slowest; BRISK_RUNS)
+# timing: measured on one machine with other programs running; a reader's numbers will differ, the shape should not
+# tag: ch05, refreshed with main's scripts, results and text (code/tools/retag.sh), and the Linux fixes
+# perf_event_paranoid: 2; event sources: breakpoint kprobe software tracepoint uprobe 
+
+brisk-check: brisk 0.5.0: builds clean, std only, 62 tests pass (rustc 1.100.1), 11 Java files compile (Temurin-25.0.5.1+2)
+by-hand: byhand: same as the tag's (57 lines)
+quiz: quiz key exit 0, 9 questions
+run.sh: ch05: all runs match the book (results/raw/ch05-*.txt), with the one check below skipped
+run.sh note: brisk's meter reads no counters here; the checks on counts are skipped
+run.sh VM-SKIP: Java lookup against scan
+run.sh DIFFERS: ch05-java-replay.txt: lookup against scan: 72.5 / 95.3, want at least 1.05 times (the Java scan replay was 1.3 times slower than the lookup replay here, in all five runs of ScanReplay, with 1 GiB and 2 GiB heaps alike; the Mac: 1.09 times faster); this check was skipped to run the rest
+
+# the lines of results/raw/ch05-*.txt that came out different on this machine (headers aside);
+# the book's own lines are in the files themselves
+== ch05-asm.txt
+    movi	v0.2s, #0x80, lsl #24
+    cbz	x1, cdb8
+    cmp	x1, #0x8
+    b.cs	cd44 <brisk::simd::sum_in_order+0x18>  // b.hs, b.nlast
+    mov	x8, xzr
+    b	cda0
+    and	x8, x1, #0x1ffffffffffffff8
+    add	x9, x0, #0x10
+    and	x10, x1, #0x1ffffffffffffff8
+    ldp	q1, q2, [x9, #-16]
+    subs	x10, x10, #0x8
+    add	x9, x9, #0x20
+    mov	s3, v1.s[1]
+    mov	s4, v1.s[2]
+    mov	s1, v1.s[3]
+    mov	s3, v2.s[2]
+    fadd	s0, s0, s4
+    fadd	s0, s0, s1
+    mov	s1, v2.s[1]
+    mov	s1, v2.s[3]
+    fadd	s0, s0, s1
+    b.ne	cd50 <brisk::simd::sum_in_order+0x24>  // b.any
+    b.eq	cdb8 <brisk::simd::sum_in_order+0x8c>  // b.none
+    add	x9, x0, x8, lsl #2
+    sub	x8, x1, x8
+    ldr	s1, [x9], #4
+    subs	x8, x8, #0x1
+    b.ne	cda8 <brisk::simd::sum_in_order+0x7c>  // b.any
+    b.eq	ce74 <brisk::simd::sum_16+0xb8>  // b.none
+    movi	v3.2d, #0x0
+    movi	v2.2d, #0x0
+    movi	v1.2d, #0x0
+    movi	v0.2d, #0x0
+    ldp	q5, q4, [x10]
+    ldp	q7, q6, [x10, #32]
+    add	x10, x10, #0x40
+    fadd	v2.4s, v4.4s, v2.4s
+    fadd	v3.4s, v5.4s, v3.4s
+    fadd	v1.4s, v7.4s, v1.4s
+    fadd	v0.4s, v6.4s, v0.4s
+    b.ne	cddc <brisk::simd::sum_16+0x20>  // b.any
+    faddp	s4, v3.2s
+    mov	s5, v3.s[2]
+    mov	s3, v3.s[3]
+    mov	s4, v2.s[1]
+    mov	s4, v2.s[2]
+    mov	s2, v2.s[3]
+    mov	s3, v1.s[1]
+    mov	s3, v1.s[2]
+    mov	s1, v1.s[3]
+    mov	s2, v0.s[1]
+    mov	s2, v0.s[2]
+    mov	s0, v0.s[3]
+    b.ne	ce80 <brisk::simd::sum_16+0xc4>  // b.any
+    movi	d0, #0x0
+    b.eq	ce70 <brisk::simd::sum_16+0xb4>  // b.none
+    movi	v1.2s, #0x80, lsl #24
+    b.cs	ce98 <brisk::simd::sum_16+0xdc>  // b.hs, b.nlast
+    mov	x10, xzr
+    b	ced8
+    and	x12, x9, #0xc
+    ldr	q2, [x11], #16
+    subs	x12, x12, #0x4
+    mov	s3, v2.s[1]
+    mov	s4, v2.s[2]
+    mov	s2, v2.s[3]
+    fadd	s1, s1, s4
+    fadd	s1, s1, s2
+    b.ne	cea8 <brisk::simd::sum_16+0xec>  // b.any
+    b.eq	cef8 <brisk::simd::sum_16+0x13c>  // b.none
+    orr	x11, x8, x10, lsl #2
+    sub	x8, x9, x10
+    add	x9, x0, x11
+    ldr	s2, [x9], #4
+    subs	x8, x8, #0x1
+    b.ne	cee8 <brisk::simd::sum_16+0x12c>  // b.any
+== ch05-chains-warm.txt
+1 running total: 0.541 ns/op (min 0.539, max 0.546, 7 runs)
+2 running totals: 0.272 ns/op (min 0.271, max 0.283, 7 runs)
+4 running totals: 0.161 ns/op (min 0.159, max 0.166, 7 runs)
+8 running totals: 0.086 ns/op (min 0.085, max 0.089, 7 runs)
+16 running totals: 0.066 ns/op (min 0.062, max 0.066, 7 runs)
+== ch05-chains.txt
+1 running total: 0.554 ns/op (min 0.547, max 0.564, 7 runs)
+2 running totals: 0.270 ns/op (min 0.267, max 0.271, 7 runs)
+4 running totals: 0.162 ns/op (min 0.158, max 0.165, 7 runs)
+8 running totals: 0.086 ns/op (min 0.084, max 0.090, 7 runs)
+16 running totals: 0.064 ns/op (min 0.064, max 0.065, 7 runs)
+== ch05-java-naive-bytes.txt
+run 1: naive replay: 197 ns/op (min 196, max 272, 7 runs), 1137 bytes allocated/op
+run 2: naive replay: 192 ns/op (min 188, max 194, 7 runs), 1137 bytes allocated/op
+run 3: naive replay: 198 ns/op (min 191, max 199, 7 runs), 1137 bytes allocated/op
+run 4: naive replay: 187 ns/op (min 186, max 188, 7 runs), 1137 bytes allocated/op
+run 5: naive replay: 189 ns/op (min 188, max 191, 7 runs), 1137 bytes allocated/op
+run 6: naive replay: 186 ns/op (min 185, max 190, 7 runs), 1137 bytes allocated/op
+== ch05-java-replay.txt
+naive replay: 189 ns/op (min 188, max 191, 7 runs), 1137 bytes allocated/op
+lookup replay: 72.5 ns/op (min 72.4, max 80.5, 7 runs), 64.9 bytes allocated/op
+scan replay: 95.3 ns/op (min 94.9, max 102, 7 runs), 88.9 bytes allocated/op
+scan, one byte at a time: 18.0 ns/op (min 18.0, max 18.1, 7 runs), 0.000 bytes allocated/op
+scan, 16 bytes, Vector API: 8.02 ns/op (min 8.00, max 8.15, 7 runs), 0.000 bytes allocated/op
+== ch05-java-sums.txt
+float, in order: 0.478 ns/op (min 0.477, max 0.480, 7 runs), 0.000 bytes allocated/op
+float, 4 running totals: 0.167 ns/op (min 0.166, max 0.168, 7 runs), 0.000 bytes allocated/op
+float, Vector API, 4 vector totals: 0.040 ns/op (min 0.040, max 0.041, 7 runs), 0.000 bytes allocated/op
+int, in order: 0.234 ns/op (min 0.229, max 0.235, 7 runs), 0.000 bytes allocated/op
+== ch05-replay.txt
+naive replay: 160 ns/op (min 158, max 161, 7 runs)
+runs in order, ns per tick: 160 158 161 160 159 160 160
+lookup replay: 64.9 ns/op (min 64.5, max 65.3, 7 runs)
+runs in order, ns per tick: 64.6 64.9 65.3 65.3 64.9 64.9 64.5
+scan replay: 51.2 ns/op (min 51.0, max 52.9, 7 runs)
+runs in order, ns per tick: 52.9 51.6 51.2 51.2 51.2 51.0 51.1
+== ch05-scan.txt
+one byte at a time: 20.6 ns/op (min 20.5, max 20.6, 7 runs)
+8 bytes in a u64: 9.06 ns/op (min 9.02, max 9.12, 7 runs)
+16 bytes, NEON: 7.85 ns/op (min 7.71, max 7.96, 7 runs)
+== ch05-sums.txt
+f32, in order: 0.485 ns/op (min 0.484, max 0.486, 7 runs)
+f32, 16 running totals: 0.041 ns/op (min 0.040, max 0.042, 7 runs)
+f32, NEON, 1 vector total: 0.136 ns/op (min 0.135, max 0.137, 7 runs)
+f32, NEON, 4 vector totals: 0.041 ns/op (min 0.038, max 0.047, 7 runs)
+u32, in order: 0.030 ns/op (min 0.030, max 0.030, 7 runs)
+== ch05-table.txt
+| 5 | commas and line ends found 16 bytes at a time | 51.2 | 3.1 | 95.3 | 2.0 |
+== ch05-test.txt
+test result: ok. 59 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s

@@ -1,0 +1,122 @@
+# Chapter 5, "Many numbers at once": the questions `brisk quiz ch05` asks.
+# By-hand answers come from code/brisk/examples/ch05_byhand.rs
+# (-- --answers); measured ratios from the results/raw/ch05-*.txt files
+# named in `from:`, on an M4 Pro Mac. No time is ever an answer.
+
+id: ch05-1
+ask: The same 4,096 numbers are added up twice: once into one running total,
+  once into four running totals (the first number into the first total, the
+  second into the second, and so on) that are added together at the end. The
+  same adds either way. The four totals take:
+  (a) about the same cycles a number
+  (b) about half the cycles a number
+  (c) nearly a quarter of the cycles a number
+hint: With one total, each add needs the answer of the add before it.
+hint: Four totals are four chains that do not wait for each other, and the
+  core can work on all four at once.
+answer: (c): 0.647 cycles a number against 2.42 on an M4 Pro Mac, 3.7 times
+  fewer. One total is one chain, and each add waits about 2 cycles for the
+  one before; four chains overlap.
+accept: choice c
+from: results/raw/ch05-chains.txt
+skill: I can predict how much several running totals speed up a sum, and say why.
+
+id: ch05-2
+ask: A NEON register holds 128 bits. How many f32 numbers (32 bits each) does
+  one NEON add work on?
+hint: A lane is one number's slot in the register.
+hint: Divide the register's bits by one number's bits.
+hint: 128 / 32.
+answer: 4 lanes: 128 / 32 = 4, or 16 bytes / 4 bytes. One vaddq_f32 adds four
+  pairs of floats.
+accept: number 4
+from: code/brisk/examples/ch05_byhand.rs
+skill: I can work out how many numbers one NEON instruction handles from the size of a number.
+
+id: ch05-3
+ask: Why do several running totals make a sum faster, when they do the same
+  adds as one total? One line.
+hint: What does each add need before it can start?
+hint: With one total every add waits for the last one's answer.
+answer: Each total is its own chain: the adds of different totals do not wait
+  for each other, so the core starts them side by side instead of one after
+  another.
+accept: words wait|independent|chain|at the same time|at once|side by side|overlap|in parallel|together
+from: results/raw/ch05-chains.txt
+skill: I can say what a dependency chain is and why it limits a loop.
+
+id: ch05-4
+ask: An f32 running total has reached 67,108,864 (2^26). Next to it, the f32
+  numbers are 8 apart. The loop adds 3.0. What does the total read
+  afterwards?
+hint: The answer must be an f32, so it is rounded to the nearest one.
+hint: 67,108,867 lies between 67,108,864 and 67,108,872. Which is nearer?
+answer: 67,108,864: the sum 67,108,867 is 3 from 67,108,864 and 5 from
+  67,108,872, so it rounds back. Anything under 4 (half the gap) is lost, and
+  the total never grows again.
+accept: number 67108864
+from: code/brisk/examples/ch05_byhand.rs
+skill: I can predict where an f32 sum stops counting, from the gap between neighbouring floats.
+
+id: ch05-5
+ask: The compiler turned a u32 sum into NEON adds by itself, but kept an f32
+  sum written in order one add at a time. Why will it not reorder the f32
+  adds? One line.
+hint: Add the same floats in another order. Is the answer always the same?
+hint: Each float add rounds its answer.
+answer: Floats round at every add, so another order can give another answer
+  ((a + b) + c need not equal a + (b + c)); the compiler keeps the order
+  written. Whole numbers give the same answer in any order. To get a fast
+  float sum, write the running totals out in the source, as sum_16 does: the
+  order is then yours, and the compiler packs the totals into SIMD adds.
+accept: words order|associat|round|different answer|another answer|change the answer|changes the answer|not the same answer
+from: results/raw/ch05-asm.txt
+skill: I can say why the compiler will not vectorise a float sum written in order, and how to write one it will.
+
+id: ch05-6
+ask: Tom says C2 will turn his int sum into vector adds, as Rust's compiler
+  did for the u32 sum. In the book's run on JDK 25, was his int sum:
+  (a) about as fast as Rust's u32 sum
+  (b) several times slower than Rust's u32 sum
+hint: Compare the two ns a number in the chapter's Java section.
+hint: Rust's u32 sum ran at 0.123 cycles a number, about 8 numbers a cycle.
+answer: (b): 0.226 ns a number against Rust's 0.028, 8.1 times slower: C2
+  left the adds one number at a time in this loop, about one cycle each. Measure before you trust a JIT to do
+  this.
+accept: choice b
+from: results/raw/ch05-java-sums.txt
+skill: I can check whether a JIT vectorised a loop, by timing it against the same loop with the Vector API.
+
+id: ch05-7
+ask: The day has 100,000 tick lines, each with 5 commas and a line end, and
+  one comment line at the top with 2 commas and a line end. How many commas
+  and line ends does the scan find?
+hint: Count a tick's separators first.
+hint: 6 a tick, times the ticks, plus the comment line's.
+hint: 100,000 × 6 + 3.
+answer: 600,003: 100,000 × 6 = 600,000, and 3 more in the comment line.
+accept: number 600003
+from: code/brisk/examples/ch05_byhand.rs
+skill: I can count the work a scan of a file must do before I time it.
+
+id: ch05-8
+ask: In one process, chapter 4's lookup replay took 63.0 ns a tick and the
+  scan replay 48.0 ns a tick. How many times faster is the scan replay?
+hint: A speed-up is the old time divided by the new.
+hint: 63.0 / 48.0.
+answer: 1.31 times: 63.0 / 48.0 = 1.31, with 338 fewer instructions a tick.
+accept: number 1.31 ±0.02
+from: code/brisk/examples/ch05_byhand.rs
+skill: I can work out a speed-up from two rows of the running table.
+
+id: ch05-9
+ask: Inside a function marked #[target_feature(enable = "neon")], vaddq_f32
+  is safe to call but vld1q_f32 still needs an unsafe block. Why? One line.
+hint: What does vld1q_f32 take as its argument?
+hint: Who checks that the memory there is yours?
+answer: vld1q_f32 reads 16 bytes through a raw pointer, which the compiler
+  cannot check; the unsafe block is our promise that those 16 bytes are
+  inside the slice. vaddq_f32 only works on values.
+accept: words pointer|memory|16 bytes|sixteen bytes|inside the slice|in bounds|bounds|valid|out of the slice
+from: code/brisk/src/simd.rs
+skill: I can say which NEON calls need unsafe in Rust, and what the SAFETY comment must promise.

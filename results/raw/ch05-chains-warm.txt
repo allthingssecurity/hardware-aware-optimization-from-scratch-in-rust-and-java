@@ -1,0 +1,15 @@
+# command: BRISK_WARMUP=100 cargo run -q --release --example ch05_chains (in code/)
+# machine: Apple M4 Pro, 12 cores (8 P + 4 E), 48 GiB, page 16384 B, line 128 B, macOS 27.2.1 (arm64), model Mac16,8
+# rust: rustc 1.100.1 (20ddd0171 2026-11-25)
+# build: cargo build --release -j 2, profile release (opt-level 3, codegen-units 1)
+# java: Temurin-25.0.5.1+2
+# seed: BRISK_SEED=fennick
+# date: 2026-12-18
+# runs: 7 after 100 warm-up runs (the median, and the fastest and slowest; BRISK_RUNS, BRISK_WARMUP)
+# timing: measured on one machine with other programs running; a reader's numbers will differ, the shape should not
+4,096 numbers, 32,768 bytes, sum 6142.5, the same from every loop: yes
+1 running total: 0.549 ns/op (min 0.547, max 0.572, 7 runs), 2.42 cycles/op, 4.00 instructions/op, IPC 1.66
+2 running totals: 0.256 ns/op (min 0.255, max 0.258, 7 runs), 1.16 cycles/op, 2.51 instructions/op, IPC 2.17
+4 running totals: 0.144 ns/op (min 0.143, max 0.148, 7 runs), 0.649 cycles/op, 2.26 instructions/op, IPC 3.48
+8 running totals: 0.083 ns/op (min 0.083, max 0.086, 7 runs), 0.349 cycles/op, 1.88 instructions/op, IPC 5.40
+16 running totals: 0.064 ns/op (min 0.062, max 0.065, 7 runs), 0.263 cycles/op, 1.70 instructions/op, IPC 6.47

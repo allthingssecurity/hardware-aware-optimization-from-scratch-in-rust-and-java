@@ -1,0 +1,15 @@
+# command: cargo run -q --release --example ch05_sums (in code/)
+# machine: Apple M4 Pro, 12 cores (8 P + 4 E), 48 GiB, page 16384 B, line 128 B, macOS 27.2.1 (arm64), model Mac16,8
+# rust: rustc 1.100.1 (20ddd0171 2026-11-25)
+# build: cargo build --release -j 2, profile release (opt-level 3, codegen-units 1)
+# java: Temurin-25.0.5.1+2
+# seed: BRISK_SEED=fennick
+# date: 2026-12-18
+# runs: 7 after a warm-up (the median, and the fastest and slowest; BRISK_RUNS)
+# timing: measured on one machine with other programs running; a reader's numbers will differ, the shape should not
+16,384 numbers, 65,536 bytes, sums [24573.0, 24573.0, 24573.0, 24573.0], u32 sum 49146
+f32, in order: 0.470 ns/op (min 0.469, max 0.502, 7 runs), 2.11 cycles/op, 2.00 instructions/op, IPC 0.95
+f32, 16 running totals: 0.036 ns/op (min 0.036, max 0.036, 7 runs), 0.162 cycles/op, 0.503 instructions/op, IPC 3.10
+f32, NEON, 1 vector total: 0.135 ns/op (min 0.134, max 0.135, 7 runs), 0.607 cycles/op, 1.00 instructions/op, IPC 1.65
+f32, NEON, 4 vector totals: 0.038 ns/op (min 0.038, max 0.038, 7 runs), 0.171 cycles/op, 0.564 instructions/op, IPC 3.31
+u32, in order: 0.028 ns/op (min 0.028, max 0.028, 7 runs), 0.123 cycles/op, 0.502 instructions/op, IPC 4.07

@@ -19,6 +19,9 @@
 //!   array of structs or a struct of arrays (chapter 3);
 //! - `branch`: one `if` kept as a branch or made a select, and the parser
 //!   with lookups instead of searches (chapter 4);
+//! - `simd` (chapter 5): sums with one running total and with several,
+//!   NEON's four-lane adds, and the scan that finds the day's commas and
+//!   line ends sixteen bytes at a time;
 //! - `quiz`: the offline tutor (`brisk quiz chNN`);
 //! - `sys`: the C functions above, declared by hand.
 //!
@@ -34,6 +37,7 @@ pub mod memory;
 pub mod meter;
 pub mod quiz;
 pub mod replay;
+pub mod simd;
 pub mod store;
 pub mod sys;
 pub mod ticks;

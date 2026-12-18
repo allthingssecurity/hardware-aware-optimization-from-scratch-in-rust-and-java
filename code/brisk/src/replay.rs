@@ -242,6 +242,10 @@ pub enum Kind {
     /// instead of searches and replayed with a select for the book
     /// (`branch.rs`).
     Lookup,
+    /// Chapter 5's: every comma and line end of the day found first,
+    /// sixteen bytes at a time with NEON (`simd.rs`), then each line's
+    /// fields parsed as chapter 4's are, and the same pass.
+    Scan,
 }
 
 impl Kind {
@@ -253,6 +257,7 @@ impl Kind {
             Kind::Aos => "aos replay",
             Kind::Soa => "soa replay",
             Kind::Lookup => "lookup replay",
+            Kind::Scan => "scan replay",
         }
     }
 
@@ -273,13 +278,17 @@ impl Kind {
                 use crate::branch;
                 Ok(branch::replay(&branch::load(day)?).summary())
             }
+            Kind::Scan => {
+                use crate::{branch, simd};
+                Ok(branch::replay(&simd::load(day)?).summary())
+            }
         }
     }
 }
 
 /// `brisk replay [--bench | --background] [--in-place | --store aos|soa |
-/// --lookup] FILE`: replay a text tick file and print what it found, then the time
-/// and the meter's counts.
+/// --lookup | --scan] FILE`: replay a text tick file and print what it
+/// found, then the time and the meter's counts.
 ///
 /// The file is read into memory first, outside the timer, so the time is
 /// the replay's work and not the disk's. One timed run by default;
@@ -288,13 +297,15 @@ impl Kind {
 /// ones, to show what a run there looks like. `--in-place` (chapter 2)
 /// uses `replay_in_place`; `--store` (chapter 3) parses the day into one
 /// of the stores of `store.rs` and replays from it; `--lookup` (chapter 4)
-/// parses into the struct of arrays with `branch.rs`'s lookups. With
+/// parses into the struct of arrays with `branch.rs`'s lookups; `--scan`
+/// (chapter 5) finds every comma and line end first with `simd.rs`. With
 /// `--bench`, each is timed after the naive replay, in the same process;
-/// `--lookup` after chapter 3's `--store soa` as well.
+/// `--lookup` after chapter 3's `--store soa` as well, and `--scan` after
+/// chapter 4's `--lookup`.
 pub fn main(args: &[String]) -> Result<(), String> {
     let usage = "usage: brisk replay [--bench | --background] \
-                 [--in-place | --store aos|soa | --lookup] FILE (a text \
-                 file from brisk gen --text)";
+                 [--in-place | --store aos|soa | --lookup | --scan] FILE \
+                 (a text file from brisk gen --text)";
     let (mut mode, mut kind, mut path) = ("once", Kind::Naive, None);
     let mut it = args.iter();
     while let Some(a) = it.next() {
@@ -309,6 +320,7 @@ pub fn main(args: &[String]) -> Result<(), String> {
                 }
             }
             "--lookup" if kind == Kind::Naive => kind = Kind::Lookup,
+            "--scan" if kind == Kind::Naive => kind = Kind::Scan,
             p if !p.starts_with("--") && path.is_none() => path = Some(p),
             _ => return Err(usage.into()),
         }
@@ -349,8 +361,9 @@ pub fn main(args: &[String]) -> Result<(), String> {
 /// `brisk replay --bench FILE`: one replay to check the answer, then the
 /// bench (a warm-up and 7 timed runs) on the same bytes. With another
 /// `kind`, that replay is checked against the same answer and timed after
-/// the naive one; the lookup replay after chapter 3's soa replay too, so
-/// the step from one chapter to the next is measured in one process.
+/// the naive one; the lookup replay after chapter 3's soa replay too, and
+/// the scan replay after the lookup replay, so the step from one chapter
+/// to the next is measured in one process.
 fn bench(path: &str, bytes: &[u8], kind: Kind) -> Result<(), String> {
     let summary = replay_text(bytes).map_err(|e| format!("{path}: {e}"))?;
     print_counts(&summary);
@@ -361,6 +374,7 @@ fn bench(path: &str, bytes: &[u8], kind: Kind) -> Result<(), String> {
             Kind::InPlace => "in place",
             Kind::Aos => "aos store",
             Kind::Lookup => "lookup",
+            Kind::Scan => "scan",
             _ => "soa store",
         };
         println!("digest {label} {:016x}", fast.digest());
@@ -377,6 +391,12 @@ fn bench(path: &str, bytes: &[u8], kind: Kind) -> Result<(), String> {
     if kind == Kind::Lookup {
         let report = bench.run_unflagged("soa replay", ticks, || {
             Kind::Soa.run(black_box(bytes)).map(|s| s.ticks)
+        });
+        print_report(&report, ticks);
+    }
+    if kind == Kind::Scan {
+        let report = bench.run_unflagged("lookup replay", ticks, || {
+            Kind::Lookup.run(black_box(bytes)).map(|s| s.ticks)
         });
         print_report(&report, ticks);
     }
@@ -500,6 +520,11 @@ mod tests {
         let v: Vec<String> = words(&["--lookup", "--store", "soa", "d"]);
         assert!(main(&v).unwrap_err().starts_with("usage"));
         let v: Vec<String> = words(&["--lookup", "no-such-file.txt"]);
+        assert!(main(&v).unwrap_err().starts_with("no-such-file.txt: "));
+        // chapter 5: --scan too
+        let v: Vec<String> = words(&["--scan", "--lookup", "d"]);
+        assert!(main(&v).unwrap_err().starts_with("usage"));
+        let v: Vec<String> = words(&["--scan", "no-such-file.txt"]);
         assert!(main(&v).unwrap_err().starts_with("no-such-file.txt: "));
     }
 

@@ -99,6 +99,13 @@ pub fn parse_tick(line: &str) -> Result<Tick, String> {
     if fields.next().is_some() {
         return Err("more than 6 fields".into());
     }
+    parse_fields(&f)
+}
+
+/// The six fields of a line, already cut at its commas, as a Tick
+/// (chapter 5 split this out of `parse_tick`, so the scan of `simd.rs`
+/// can hand it fields it cut itself).
+pub fn parse_fields(f: &[&str; 6]) -> Result<Tick, String> {
     let num = |s: &str, what: &str| {
         s.parse::<u64>()
             .map_err(|_| format!("{what} {s:?} is not a number"))

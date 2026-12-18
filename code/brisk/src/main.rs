@@ -16,7 +16,7 @@ const COMMANDS: &[(&str, &str, Run)] = &[
     ),
     (
         "replay",
-        "replay a text tick file and time it (--bench: 7 runs; --in-place; --store aos|soa; --lookup)",
+        "replay a text tick file and time it (--bench: 7 runs; --in-place; --store aos|soa; --lookup; --scan)",
         brisk::replay::main,
     ),
     (
