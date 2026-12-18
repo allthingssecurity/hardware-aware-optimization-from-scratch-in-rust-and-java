@@ -28,8 +28,14 @@
 //!   one consumer thread, its counters published with release and read
 //!   with acquire;
 //! - `pipe` (chapter 7): the replay with its threads joined by rings;
+//! - `seq` (chapter 8): sequences, each written by one stage and read by
+//!   the others, and the wait strategies (spin, yield, park);
+//! - `owner` (chapter 8): the ledger shared by several threads (a `Mutex`
+//!   or compare-and-swap) against one owner, and the replay with one
+//!   owner for the book;
 //! - `quiz`: the offline tutor (`brisk quiz chNN`);
-//! - `sys`: the C functions above, declared by hand.
+//! - `sys`: the C functions above, declared by hand (and, from chapter 8,
+//!   `getrusage` for the CPU time behind "cores busy").
 //!
 //! Each chapter adds its own modules here. It is learning code: measured,
 //! tested, and not hardened for production.
@@ -41,10 +47,12 @@ pub mod bench;
 pub mod branch;
 pub mod memory;
 pub mod meter;
+pub mod owner;
 pub mod pipe;
 pub mod quiz;
 pub mod replay;
 pub mod ring;
+pub mod seq;
 pub mod share;
 pub mod simd;
 pub mod store;

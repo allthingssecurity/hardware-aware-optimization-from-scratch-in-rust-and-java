@@ -1,0 +1,109 @@
+# command: the Linux check of chapter 08: sh code/tools/brisk-check.sh, sh code/ch08-the-single-writer/run.sh, the chapter's commands (in a Lima VM on the M4 Pro Mac: no counters)
+# machine: aarch64, 4 cores, 3 GiB, page 4096 B, line 64 B, Ubuntu 26.04 LTS, Linux 7.0.0-28-generic (aarch64)
+# rust: rustc 1.100.1 (20ddd0171 2026-11-25)
+# build: cargo build --release -j 2, profile release (opt-level 3, codegen-units 1)
+# java: Temurin-25.0.5.1+2
+# seed: BRISK_SEED=fennick
+# date: 2026-12-18
+# runs: 7 after a warm-up (the median, and the fastest and slowest; BRISK_RUNS)
+# timing: measured on one machine with other programs running; a reader's numbers will differ, the shape should not
+# tag: ch08, refreshed with main's scripts, results and text (code/tools/retag.sh), and the Linux fixes
+# perf_event_paranoid: 2; event sources: breakpoint kprobe software tracepoint uprobe 
+
+brisk-check: brisk 0.8.0: builds clean, std only, 87 tests pass (rustc 1.100.1), 19 Java files compile (Temurin-25.0.5.1+2)
+by-hand: byhand: same as the tag's (48 lines)
+quiz: quiz key exit 0, 9 questions
+run.sh: ch08: all runs match the book (results/raw/ch08-*.txt), with the one check below skipped
+run.sh VM-SKIP: one owner (yield) against the rings
+run.sh DIFFERS: ch08-replay.txt: one owner (yield) against the rings: 19.8 / 16.1, want 0.8 to 1.15. Yield and park were 1.25 to 1.3 times slower than the rings and than spin in all three runs (spin 15.6 to 15.9, rings 15.3 to 16.1); the text says yield is as fast as spin on the P cores. Not separated from the VM: the x86 Linux VM of chapter 10 had row 8 (yield) level with row 7.
+brisk BUG (Linux): ch08_wait flags every run [flagged: 7 runs off the P cores] where there are no P-core counts: examples/ch08_wait.rs line 93 compares x.p_share() < Some(0.99), and None < Some(_) is true.
+run.sh warning: results/raw/ch08-wait.txt has runs flagged off the P cores; rerun when the Mac is quieter
+
+# the lines of results/raw/ch08-*.txt that came out different on this machine (headers aside);
+# the book's own lines are in the files themselves
+== ch08-asm.txt
+    ldar	x0, [x0]
+    b.cs	b5f0 <ch08_wait::spin_until+0x20>  // b.hs, b.nlast
+    ldar	x0, [x8]
+    b.cc	b5e0 <ch08_wait::spin_until+0x10>  // b.lo, b.ul, b.last
+== ch08-java-owner.txt
+one writer: 2.81 ns/op (min 2.78, max 2.90, 7 runs), 0.006 bytes allocated/op
+4 threads, synchronized, in turn: 7.02 ns/op (min 6.69, max 12.2, 7 runs), 0.022 bytes allocated/op
+  3.35 cores busy
+4 threads, ReentrantLock, in turn: 8.43 ns/op (min 8.13, max 21.4, 7 runs), 0.022 bytes allocated/op
+  3.59 cores busy
+4 threads, compareAndSet, in turn: 7.73 ns/op (min 7.26, max 8.92, 7 runs), 0.029 bytes allocated/op
+  3.45 cores busy
+digest 216a9eb3641b3f37 (4 threads, synchronized, free): DIFFERENT answer; 12923 crossed
+4 threads, synchronized, free: 24.7 ns/op (min 23.1, max 30.9, 7 runs), 0.022 bytes allocated/op
+digest 8c663f0ba246100c (4 threads, ReentrantLock, free): DIFFERENT answer; 6446 crossed
+4 threads, ReentrantLock, free: 16.6 ns/op (min 14.2, max 18.1, 7 runs), 0.022 bytes allocated/op
+  1.55 cores busy
+digest 3864cee4f6770e89 (4 threads, compareAndSet, free): DIFFERENT answer; 18141 crossed
+4 threads, compareAndSet, free: 116 ns/op (min 55.3, max 136, 7 runs), 0.029 bytes allocated/op
+  3.83 cores busy
+== ch08-java-replay.txt
+naive replay: 191 ns/op (min 190, max 197, 7 runs), 1137 bytes allocated/op
+  0.99 cores busy
+4 threads, counters padded: 39.5 ns/op (min 32.3, max 41.3, 7 runs), 0.028 bytes allocated/op
+  2.05 cores busy
+rings, mine 0.75: 37.5 ns/op (min 36.3, max 39.8, 7 runs), 17.8 bytes allocated/op
+  3.77 cores busy
+one owner, loop: 26.2 ns/op (min 25.7, max 26.6, 7 runs), 17.8 bytes allocated/op
+  3.72 cores busy
+one owner, spin: 25.6 ns/op (min 25.4, max 26.0, 7 runs), 17.8 bytes allocated/op
+  3.75 cores busy
+one owner, yield: 28.1 ns/op (min 26.0, max 59.7, 7 runs), 17.8 bytes allocated/op
+  3.77 cores busy
+one owner, park: 28.1 ns/op (min 27.5, max 28.8, 7 runs), 17.8 bytes allocated/op
+  3.77 cores busy
+== ch08-java-wait.txt
+spin, back to back: 126 ns a round trip (min 124, max 128, 7 runs), 1.98 cores busy
+yield, back to back: 380 ns a round trip (min 371, max 428, 7 runs), 2.02 cores busy
+park, back to back: 23071 ns a round trip (min 22387, max 24601, 7 runs), 0.54 cores busy
+spin, one every 50 µs: 241 ns a round trip (min 234, max 262, 7 runs), 1.04 cores busy
+yield, one every 50 µs: 641 ns a round trip (min 622, max 694, 7 runs), 1.05 cores busy
+park, one every 50 µs: 26249 ns a round trip (min 25339, max 29322, 7 runs), 0.12 cores busy
+== ch08-owner.txt
+one writer: 1.55 ns/op (min 1.36, max 4.39, 7 runs)
+  1.00 cores busy
+4 threads, Mutex, in turn: 14.3 ns/op (min 6.32, max 34.0, 7 runs)
+  3.71 cores busy
+4 threads, compare-and-swap, in turn: 8.51 ns/op (min 7.32, max 13.7, 7 runs)
+  3.84 cores busy; compare-and-swaps retried: 0 in the check run
+digest 2e2fb1a6443996a8 (4 threads, Mutex, free): DIFFERENT answer; 9269 crossed (naive 1480)
+4 threads, Mutex, free: 35.7 ns/op (min 33.3, max 38.6, 7 runs)
+  3.12 cores busy
+digest f4f21a6e628ee90e (4 threads, compare-and-swap, free): DIFFERENT answer; 23610 crossed (naive 1480)
+4 threads, compare-and-swap, free: 102 ns/op (min 55.4, max 113, 7 runs)
+  3.95 cores busy; compare-and-swaps retried: 4428 in the check run
+== ch08-replay.txt
+naive replay: 177 ns/op (min 170, max 180, 7 runs)
+  1.00 cores busy; runs in order, ns per tick: 180 178 170 177 177 177 177
+rings, mine 0.75: 15.3 ns/op (min 15.2, max 15.6, 7 runs)
+  3.71 cores busy; runs in order, ns per tick: 15.6 15.4 15.5 15.3 15.2 15.3 15.3
+4 lanes, one ledger, Mutex: 16.7 ns/op (min 16.0, max 80.0, 7 runs)
+  3.35 cores busy; runs in order, ns per tick: 41.7 80.0 40.0 16.7 16.0 16.2 16.4
+4 lanes, one ledger, compare-and-swap: 16.7 ns/op (min 16.5, max 17.1, 7 runs)
+  3.90 cores busy; runs in order, ns per tick: 16.7 16.5 16.9 16.7 16.8 16.7 17.1
+one owner, chapter 7's loop: 16.3 ns/op (min 15.9, max 142, 7 runs)
+  3.88 cores busy; runs in order, ns per tick: 16.4 16.3 16.1 15.9 142 16.4 15.9
+one owner, spin: 15.9 ns/op (min 15.8, max 16.3, 7 runs)
+  3.88 cores busy; runs in order, ns per tick: 16.2 15.9 15.9 15.8 15.9 16.0 16.3
+one owner, yield: 20.3 ns/op (min 19.9, max 21.3, 7 runs)
+  3.88 cores busy; runs in order, ns per tick: 20.1 21.3 20.4 20.7 20.3 20.0 19.9
+one owner, park: 19.5 ns/op (min 18.7, max 20.4, 7 runs)
+  3.67 cores busy; runs in order, ns per tick: 19.9 19.5 19.5 19.2 18.7 20.4 20.0
+== ch08-table.txt
+| 8 | one owner for the book, the statistics kept by each lane; waits spin, then yield | 20.3 | 8.7 | 28.1 | 6.8 |
+== ch08-test.txt
+test result: ok. 84 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.20s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+== ch08-wait.txt
+spin, back to back: 107 ns a round trip (min 105, max 113, 7 runs), 2.00 cores busy [flagged: 7 runs off the P cores]
+yield, back to back: 108 ns a round trip (min 106, max 112, 7 runs), 2.00 cores busy [flagged: 7 runs off the P cores]
+park, back to back: 19976 ns a round trip (min 19727, max 22066, 7 runs), 0.50 cores busy [flagged: 7 runs off the P cores]
+spin, one every 50 µs: 173 ns a round trip (min 165, max 218, 7 runs), 1.02 cores busy [flagged: 7 runs off the P cores]
+yield, one every 50 µs: 387 ns a round trip (min 365, max 444, 7 runs), 1.03 cores busy [flagged: 7 runs off the P cores]
+park, one every 50 µs: 23906 ns a round trip (min 22001, max 26368, 7 runs), 0.10 cores busy [flagged: 7 runs off the P cores]

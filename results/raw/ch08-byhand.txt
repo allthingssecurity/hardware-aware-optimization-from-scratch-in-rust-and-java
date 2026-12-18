@@ -1,0 +1,55 @@
+# command: cargo run -q --release --example ch08_byhand -- --answers (in code/)
+# machine: Apple M4 Pro, 12 cores (8 P + 4 E), 48 GiB, page 16384 B, line 128 B, macOS 27.2.1 (arm64), model Mac16,8
+# rust: rustc 1.100.1 (20ddd0171 2026-11-25)
+# build: cargo build --release -j 2, profile release (opt-level 3, codegen-units 1)
+# java: Temurin-25.0.5.1+2
+# seed: BRISK_SEED=fennick
+# date: 2026-12-18
+§8.1 the gate: the slowest of the readers, min(6, 4) = 4
+§8.1 8 slots: the parser may write up to message 4 + 8 - 1 = 11
+§8.2 2^32 = 4294967296; × 1000 = 4294967296000; + 1002 = 4294967297002
+§8.2 bid 1000, ask 1002: 1000 × 2^32 + 1002 = 4294967297002
+§8.2 a new bid of 1001: 1001 × 2^32 + 1002 = 4299262264298
+§8.3 Mutex in turn / one writer = 7.29 / 1.79 = 4.1×
+§8.3 compare-and-swap in turn / one writer = 4.92 / 1.79 = 2.7×
+§8.3 Mutex free / one writer = 20.6 / 1.79 = 11.5×
+§8.3 compare-and-swap free / one writer = 53.7 / 1.79 = 30.0×
+§8.3 cycles a tick: Mutex in turn 103 / 5.17 = 19.9×
+§8.3 cycles a tick: compare-and-swap free 838 / 5.17 = 162.1×
+§8.3 cores busy: one writer 1.01, in turn 3.87 and 3.83
+§8.3 crossed with no turn: 4982 / 1480 = 3.4×, 22463 / 1480 = 15.2×
+§8.4 the trades kept by their lane: 19,814 / 100,000 = 19.8 %
+§8.4 one owner (chapter 7's loop) / rings = 13.4 / 13 = 1.03×
+§8.4 4 lanes, compare-and-swap / one owner (chapter 7's loop) = 13.4 / 13.4 = 1.00×
+§8.4 4 lanes, Mutex / rings = 13.9 / 13 = 1.07×
+§8.4 the book's share of a tick on one core: 1.4 / 48.6 = 2.9 %
+§8.4 core time a tick, the four cores together: 13.4 ns × 3.91 cores = 52 ns
+§8.5 park / spin, back to back = 3353 / 101 = 33.2×
+§8.5 one message every 50 µs = 1,000,000 / 50 = 20,000 a second
+§8.5 one every 50 µs: park / spin = 3236 / 73.7 = 43.9×
+§8.5 one every 50 µs: cores busy, spin / park = 1.04 / 0.09 = 11.6×
+§8.5 the replay's cores busy: spin 3.92, yield 3.91, park 3.82
+§8.5 the replay: park / yield = 13.6 / 13.3 = 1.02×
+§8.6 naive replay, E / P cores = 1028 / 179 = 5.7×
+§8.6 E cores, run 1: fastest yield (86.2), slowest spin (137), 1.59× apart
+§8.6 E cores, run 2: fastest park (87.6), slowest yield (103), 1.18× apart
+§8.6 E cores, one every 50 µs: spin / park = 34833 / 32881 = 1.06×
+§8.6 E cores, one every 50 µs: cores busy 0.89 / 0.02 = 44.5×
+§8.7 Java park / spin, back to back = 5686 / 102 = 55.7×
+§8.7 Java yield / spin, back to back = 185 / 102 = 1.81×
+§8.7 Java synchronized in turn / one writer = 6.88 / 2.78 = 2.5×
+§8.7 Java compareAndSet free / one writer = 110 / 2.78 = 39.6×
+§8.7 Java rings / one owner = 32 / 26.1 = 1.23×
+§8.7 Java one owner / row 6's split = 26.1 / 21.9 = 1.19×
+§8.8 Rust × naive = 179 / 13.3 = 13.5
+§8.8 Java × naive = 210 / 26.1 = 8.0
+-- answers --
+8.G1 one writer 1.79 ns a tick; Mutex in turn 7.29, 4.1× slower; free 20.6, 11.5× slower and a different answer
+8.G2 one owner (chapter 7's loop) 13.4 against the rings' 13: 1.03×, no faster; with yield 13.3: 1.02×
+8.G2 sharing in turn: compare-and-swap 13.4 / one owner 13.4 = 1.00×; Mutex 13.9 / rings 13 = 1.07×
+8.G3 park 3353 ns against spin 101, back to back: 33.2×; spin, one every 50 µs: 1.04 cores busy
+8.Y1 the gate: min(12, 9, 11) = 9; 4 slots: up to message 9 + 4 - 1 = 12
+8.Y1 the second reader, gated by the first's 12: up to message 11
+ch08-1 min(6, 4) = 4; 4 + 8 - 1 = 11
+ch08-5 838 / 5.17 = 162
+ch08-6 1.04 - 0.09 = 0.95 cores

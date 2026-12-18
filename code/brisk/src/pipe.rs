@@ -33,7 +33,7 @@ pub enum Item {
 }
 
 impl Item {
-    fn of(t: &Tick) -> Item {
+    pub(crate) fn of(t: &Tick) -> Item {
         Item::Tick {
             sym: t.sym as u8,
             side: t.side,
@@ -55,7 +55,7 @@ pub const MINE: f64 = 0.75;
 
 /// The error of a bad day, with its line number in the whole day: the
 /// one-thread load finds it (a slice knows only its own lines).
-fn bad_day(day: &[u8]) -> String {
+pub(crate) fn bad_day(day: &[u8]) -> String {
     simd::load(day)
         .err()
         .unwrap_or_else(|| "a slice failed".into())
@@ -75,7 +75,7 @@ fn produce(piece: &[u8], seps: &mut Vec<u32>, p: &mut Producer<Item>) -> bool {
 
 /// Pop items until the end of one slice, applying each tick. False on
 /// Bad, or if the producer went before the slice ended.
-fn consume(c: &mut Consumer<Item>, ledger: &mut Ledger) -> bool {
+pub(crate) fn consume(c: &mut Consumer<Item>, ledger: &mut Ledger) -> bool {
     loop {
         match c.pop() {
             Some(Item::Tick {

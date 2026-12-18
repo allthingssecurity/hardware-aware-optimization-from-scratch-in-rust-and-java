@@ -16,6 +16,9 @@
 //!   their own counter once every `batch` messages ("batched").
 //! - The two counters sit `gap` bytes apart (8: side by side; 128: each
 //!   on a 128-byte block of its own), so the chapter can measure both.
+//! - Chapter 8: `wait_with` gives an end a wait strategy (`seq::Wait`)
+//!   and the other end's thread, to wake when it publishes. Without it an
+//!   end waits as in chapter 7, reading the counter again at once.
 //!
 //! The counters use release and acquire: a `Release` store of `tail` makes
 //! the slots written before it visible to the thread whose `Acquire` load
@@ -25,12 +28,14 @@
 //! it is dropped needs no clean-up. Learning code: measured and tested,
 //! not hardened; a production ring does more (the text says what).
 
+use crate::seq::Wait;
 use crate::share::Padded;
 use std::cell::UnsafeCell;
 use std::mem::MaybeUninit;
 use std::sync::atomic::AtomicBool;
 use std::sync::atomic::AtomicUsize;
 use std::sync::atomic::Ordering::{Acquire, Release};
+use std::thread::Thread;
 
 /// The counters' block: 32 × 8 = 256 bytes, on a 128-byte boundary.
 const COUNTERS: usize = 32;
@@ -105,6 +110,7 @@ impl<T: Copy + Send> Ring<T> {
             head: 0,
             batch,
             looks: 0,
+            wait: None,
         };
         let c = Consumer {
             ring,
@@ -113,6 +119,7 @@ impl<T: Copy + Send> Ring<T> {
             tail: 0,
             batch,
             looks: 0,
+            wait: None,
         };
         (p, c)
     }
@@ -149,9 +156,17 @@ pub struct Producer<'r, T> {
     batch: usize,
     /// How many times this end read the other end's counter.
     looks: u64,
+    /// Chapter 8: how to wait, and the consumer's thread, to wake.
+    wait: Option<(Wait, Thread)>,
 }
 
 impl<T: Copy + Send> Producer<'_, T> {
+    /// Wait for room with `wait`, and wake `consumer` (the consumer's
+    /// thread) after every publish, in case it parked.
+    pub fn wait_with(&mut self, wait: Wait, consumer: Thread) {
+        self.wait = Some((wait, consumer));
+    }
+
     /// Step 1: read the consumer's head before every message, and publish
     /// the tail after every message. Err(x) if the consumer has gone.
     pub fn push_naive(&mut self, x: T) -> Result<(), T> {
@@ -197,6 +212,9 @@ impl<T: Copy + Send> Producer<'_, T> {
     pub fn publish(&mut self) {
         self.ring.tail().store(self.tail, Release);
         self.published = self.tail;
+        if let Some((w, consumer)) = &self.wait {
+            w.wake(consumer);
+        }
     }
 
     #[inline]
@@ -219,6 +237,7 @@ impl<T: Copy + Send> Producer<'_, T> {
     #[cold]
     fn wait_for_room(&mut self) -> bool {
         let cap = self.ring.capacity();
+        let mut reads = 0;
         loop {
             self.looks += 1;
             self.head = self.ring.head().load(Acquire);
@@ -227,6 +246,9 @@ impl<T: Copy + Send> Producer<'_, T> {
             }
             if self.ring.closed.load(Acquire) {
                 return false;
+            }
+            if let Some((w, _)) = &self.wait {
+                w.pause(&mut reads);
             }
         }
     }
@@ -237,6 +259,9 @@ impl<T> Drop for Producer<'_, T> {
     fn drop(&mut self) {
         self.ring.tail().store(self.tail, Release);
         self.ring.closed.store(true, Release);
+        if let Some((w, consumer)) = &self.wait {
+            w.wake(consumer);
+        }
     }
 }
 
@@ -252,9 +277,17 @@ pub struct Consumer<'r, T> {
     batch: usize,
     /// How many times this end read the other end's counter.
     looks: u64,
+    /// Chapter 8: how to wait, and the producer's thread, to wake.
+    wait: Option<(Wait, Thread)>,
 }
 
 impl<T: Copy + Send> Consumer<'_, T> {
+    /// Wait for messages with `wait`, and wake `producer` (the producer's
+    /// thread) after every publish, in case it parked.
+    pub fn wait_with(&mut self, wait: Wait, producer: Thread) {
+        self.wait = Some((wait, producer));
+    }
+
     /// Step 1: read the producer's tail before every message, and publish
     /// the head after every message. None once the producer has gone and
     /// every message is read.
@@ -304,6 +337,9 @@ impl<T: Copy + Send> Consumer<'_, T> {
     pub fn publish(&mut self) {
         self.ring.head().store(self.head, Release);
         self.published = self.head;
+        if let Some((w, producer)) = &self.wait {
+            w.wake(producer);
+        }
     }
 
     #[inline]
@@ -324,6 +360,7 @@ impl<T: Copy + Send> Consumer<'_, T> {
     /// producer has gone and left nothing more.
     #[cold]
     fn wait_for_messages(&mut self) -> bool {
+        let mut reads = 0;
         loop {
             self.looks += 1;
             self.tail = self.ring.tail().load(Acquire);
@@ -335,6 +372,9 @@ impl<T: Copy + Send> Consumer<'_, T> {
                 self.tail = self.ring.tail().load(Acquire);
                 return self.tail != self.head;
             }
+            if let Some((w, _)) = &self.wait {
+                w.pause(&mut reads);
+            }
         }
     }
 }
@@ -343,6 +383,9 @@ impl<T> Drop for Consumer<'_, T> {
     /// The consumer has gone: a producer waiting for room stops waiting.
     fn drop(&mut self) {
         self.ring.closed.store(true, Release);
+        if let Some((w, producer)) = &self.wait {
+            w.wake(producer);
+        }
     }
 }
 
@@ -392,6 +435,34 @@ mod tests {
             (8, 16, 3, false),
         ] {
             assert_eq!(sum_through(n, cap, gap, batch, naive), n * (n - 1) / 2);
+        }
+    }
+
+    /// Chapter 8: every wait strategy, on a small ring so both ends wait
+    /// often, and an end that parks is always woken.
+    #[test]
+    fn every_wait_strategy_delivers_every_message() {
+        let n = 50_000u64;
+        for w in Wait::ALL {
+            for (cap, batch) in [(4, 1), (64, 16)] {
+                let mut ring = Ring::new(cap, 128);
+                let (mut p, mut c) = ring.split(batch);
+                let sum = std::thread::scope(|s| {
+                    p.wait_with(w, std::thread::current());
+                    let h = s.spawn(move || {
+                        for i in 0..n {
+                            p.push(i).unwrap();
+                        }
+                    });
+                    c.wait_with(w, h.thread().clone());
+                    let mut sum = 0;
+                    while let Some(x) = c.pop() {
+                        sum += x;
+                    }
+                    sum
+                });
+                assert_eq!(sum, n * (n - 1) / 2, "{w:?} {cap} {batch}");
+            }
         }
     }
 

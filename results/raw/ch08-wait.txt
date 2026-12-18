@@ -1,0 +1,16 @@
+# command: cargo run -q --release --example ch08_wait (in code/)
+# machine: Apple M4 Pro, 12 cores (8 P + 4 E), 48 GiB, page 16384 B, line 128 B, macOS 27.2.1 (arm64), model Mac16,8
+# rust: rustc 1.100.1 (20ddd0171 2026-11-25)
+# build: cargo build --release -j 2, profile release (opt-level 3, codegen-units 1)
+# java: Temurin-25.0.5.1+2
+# seed: BRISK_SEED=fennick
+# date: 2026-12-18
+# runs: 7 after a warm-up (the median, and the fastest and slowest; BRISK_RUNS)
+# timing: measured on one machine with other programs running; a reader's numbers will differ, the shape should not
+round trips a run: 200000 back to back (20000 for park), 2000 with one message every 50 µs
+spin, back to back: 101 ns a round trip (min 99.0, max 167, 7 runs), 2.00 cores busy, P-core share 100.0 %
+yield, back to back: 100 ns a round trip (min 97.8, max 101, 7 runs), 2.00 cores busy, P-core share 100.0 %
+park, back to back: 3353 ns a round trip (min 3185, max 3482, 7 runs), 1.05 cores busy, P-core share 100.0 %
+spin, one every 50 µs: 73.7 ns a round trip (min 70.8, max 83.4, 7 runs), 1.04 cores busy, P-core share 100.0 %
+yield, one every 50 µs: 829 ns a round trip (min 611, max 1159, 7 runs), 1.04 cores busy, P-core share 100.0 % [flagged: 1 runs off the P cores]
+park, one every 50 µs: 3236 ns a round trip (min 3177, max 3636, 7 runs), 0.09 cores busy, P-core share 100.0 %

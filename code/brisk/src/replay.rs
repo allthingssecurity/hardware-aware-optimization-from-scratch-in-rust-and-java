@@ -254,6 +254,11 @@ pub enum Kind {
     /// helpers, each helper joined to this thread by a ring; this thread
     /// parses its own smaller slices and keeps the book (`pipe.rs`).
     Rings,
+    /// Chapter 8's: chapter 7's deal, with one owner for the book: each
+    /// helper keeps the statistics of its own trades and sends only
+    /// quotes; both ends of each ring wait with the strategy given
+    /// (`owner.rs`).
+    Owner(Option<crate::seq::Wait>),
 }
 
 impl Kind {
@@ -268,6 +273,7 @@ impl Kind {
             Kind::Scan => "scan replay",
             Kind::Split(_) => "split replay",
             Kind::Rings => "ring replay",
+            Kind::Owner(_) => "owner replay",
         }
     }
 
@@ -300,6 +306,10 @@ impl Kind {
                 use crate::pipe::{MINE, replay_rings};
                 Ok(replay_rings(day, 3, MINE)?.summary())
             }
+            Kind::Owner(wait) => {
+                use crate::owner::{MINE, replay_owner};
+                Ok(replay_owner(day, 3, MINE, wait)?.summary())
+            }
         }
     }
 }
@@ -324,12 +334,17 @@ impl Kind {
 /// 5's `--scan`, with the workers' counters in each of the three layouts
 /// of `share.rs`. `--rings` (chapter 7) deals the day in slices to this
 /// thread and three helpers joined to it by rings (`pipe.rs`); with
-/// `--bench` it is timed after chapter 6's `--threads 4`.
+/// `--bench` it is timed after chapter 6's `--threads 4`. `--owner
+/// [spin|yield|park]` (chapter 8) is chapter 7's deal with one owner for
+/// the book and the statistics split (`owner.rs`), its rings waiting with
+/// the strategy named (none: chapter 7's loop); with `--bench`, every
+/// strategy is timed after chapter 7's `--rings` and the replays that
+/// share the ledger, each with the cores it kept busy.
 pub fn main(args: &[String]) -> Result<(), String> {
     let usage = "usage: brisk replay [--bench | --background] \
                  [--in-place | --store aos|soa | --lookup | --scan | \
-                 --threads N | --rings] FILE (a text file from brisk gen \
-                 --text)";
+                 --threads N | --rings | --owner [spin|yield|park]] FILE \
+                 (a text file from brisk gen --text)";
     let (mut mode, mut kind, mut path) = ("once", Kind::Naive, None);
     let mut it = args.iter();
     while let Some(a) = it.next() {
@@ -346,6 +361,12 @@ pub fn main(args: &[String]) -> Result<(), String> {
             "--lookup" if kind == Kind::Naive => kind = Kind::Lookup,
             "--scan" if kind == Kind::Naive => kind = Kind::Scan,
             "--rings" if kind == Kind::Naive => kind = Kind::Rings,
+            "--owner" if kind == Kind::Naive => kind = Kind::Owner(None),
+            w if matches!(kind, Kind::Owner(None))
+                && crate::seq::Wait::parse(w).is_some() =>
+            {
+                kind = Kind::Owner(crate::seq::Wait::parse(w))
+            }
             "--threads" if kind == Kind::Naive => {
                 let max = crate::share::MAX_THREADS;
                 kind = match it.next().and_then(|n| n.parse().ok()) {
@@ -529,6 +550,92 @@ fn bench_rings(path: &str, bytes: &[u8]) -> Result<(), String> {
     Ok(())
 }
 
+/// `brisk replay --bench --owner FILE`: the naive replay, chapter 7's
+/// ring replay, the replay with the ledger shared by four lanes (behind a
+/// Mutex, then with compare-and-swap), then chapter 8's with one owner,
+/// its rings waiting as chapter 7's do and then with each strategy. All in
+/// one process, each checked against the naive replay's answer first;
+/// each line ends with the cores the run kept busy.
+fn bench_owner(path: &str, bytes: &[u8]) -> Result<(), String> {
+    use crate::owner::{MINE, Shared, replay_owner, replay_shared};
+    use crate::pipe::replay_rings;
+    use crate::seq::Wait;
+    let summary = replay_text(bytes).map_err(|e| format!("{path}: {e}"))?;
+    print_counts(&summary);
+    println!("digest {:016x}", summary.digest());
+    let check = |name: &str, l: Result<crate::store::Ledger, String>| {
+        let s = l.map_err(|e| format!("{path}: {e}"))?.summary();
+        println!("digest {name} {:016x}", s.digest());
+        if s == summary {
+            Ok(())
+        } else {
+            Err(format!("the {name}'s answer differs"))
+        }
+    };
+    let shared = [Shared::Mutex, Shared::Cas];
+    let waits = [None, Some(Wait::Spin), Some(Wait::Yield), Some(Wait::Park)];
+    let wait_name = |w: Option<Wait>| w.map_or("chapter 7's loop", Wait::name);
+    for how in shared {
+        check(
+            &format!("4 lanes, one ledger, {}", how.name()),
+            replay_shared(bytes, 4, how),
+        )?;
+    }
+    for w in waits {
+        let name = format!("one owner, {}", wait_name(w));
+        check(&name, replay_owner(bytes, 3, MINE, w))?;
+    }
+    let ticks = summary.ticks;
+    let bench = Bench::from_env();
+    let report = bench.run_unflagged("naive replay", ticks, || {
+        replay_text(black_box(bytes)).map(|s| s.ticks)
+    });
+    print_busy(&report, ticks);
+    let report = bench.run_unflagged("rings, mine 0.75", ticks, || {
+        replay_rings(black_box(bytes), 3, crate::pipe::MINE).map(|l| l.ticks)
+    });
+    print_busy(&report, ticks);
+    for how in shared {
+        let name = format!("4 lanes, one ledger, {}", how.name());
+        let report = bench.run_unflagged(&name, ticks, || {
+            replay_shared(black_box(bytes), 4, how).map(|l| l.ticks)
+        });
+        print_busy(&report, ticks);
+    }
+    for w in waits {
+        let name = format!("one owner, {}", wait_name(w));
+        let report = bench.run_unflagged(&name, ticks, || {
+            replay_owner(black_box(bytes), 3, MINE, w).map(|l| l.ticks)
+        });
+        print_busy(&report, ticks);
+    }
+    Ok(())
+}
+
+/// A report, and on the next line the cores it kept busy and its runs. A
+/// run with every cycle on the E cores (the whole program run as
+/// background work, `taskpolicy -b`) is marked "E cores", not flagged.
+fn print_busy(report: &crate::bench::Report, ticks: u64) {
+    let all_e = report
+        .runs
+        .iter()
+        .all(|r| r.p_share().is_some_and(|p| p < 0.01));
+    let line = report.to_string();
+    match line.split_once(" [flagged") {
+        Some((head, _)) if all_e => println!("{head} [E cores]"),
+        _ => println!("{line}"),
+    }
+    if let Some(c) = report.cores_busy() {
+        print!("  {:.2} cores busy;", c.median);
+    }
+    let runs: Vec<String> = report
+        .runs
+        .iter()
+        .map(|r| fmt_per_op(r.ns as f64 / ticks.max(1) as f64))
+        .collect();
+    println!(" runs in order, ns per tick: {}", runs.join(" "));
+}
+
 /// `brisk replay --bench FILE`: one replay to check the answer, then the
 /// bench (a warm-up and 7 timed runs) on the same bytes. With another
 /// `kind`, that replay is checked against the same answer and timed after
@@ -538,6 +645,9 @@ fn bench_rings(path: &str, bytes: &[u8]) -> Result<(), String> {
 fn bench(path: &str, bytes: &[u8], kind: Kind) -> Result<(), String> {
     if kind == Kind::Rings {
         return bench_rings(path, bytes);
+    }
+    if let Kind::Owner(_) = kind {
+        return bench_owner(path, bytes);
     }
     if let Kind::Split(n) = kind {
         return bench_split(path, bytes, n);

@@ -1,0 +1,34 @@
+# command: cargo run -q --release -- replay --bench --owner day.txt (in code/)
+# machine: Apple M4 Pro, 12 cores (8 P + 4 E), 48 GiB, page 16384 B, line 128 B, macOS 27.2.1 (arm64), model Mac16,8
+# rust: rustc 1.100.1 (20ddd0171 2026-11-25)
+# build: cargo build --release -j 2, profile release (opt-level 3, codegen-units 1)
+# java: Temurin-25.0.5.1+2
+# seed: BRISK_SEED=fennick
+# input: code/lab/out/ch08/day.txt (4290693 bytes, sha256 6cf314cd3719)
+# date: 2026-12-18
+# runs: 7 after a warm-up (the median, and the fastest and slowest; BRISK_RUNS)
+# timing: measured on one machine with other programs running; a reader's numbers will differ, the shape should not
+100,000 ticks: 80,186 quotes, 19,814 trades, 1,480 crossed
+digest a66bc139e9923bdb
+digest 4 lanes, one ledger, Mutex a66bc139e9923bdb
+digest 4 lanes, one ledger, compare-and-swap a66bc139e9923bdb
+digest one owner, chapter 7's loop a66bc139e9923bdb
+digest one owner, spin a66bc139e9923bdb
+digest one owner, yield a66bc139e9923bdb
+digest one owner, park a66bc139e9923bdb
+naive replay: 179 ns/op (min 175, max 182, 7 runs), 744 cycles/op, 4141 instructions/op, IPC 5.56
+  1.00 cores busy; runs in order, ns per tick: 182 181 179 181 175 175 175
+rings, mine 0.75: 13.0 ns/op (min 13.0, max 13.3, 7 runs), 200 cycles/op, 1181 instructions/op, IPC 5.90
+  3.93 cores busy; runs in order, ns per tick: 13.3 13.1 13.0 13.0 13.0 13.0 13.0
+4 lanes, one ledger, Mutex: 13.9 ns/op (min 13.8, max 14.0, 7 runs), 214 cycles/op, 1289 instructions/op, IPC 6.03
+  3.93 cores busy; runs in order, ns per tick: 14.0 13.9 14.0 14.0 13.8 13.8 13.9
+4 lanes, one ledger, compare-and-swap: 13.4 ns/op (min 13.2, max 13.6, 7 runs), 207 cycles/op, 1198 instructions/op, IPC 5.80
+  3.95 cores busy; runs in order, ns per tick: 13.5 13.4 13.6 13.3 13.3 13.6 13.2
+one owner, chapter 7's loop: 13.4 ns/op (min 13.2, max 13.5, 7 runs), 204 cycles/op, 1194 instructions/op, IPC 5.87
+  3.91 cores busy; runs in order, ns per tick: 13.4 13.5 13.3 13.3 13.4 13.5 13.2
+one owner, spin: 13.2 ns/op (min 13.2, max 13.3, 7 runs), 203 cycles/op, 1164 instructions/op, IPC 5.75
+  3.92 cores busy; runs in order, ns per tick: 13.2 13.2 13.3 13.2 13.3 13.3 13.2
+one owner, yield: 13.3 ns/op (min 13.3, max 13.4, 7 runs), 203 cycles/op, 1175 instructions/op, IPC 5.79
+  3.91 cores busy; runs in order, ns per tick: 13.3 13.4 13.3 13.3 13.3 13.3 13.3
+one owner, park: 13.6 ns/op (min 13.5, max 13.8, 7 runs), 203 cycles/op, 1168 instructions/op, IPC 5.75
+  3.82 cores busy; runs in order, ns per tick: 13.6 13.8 13.7 13.6 13.6 13.5 13.5

@@ -1,0 +1,17 @@
+# command: objdump -d -C --no-show-raw-insn target/release/examples/ch08_wait | sed -n '/ch08_wait::spin_until>:$/,/ret$/p' (in the book's folder)
+# machine: Apple M4 Pro, 12 cores (8 P + 4 E), 48 GiB, page 16384 B, line 128 B, macOS 27.2.1 (arm64), model Mac16,8
+# rust: rustc 1.100.1 (20ddd0171 2026-11-25)
+# build: cargo build --release -j 2, profile release (opt-level 3, codegen-units 1)
+# java: Temurin-25.0.5.1+2
+# seed: BRISK_SEED=fennick
+# date: 2026-12-18
+<ch08_wait::spin_until>:
+    mov	x8, x0
+    ldapr	x0, [x0]
+    cmp	x0, x1
+    b.hs	(address)
+    isb
+    ldapr	x0, [x8]
+    cmp	x0, x1
+    b.lo	(address)
+    ret

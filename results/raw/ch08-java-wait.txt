@@ -1,0 +1,17 @@
+# command: java java/Waits.java (in the book's folder)
+# machine: Apple M4 Pro, 12 cores (8 P + 4 E), 48 GiB, page 16384 B, line 128 B, macOS 27.2.1 (arm64), model Mac16,8
+# rust: rustc 1.100.1 (20ddd0171 2026-11-25)
+# build: cargo build --release -j 2, profile release (opt-level 3, codegen-units 1)
+# java: Temurin-25.0.5.1+2
+# seed: BRISK_SEED=fennick
+# date: 2026-12-18
+# runs: 7 after a warm-up (the median, and the fastest and slowest; BRISK_RUNS)
+# timing: measured on one machine with other programs running; a reader's numbers will differ, the shape should not
+OpenJDK 64-Bit Server VM 25.0.5.1, flags [--add-modules=ALL-DEFAULT]
+round trips a run: 200000 back to back (20000 for park), 2000 with one message every 50 µs
+spin, back to back: 102 ns a round trip (min 101, max 110, 7 runs), 2.00 cores busy
+yield, back to back: 185 ns a round trip (min 174, max 197, 7 runs), 2.00 cores busy
+park, back to back: 5686 ns a round trip (min 5222, max 5868, 7 runs), 1.07 cores busy
+spin, one every 50 µs: 113 ns a round trip (min 97.8, max 123, 7 runs), 1.05 cores busy
+yield, one every 50 µs: 622 ns a round trip (min 533, max 12495, 7 runs), 0.99 cores busy
+park, one every 50 µs: 6906 ns a round trip (min 6068, max 7387, 7 runs), 0.14 cores busy

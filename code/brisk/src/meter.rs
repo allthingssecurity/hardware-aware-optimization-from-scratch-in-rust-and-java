@@ -43,6 +43,9 @@ pub struct Reading {
     pub ns: u64,
     /// None when the machine gives no counters (see `availability`).
     pub counts: Option<Counts>,
+    /// CPU time of the whole process over the same span, every thread
+    /// together (chapter 8; `sys::cpu_time_ns`).
+    pub cpu_ns: Option<u64>,
 }
 
 impl Reading {
@@ -73,6 +76,13 @@ impl Reading {
         self.counts
             .and_then(|c| c.p_cycles.map(|p| p < c.cycles))
             .unwrap_or(false)
+    }
+
+    /// Cores busy: CPU time over wall time. 2.0 means that, on average,
+    /// two cores ran this process's threads for the whole span.
+    pub fn cores_busy(&self) -> Option<f64> {
+        let cpu = self.cpu_ns?;
+        (self.ns > 0).then(|| cpu as f64 / self.ns as f64)
     }
 
     /// GHz: cycles per nanosecond of wall time (an average over the run).
@@ -140,6 +150,7 @@ pub fn availability() -> Result<String, String> {
 /// A running measurement: `Meter::start()`, the work, then `stop()`.
 pub struct Meter {
     t0: Instant,
+    cpu0: Option<u64>,
     #[cfg(target_os = "macos")]
     c0: Option<(u64, u64, u64, u64)>,
     #[cfg(target_os = "linux")]
@@ -155,6 +166,7 @@ impl Meter {
             let c0 = crate::sys::mac::rusage_counts();
             Meter {
                 c0,
+                cpu0: crate::sys::cpu_time_ns(),
                 t0: Instant::now(),
             }
         }
@@ -172,12 +184,16 @@ impl Meter {
             }
             Meter {
                 perf,
+                cpu0: crate::sys::cpu_time_ns(),
                 t0: Instant::now(),
             }
         }
         #[cfg(not(any(target_os = "macos", target_os = "linux")))]
         {
-            Meter { t0: Instant::now() }
+            Meter {
+                cpu0: crate::sys::cpu_time_ns(),
+                t0: Instant::now(),
+            }
         }
     }
 
@@ -208,7 +224,11 @@ impl Meter {
         };
         #[cfg(not(any(target_os = "macos", target_os = "linux")))]
         let counts = None;
-        Reading { ns, counts }
+        let cpu_ns = match (self.cpu0, crate::sys::cpu_time_ns()) {
+            (Some(a), Some(b)) => Some(b.saturating_sub(a)),
+            _ => None,
+        };
+        Reading { ns, counts, cpu_ns }
     }
 }
 
@@ -346,14 +366,17 @@ mod tests {
                 cycles: 4000,
                 p_cycles: Some(3000),
             }),
+            cpu_ns: Some(2000),
         };
         assert_eq!(r.ipc(), Some(0.75));
         assert_eq!(r.p_share(), Some(0.75));
         assert!(r.off_p_cores());
         assert_eq!(r.ghz(), Some(4.0));
+        assert_eq!(r.cores_busy(), Some(2.0));
         let none = Reading {
             ns: 5,
             counts: None,
+            cpu_ns: None,
         };
         assert_eq!(none.ipc(), None);
         assert!(!none.off_p_cores());

@@ -1,0 +1,32 @@
+# command: java java/OneOwner.java code/day.txt (in the book's folder)
+# machine: Apple M4 Pro, 12 cores (8 P + 4 E), 48 GiB, page 16384 B, line 128 B, macOS 27.2.1 (arm64), model Mac16,8
+# rust: rustc 1.100.1 (20ddd0171 2026-11-25)
+# build: cargo build --release -j 2, profile release (opt-level 3, codegen-units 1)
+# java: Temurin-25.0.5.1+2
+# seed: BRISK_SEED=fennick
+# input: code/lab/out/ch08/day.txt (4290693 bytes, sha256 6cf314cd3719)
+# date: 2026-12-18
+# runs: 7 after a warm-up (the median, and the fastest and slowest; BRISK_RUNS)
+# timing: measured on one machine with other programs running; a reader's numbers will differ, the shape should not
+OpenJDK 64-Bit Server VM 25.0.5.1, flags [--add-modules=ALL-DEFAULT]
+digest a66bc139e9923bdb (one writer; naive a66bc139e9923bdb)
+one writer: 2.78 ns/op (min 2.63, max 3.62, 7 runs), 0.006 bytes allocated/op
+  1.25 cores busy
+digest a66bc139e9923bdb (4 threads, synchronized, in turn): the same answer; 1480 crossed
+4 threads, synchronized, in turn: 6.88 ns/op (min 6.57, max 7.35, 7 runs), 0.022 bytes allocated/op
+  3.85 cores busy
+digest a66bc139e9923bdb (4 threads, ReentrantLock, in turn): the same answer; 1480 crossed
+4 threads, ReentrantLock, in turn: 7.01 ns/op (min 6.44, max 55.6, 7 runs), 0.022 bytes allocated/op
+  3.92 cores busy
+digest a66bc139e9923bdb (4 threads, compareAndSet, in turn): the same answer; 1480 crossed
+4 threads, compareAndSet, in turn: 11.9 ns/op (min 7.51, max 16.3, 7 runs), 0.029 bytes allocated/op
+  3.86 cores busy
+digest b228b8dcf5dd27d0 (4 threads, synchronized, free): DIFFERENT answer; 12702 crossed
+4 threads, synchronized, free: 30.8 ns/op (min 28.1, max 47.9, 7 runs), 0.022 bytes allocated/op
+  2.49 cores busy
+digest cc51b5e73bb69c8c (4 threads, ReentrantLock, free): DIFFERENT answer; 7045 crossed
+4 threads, ReentrantLock, free: 13.4 ns/op (min 12.1, max 20.6, 7 runs), 0.022 bytes allocated/op
+  2.05 cores busy
+digest 4d4caf91487cd457 (4 threads, compareAndSet, free): DIFFERENT answer; 23690 crossed
+4 threads, compareAndSet, free: 110 ns/op (min 65.3, max 126, 7 runs), 0.029 bytes allocated/op
+  3.89 cores busy

@@ -240,6 +240,14 @@ impl Report {
         Stats::of(&v?).map(|s| s.median)
     }
 
+    /// Cores busy (chapter 8): the median of the runs' CPU time over wall
+    /// time, every thread of the process together.
+    pub fn cores_busy(&self) -> Option<Stats> {
+        let v: Option<Vec<f64>> =
+            self.runs.iter().map(Reading::cores_busy).collect();
+        Stats::of(&v?)
+    }
+
     /// Operations per second, from the median time.
     pub fn ops_per_sec(&self) -> f64 {
         1e9 / self.ns_per_op().median
@@ -351,6 +359,7 @@ mod tests {
                 cycles,
                 p_cycles: Some(p),
             }),
+            cpu_ns: Some(3 * ns),
         }
     }
 
@@ -371,6 +380,7 @@ mod tests {
         assert_eq!(r.instructions_per_op(), Some(8.8));
         assert_eq!(r.ipc(), Some(2.0));
         assert_eq!(r.flagged(), vec![2]);
+        assert_eq!(r.cores_busy().unwrap().median, 3.0);
         assert!(
             r.to_string()
                 .starts_with("t: 11.0 ns/op (min 10.0, max 12.0, 3 runs)")

@@ -1,0 +1,140 @@
+# Chapter 8, "The single writer": the questions `brisk quiz ch08` asks.
+# By-hand answers come from code/brisk/examples/ch08_byhand.rs
+# (-- --answers); measured ratios from the results/raw/ch08-*.txt files
+# named in `from:`, on an M4 Pro Mac. No time is ever an answer.
+
+id: ch08-1
+ask: A ring of 8 slots has one producer and two readers. The book's
+  sequence is 6 and the statistics' is 4: they have finished messages 0
+  to 5 and 0 to 3. Up to which message number may the producer write?
+hint: The producer may not overwrite a slot that any reader still needs.
+  Which reader is behind?
+hint: The gate is the smallest of the readers' sequences. The producer may
+  write while its message number is below the gate + the slot count.
+answer: Up to message 11: the gate is min(6, 4) = 4, and message 4 + 8 = 12
+  would go in the slot of message 4, which the statistics have not
+  finished. 4 + 8 − 1 = 11.
+accept: number 11
+from: code/brisk/examples/ch08_byhand.rs
+skill: I can work out how far a writer may run ahead of the readers that follow it.
+
+id: ch08-2
+ask: brisk's Sequence::set is a plain store with Release, while chapter
+  6's shared counters needed fetch_add. Why does a sequence need no
+  fetch_add and no compare-and-swap? One line.
+hint: Who writes a sequence?
+hint: An add is lost when two threads read the same old value and both
+  write their new one. What if only one thread ever writes?
+answer: Only its own stage writes it (a single writer): no other thread can
+  write between its read and its write, so no add can be lost, and a
+  release store is enough to publish it.
+accept: words one writer|single writer|only one thread|one thread writes|only its own|its own stage|only the owner
+from: code/brisk/src/seq.rs
+skill: I can say why a counter with one writer needs no compare-and-swap.
+
+id: ch08-3
+ask: Four threads apply the day's ticks to one ledger behind a Mutex,
+  locking it for every tick, each thread taking its chunks of 1,024 ticks
+  as soon as it gets to them (no turn). Compared with one thread doing
+  the whole pass:
+  (a) the same answer, about 4 times faster
+  (b) the same answer, slower
+  (c) a different answer
+hint: The lock stops two threads changing the ledger at the same moment.
+  Does it make them change it in the day's order?
+hint: A book is the last bid and the last ask in the day's order.
+answer: (c): a different digest, and 4,982 crossed books against the
+  naive replay's 1,480 in one run on an M4 Pro Mac. The lock makes the
+  changes one at a time but not in the day's order, and a book depends on
+  the order. It was also slower, 11.5 times one writer's time.
+accept: choice c
+from: results/raw/ch08-owner.txt
+skill: I can predict what happens to an answer when several threads write shared state with no order.
+
+id: ch08-4
+ask: The same four threads take turns instead: each waits until every
+  earlier chunk is in the ledger. The answer is now right. Against one
+  thread doing the pass alone, is the four-thread pass
+  (a) about 4 times faster
+  (b) about the same
+  (c) several times slower?
+hint: In turn, how many threads change the ledger at any moment?
+hint: Each chunk the ledger's lines and the turn move to another core, and
+  the Mutex takes and releases its lock on every tick.
+answer: (c): 4.1 times slower with the Mutex on an M4 Pro Mac, with 3.9
+  cores busy against one, and 20 times the cycles a tick, all threads
+  together. In turn, one thread works at a time, and the others wait.
+accept: choice c
+from: results/raw/ch08-owner.txt
+skill: I can tell when threads that share a value do the work of one thread, by its cycles.
+
+id: ch08-5
+ask: In the same runs, one writer spent 5.17 cycles a tick and four
+  threads sharing the ledger with compare-and-swap and no turn spent 838,
+  all threads together. How many times the cycles is that?
+hint: Divide the second by the first.
+hint: 838 / 5.17 is a little more than 800 / 5.
+answer: About 162 times: 838 / 5.17 = 162. Every compare-and-swap on a
+  book pulls its line to another core first, and 4,335 of them had to
+  retry in one run.
+accept: number 162 ±4
+from: results/raw/ch08-owner.txt
+skill: I can compare the cost of shared and owned state from the cycles a unit of work.
+
+id: ch08-6
+ask: Two threads pass a message every 50 µs, and the receiver waits
+  between messages. With spin it keeps 1.04 cores busy; with park, 0.09.
+  How many cores does park leave free for other work?
+hint: Take one from the other.
+answer: 0.95 of a core: 1.04 − 0.09 = 0.95. Spinning answered about 44
+  times sooner and spent nearly a whole core waiting to do it.
+accept: number 0.95 ±0.02
+from: results/raw/ch08-wait.txt
+skill: I can choose how a thread waits, from how often its messages come and what a busy core costs.
+
+id: ch08-7
+ask: Back to back, two threads that spin answer each other in about 100
+  ns on an M4 Pro's P cores. If both park instead, does a round trip take
+  (a) about the same
+  (b) about 2 times as long
+  (c) more than 10 times as long?
+hint: Parking asks the operating system to stop running the thread, and
+  unparking asks it to start the thread again.
+hint: Each round trip is then two sleeps and two wakes.
+answer: (c): 3,353 ns against 101 for spin on an M4 Pro Mac, 33 times as
+  long, and the operating system's work kept about one core busy anyway.
+  Park pays off when the waits are long, not when messages come back to
+  back.
+accept: choice c
+from: results/raw/ch08-wait.txt
+skill: I can say what parking a thread costs on each message.
+
+id: ch08-8
+ask: On the E cores, with other work running on the Mac, a thread that
+  spins between messages sent every 50 µs answered in tens of µs, not
+  the 74 ns it took on the P cores. Why? One line.
+hint: Spinning holds a core only while the operating system lets the
+  thread run.
+hint: Look at the cores busy of that run: less than one.
+answer: macOS gave the spinning thread's core to other work part of the
+  time, so a message often arrived while the spinner was not running and
+  waited for its next turn on a core; the pair kept only 0.89 cores busy.
+accept: words not running|descheduled|taken away|other work|other threads|shared|core away|lost its core|gave its core
+from: results/raw/ch08-wait-ecores.txt
+skill: I can say why spinning buys little on cores shared with other work.
+
+id: ch08-9
+ask: brisk's chapter 8 replay keeps each trade's statistics on the lane
+  that parsed it and sends only quotes to the book's thread. Why may the
+  statistics be split across threads when the book may not? One line.
+hint: Does the order of the trades change a sum, a count, a smallest or a
+  largest?
+hint: Does the order of the quotes change the last bid and the crossed
+  count?
+answer: The statistics are sums, counts, a lowest and a highest, which
+  come out the same in any order, so each lane can keep its own and they
+  are added at the end; the book is the last bid and ask in the day's
+  order, so one owner must apply the quotes in order.
+accept: words any order|order does not matter|order doesn't matter|same in any order|independent|needs the order|needs order|depends on the order
+from: code/brisk/src/owner.rs
+skill: I can tell which work to split across threads and which state to give one owner.

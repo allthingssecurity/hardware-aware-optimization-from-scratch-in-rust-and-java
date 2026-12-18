@@ -1,0 +1,32 @@
+# command: java --add-modules jdk.incubator.vector java/OwnerReplay.java code/day.txt (in the book's folder)
+# machine: Apple M4 Pro, 12 cores (8 P + 4 E), 48 GiB, page 16384 B, line 128 B, macOS 27.2.1 (arm64), model Mac16,8
+# rust: rustc 1.100.1 (20ddd0171 2026-11-25)
+# build: cargo build --release -j 2, profile release (opt-level 3, codegen-units 1)
+# java: Temurin-25.0.5.1+2
+# seed: BRISK_SEED=fennick
+# input: code/lab/out/ch08/day.txt (4290693 bytes, sha256 6cf314cd3719)
+# date: 2026-12-18
+# runs: 7 after a warm-up (the median, and the fastest and slowest; BRISK_RUNS)
+# timing: measured on one machine with other programs running; a reader's numbers will differ, the shape should not
+WARNING: Using incubator modules: jdk.incubator.vector
+OpenJDK 64-Bit Server VM 25.0.5.1, flags [--add-modules=jdk.incubator.vector, --add-modules=ALL-DEFAULT]
+naive replay: 210 ns/op (min 201, max 359, 7 runs), 1081 bytes allocated/op
+  1.07 cores busy
+digest a66bc139e9923bdb (naive)
+digest a66bc139e9923bdb (rings, mine 0.75)
+digest a66bc139e9923bdb (one owner, loop)
+digest a66bc139e9923bdb (one owner, spin)
+digest a66bc139e9923bdb (one owner, yield)
+digest a66bc139e9923bdb (one owner, park)
+4 threads, counters padded: 35.7 ns/op (min 22.9, max 60.8, 7 runs), 0.028 bytes allocated/op
+  3.57 cores busy
+rings, mine 0.75: 32.0 ns/op (min 30.3, max 60.5, 7 runs), 17.8 bytes allocated/op
+  3.94 cores busy
+one owner, loop: 26.6 ns/op (min 25.5, max 55.0, 7 runs), 17.8 bytes allocated/op
+  3.93 cores busy
+one owner, spin: 25.9 ns/op (min 24.8, max 27.7, 7 runs), 17.8 bytes allocated/op
+  3.87 cores busy
+one owner, yield: 26.1 ns/op (min 24.8, max 27.5, 7 runs), 17.8 bytes allocated/op
+  3.91 cores busy
+one owner, park: 26.8 ns/op (min 25.9, max 27.2, 7 runs), 17.8 bytes allocated/op
+  3.85 cores busy

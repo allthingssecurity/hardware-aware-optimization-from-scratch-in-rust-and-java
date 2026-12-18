@@ -1,0 +1,16 @@
+# command: taskpolicy -b ../target/release/examples/ch08_wait (in code/)
+# machine: Apple M4 Pro, 12 cores (8 P + 4 E), 48 GiB, page 16384 B, line 128 B, macOS 27.2.1 (arm64), model Mac16,8
+# rust: rustc 1.100.1 (20ddd0171 2026-11-25)
+# build: cargo build --release -j 2, profile release (opt-level 3, codegen-units 1)
+# java: Temurin-25.0.5.1+2
+# seed: BRISK_SEED=fennick
+# date: 2026-12-18
+# runs: 7 after a warm-up (the median, and the fastest and slowest; BRISK_RUNS)
+# timing: measured on one machine with other programs running; a reader's numbers will differ, the shape should not
+round trips a run: 200000 back to back (20000 for park), 2000 with one message every 50 µs
+spin, back to back: 319 ns a round trip (min 310, max 363, 7 runs), 1.89 cores busy, P-core share 0.0 % [E cores]
+yield, back to back: 324 ns a round trip (min 254, max 474, 7 runs), 1.85 cores busy, P-core share 0.0 % [E cores]
+park, back to back: 14886 ns a round trip (min 9687, max 16914, 7 runs), 0.93 cores busy, P-core share 0.0 % [E cores]
+spin, one every 50 µs: 34833 ns a round trip (min 20844, max 38448, 7 runs), 0.89 cores busy, P-core share 0.0 % [E cores]
+yield, one every 50 µs: 33279 ns a round trip (min 16094, max 206837, 7 runs), 0.79 cores busy, P-core share 0.0 % [E cores]
+park, one every 50 µs: 32881 ns a round trip (min 22384, max 50218, 7 runs), 0.02 cores busy, P-core share 0.0 % [E cores]

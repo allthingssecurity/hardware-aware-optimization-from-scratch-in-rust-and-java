@@ -25,6 +25,31 @@ pub fn page_size() -> usize {
     if p > 0 { p as usize } else { 4096 }
 }
 
+/// The CPU time this process has used so far, all its threads together,
+/// in nanoseconds: the time its threads ran its own code (user time) plus
+/// the time the kernel ran on their behalf (system time), from POSIX's
+/// `getrusage`, the same on macOS and Linux. Counted in microseconds.
+pub fn cpu_time_ns() -> Option<u64> {
+    unsafe extern "C" {
+        fn getrusage(who: std::ffi::c_int, usage: *mut i64) -> std::ffi::c_int;
+    }
+    // struct rusage is 144 bytes on 64-bit macOS and Linux: two struct
+    // timeval (user, then system time), 16 bytes each, then 14 longs.
+    // A timeval is the seconds (8 bytes), then the microseconds: 8 bytes
+    // on Linux, 4 and 4 bytes of padding on macOS. On a little-endian
+    // machine (arm64, x86-64) the low 4 bytes hold them on both.
+    let mut w = [0i64; 18];
+    // SAFETY: RUSAGE_SELF is 0 on both systems; getrusage writes 144
+    // bytes into the buffer, which holds 18 × 8 = 144 and outlives the
+    // call.
+    let rc = unsafe { getrusage(0, w.as_mut_ptr()) };
+    if rc != 0 || cfg!(target_endian = "big") {
+        return None;
+    }
+    let us = |sec: i64, usec: i64| sec as u64 * 1_000_000 + usec as u32 as u64;
+    Some((us(w[0], w[1]) + us(w[2], w[3])) * 1_000)
+}
+
 #[cfg(target_os = "macos")]
 pub mod mac {
     use std::ffi::{c_int, c_void};
