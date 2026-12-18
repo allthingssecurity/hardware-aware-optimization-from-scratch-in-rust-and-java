@@ -1,0 +1,56 @@
+# Before Part IV: a short review of Parts I to III, mixed on purpose
+# (TUTOR.md, section 3), asked by `brisk quiz part4-review`. The same
+# questions are in part4-opener.md; their hints and answers are in
+# appendix-answers.md (Part IV). By-hand answers:
+# code/brisk/examples/ch09_byhand.rs (-- --answers, the lines P4.R1 to
+# P4.R4).
+
+id: p4-1
+ask: A ring has 1,024 slots. Which slot holds message number 5,000?
+hint: Message n goes in slot n & 1023: the remainder of n divided by 1,024.
+hint: 4 × 1,024 = 4,096, and 5,000 − 4,096.
+answer: Slot 904: 5,000 & 1,023 = 5,000 − 4 × 1,024 = 904, after four full
+  turns of the ring.
+accept: number 904
+from: code/brisk/examples/ch09_byhand.rs
+
+id: p4-2
+ask: Two threads each add 1 to a counter of their own, 5,000,000 times. The
+  two counters are 8 bytes apart. Why is each thread slower, add for add,
+  than one thread alone? One line.
+hint: How far apart are two counters that share a line?
+hint: A core must own a line before it writes to it.
+answer: The two counters share one line, so the line moves from one core
+  to the other on almost every add: false sharing. Padded to 128 bytes
+  apart, each counter has a line of its own.
+accept: words line|false sharing|share|sharing|cache|ping
+from: results/raw/ch06-share.txt
+
+id: p4-3
+ask: Seven runs of a replay took 10, 10, 10, 10, 10, 10 and 55 ms. You
+  report the average instead of the median. The number you report:
+  (a) stays at 10 ms
+  (b) rises to about 16 ms
+  (c) rises to about 55 ms
+hint: Add the seven and divide by 7.
+hint: 60 + 55 = 115.
+answer: (b): 115 / 7 = 16.4 ms. The median, the 4th of the seven sorted,
+  stays at 10 ms: one slow run moves the average and not the median.
+accept: choice b
+from: code/brisk/examples/ch09_byhand.rs
+
+id: p4-4
+ask: One thread applies the day's ticks to the ledger. Then 4 threads
+  apply the same ticks to one ledger behind a Mutex, taking turns in the
+  day's order. The 4-thread pass is:
+  (a) about 4 times faster
+  (b) about as fast
+  (c) several times slower
+hint: Can two of the threads apply a tick at the same moment?
+hint: Each tick now costs a lock and an unlock, and the ledger's lines move
+  between four cores.
+answer: (c): 7.29 ns a tick against 1.79 for one writer on an M4 Pro Mac,
+  4.1 times slower, with 3.87 cores busy. Only one thread works at a
+  time, and each tick adds a lock and an unlock.
+accept: choice c
+from: results/raw/ch08-owner.txt

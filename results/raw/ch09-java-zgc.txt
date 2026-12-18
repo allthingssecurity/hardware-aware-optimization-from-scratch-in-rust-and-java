@@ -1,0 +1,71 @@
+# command: java -XX:+UseZGC -Xmx512m '-Xlog:gc,safepoint' java/LiveReplay.java code/day.txt (in the book's folder)
+# machine: Apple M4 Pro, 12 cores (8 P + 4 E), 48 GiB, page 16384 B, line 128 B, macOS 27.2.1 (arm64), model Mac16,8
+# rust: rustc 1.100.1 (20ddd0171 2026-11-25)
+# build: cargo build --release -j 2, profile release (opt-level 3, codegen-units 1)
+# java: Temurin-25.0.5.1+2
+# seed: BRISK_SEED=fennick
+# input: code/lab/out/ch09/day.txt (4290693 bytes, sha256 6cf314cd3719)
+# date: 2026-12-18
+# runs: 7 after a warm-up (the median, and the fastest and slowest; BRISK_RUNS)
+# timing: measured on one machine with other programs running; a reader's numbers will differ, the shape should not
+[0.003s][info][gc] Using The Z Garbage Collector
+[0.197s][info][gc] GC(0) Major Collection (Warmup)
+[0.197s][info][safepoint] Safepoint "ZMarkStartYoungAndOld", Time since last: 191779250 ns, Reaching safepoint: 26375 ns, At safepoint: 13750 ns, Leaving safepoint: 3416 ns, Total: 43541 ns, Threads: 2 runnable, 12 total
+[0.202s][info][safepoint] Safepoint "ZMarkEndYoung", Time since last: 4458584 ns, Reaching safepoint: 18375 ns, At safepoint: 6583 ns, Leaving safepoint: 1667 ns, Total: 26625 ns, Threads: 1 runnable, 12 total
+[0.202s][info][safepoint] Safepoint "ZRelocateStartYoung", Time since last: 353125 ns, Reaching safepoint: 17041 ns, At safepoint: 3334 ns, Leaving safepoint: 1208 ns, Total: 21583 ns, Threads: 1 runnable, 12 total
+[0.204s][info][safepoint] Safepoint "ZMarkEndOld", Time since last: 1535250 ns, Reaching safepoint: 25250 ns, At safepoint: 8250 ns, Leaving safepoint: 2708 ns, Total: 36208 ns, Threads: 1 runnable, 12 total
+[0.205s][info][safepoint] Safepoint "CleanClassLoaderDataMetaspaces", Time since last: 1160584 ns, Reaching safepoint: 42750 ns, At safepoint: 44125 ns, Leaving safepoint: 5083 ns, Total: 91958 ns, Threads: 1 runnable, 12 total
+[0.205s][info][safepoint] Safepoint "ZRelocateStartOld", Time since last: 318583 ns, Reaching safepoint: 23334 ns, At safepoint: 4791 ns, Leaving safepoint: 2959 ns, Total: 31084 ns, Threads: 1 runnable, 12 total
+[0.205s][info][gc       ] GC(0) Major Collection (Warmup) 54M(11%)->34M(7%) 0.008s
+OpenJDK 64-Bit Server VM 25.0.5.1, flags [-XX:+UseZGC, -Xmx512m, -Xlog:gc,safepoint, --add-modules=ALL-DEFAULT]
+100,000 ticks, one due every 1,000 ns; each line: 7 runs after 3 warm-up runs, all their ticks in one histogram
+[0.365s][info][gc       ] GC(1) Major Collection (Warmup)
+[0.366s][info][safepoint] Safepoint "ZMarkStartYoungAndOld", Time since last: 160099125 ns, Reaching safepoint: 25958 ns, At safepoint: 10292 ns, Leaving safepoint: 3333 ns, Total: 39583 ns, Threads: 1 runnable, 12 total
+[0.371s][info][safepoint] Safepoint "ZMarkEndYoung", Time since last: 5666792 ns, Reaching safepoint: 17750 ns, At safepoint: 6750 ns, Leaving safepoint: 2000 ns, Total: 26500 ns, Threads: 2 runnable, 12 total
+[0.371s][info][safepoint] Safepoint "ZRelocateStartYoung", Time since last: 196375 ns, Reaching safepoint: 17458 ns, At safepoint: 4333 ns, Leaving safepoint: 2542 ns, Total: 24333 ns, Threads: 2 runnable, 12 total
+[0.373s][info][safepoint] Safepoint "ZMarkEndOld", Time since last: 1729917 ns, Reaching safepoint: 25458 ns, At safepoint: 9417 ns, Leaving safepoint: 5041 ns, Total: 39916 ns, Threads: 3 runnable, 12 total
+[0.377s][info][safepoint] Safepoint "CleanClassLoaderDataMetaspaces", Time since last: 4193084 ns, Reaching safepoint: 24500 ns, At safepoint: 12291 ns, Leaving safepoint: 6584 ns, Total: 43375 ns, Threads: 2 runnable, 12 total
+[0.378s][info][safepoint] Safepoint "ZRelocateStartOld", Time since last: 706750 ns, Reaching safepoint: 17041 ns, At safepoint: 6667 ns, Leaving safepoint: 2208 ns, Total: 25916 ns, Threads: 2 runnable, 12 total
+[0.378s][info][gc       ] GC(1) Major Collection (Warmup) 106M(21%)->44M(9%) 0.013s
+digest a66bc139e9923bdb (published every 64, scan)
+published every 64, scan: p50 33.79 µs, p99 63.49 µs, p99.9 63.49 µs, max 68.29 µs, mean 33.51 µs (700,000 ticks)
+  p99.9 of each run: 63.49 µs 63.49 µs 63.49 µs 63.46 µs 63.49 µs 63.49 µs 63.49 µs
+  max of each run: 65.50 µs 68.29 µs 67.46 µs 63.46 µs 65.25 µs 66.33 µs 63.58 µs
+  timed runs from 0.69 s to 1.43 s; the parser allocated 0 bytes a tick
+digest a66bc139e9923bdb (published at once, scan)
+published at once, scan: p50 125 ns, p99 125 ns, p99.9 375 ns, max 18.63 µs, mean 126 ns (700,000 ticks)
+  p99.9 of each run: 335 ns 295 ns 591 ns 375 ns 1.89 µs 375 ns 375 ns
+  max of each run: 5.25 µs 4.79 µs 13.42 µs 12.00 µs 18.63 µs 17.75 µs 12.63 µs
+  timed runs from 1.73 s to 2.44 s; the parser allocated 0 bytes a tick
+[2.462s][info][gc       ] GC(2) Major Collection (Warmup)
+[2.462s][info][safepoint] Safepoint "ZMarkStartYoungAndOld", Time since last: 2084106834 ns, Reaching safepoint: 47125 ns, At safepoint: 10916 ns, Leaving safepoint: 6084 ns, Total: 64125 ns, Threads: 3 runnable, 13 total
+[2.466s][info][safepoint] Safepoint "ZMarkEndYoung", Time since last: 3985041 ns, Reaching safepoint: 18334 ns, At safepoint: 6916 ns, Leaving safepoint: 1792 ns, Total: 27042 ns, Threads: 2 runnable, 13 total
+[2.467s][info][safepoint] Safepoint "ZRelocateStartYoung", Time since last: 1077833 ns, Reaching safepoint: 16584 ns, At safepoint: 3750 ns, Leaving safepoint: 1250 ns, Total: 21584 ns, Threads: 2 runnable, 13 total
+[2.470s][info][safepoint] Safepoint "ZMarkEndOld", Time since last: 2074958 ns, Reaching safepoint: 24583 ns, At safepoint: 6042 ns, Leaving safepoint: 2917 ns, Total: 33542 ns, Threads: 2 runnable, 13 total
+[2.478s][info][safepoint] Safepoint "ZRelocateStartOld", Time since last: 8203791 ns, Reaching safepoint: 24000 ns, At safepoint: 6792 ns, Leaving safepoint: 2208 ns, Total: 33000 ns, Threads: 2 runnable, 13 total
+[2.478s][info][gc       ] GC(2) Major Collection (Warmup) 154M(30%)->66M(13%) 0.016s
+[2.737s][info][gc       ] GC(3) Minor Collection (Allocation Rate)
+[2.737s][info][safepoint] Safepoint "ZMarkStartYoung", Time since last: 259640709 ns, Reaching safepoint: 38916 ns, At safepoint: 8625 ns, Leaving safepoint: 1750 ns, Total: 49291 ns, Threads: 2 runnable, 13 total
+[2.739s][info][safepoint] Safepoint "ZMarkEndYoung", Time since last: 1983292 ns, Reaching safepoint: 17042 ns, At safepoint: 6250 ns, Leaving safepoint: 1666 ns, Total: 24958 ns, Threads: 2 runnable, 13 total
+[2.740s][info][safepoint] Safepoint "ZRelocateStartYoung", Time since last: 237584 ns, Reaching safepoint: 26875 ns, At safepoint: 3416 ns, Leaving safepoint: 2209 ns, Total: 32500 ns, Threads: 2 runnable, 13 total
+[2.740s][info][gc       ] GC(3) Minor Collection (Allocation Rate) 440M(86%)->50M(10%) 0.003s
+[2.804s][info][gc       ] GC(4) Minor Collection (Allocation Rate)
+[2.804s][info][safepoint] Safepoint "ZMarkStartYoung", Time since last: 64293333 ns, Reaching safepoint: 36750 ns, At safepoint: 8333 ns, Leaving safepoint: 1959 ns, Total: 47042 ns, Threads: 2 runnable, 13 total
+[2.809s][info][safepoint] Safepoint "ZMarkEndYoung", Time since last: 5213500 ns, Reaching safepoint: 18125 ns, At safepoint: 5500 ns, Leaving safepoint: 1750 ns, Total: 25375 ns, Threads: 2 runnable, 13 total
+[2.809s][info][safepoint] Safepoint "ZRelocateStartYoung", Time since last: 99666 ns, Reaching safepoint: 16667 ns, At safepoint: 2875 ns, Leaving safepoint: 1542 ns, Total: 21084 ns, Threads: 2 runnable, 13 total
+[2.810s][info][gc       ] GC(4) Minor Collection (Allocation Rate) 144M(28%)->50M(10%) 0.006s
+[3.068s][info][gc       ] GC(5) Minor Collection (Allocation Rate)
+[3.068s][info][safepoint] Safepoint "ZMarkStartYoung", Time since last: 258716916 ns, Reaching safepoint: 36959 ns, At safepoint: 8250 ns, Leaving safepoint: 1708 ns, Total: 46917 ns, Threads: 2 runnable, 11 total
+[3.072s][info][safepoint] Safepoint "ZMarkEndYoung", Time since last: 4030458 ns, Reaching safepoint: 19167 ns, At safepoint: 5583 ns, Leaving safepoint: 2042 ns, Total: 26792 ns, Threads: 2 runnable, 11 total
+[3.072s][info][safepoint] Safepoint "ZRelocateStartYoung", Time since last: 99750 ns, Reaching safepoint: 16917 ns, At safepoint: 2583 ns, Leaving safepoint: 1167 ns, Total: 20667 ns, Threads: 2 runnable, 11 total
+[3.072s][info][gc       ] GC(5) Minor Collection (Allocation Rate) 424M(83%)->50M(10%) 0.004s
+[3.360s][info][gc       ] GC(6) Minor Collection (High Usage)
+[3.360s][info][safepoint] Safepoint "ZMarkStartYoung", Time since last: 287172625 ns, Reaching safepoint: 36041 ns, At safepoint: 7542 ns, Leaving safepoint: 1917 ns, Total: 45500 ns, Threads: 2 runnable, 11 total
+[3.363s][info][safepoint] Safepoint "ZMarkEndYoung", Time since last: 2977375 ns, Reaching safepoint: 17166 ns, At safepoint: 3750 ns, Leaving safepoint: 1334 ns, Total: 22250 ns, Threads: 2 runnable, 11 total
+[3.363s][info][safepoint] Safepoint "ZRelocateStartYoung", Time since last: 190916 ns, Reaching safepoint: 16750 ns, At safepoint: 3667 ns, Leaving safepoint: 1333 ns, Total: 21750 ns, Threads: 2 runnable, 11 total
+[3.363s][info][gc       ] GC(6) Minor Collection (High Usage) 466M(91%)->50M(10%) 0.003s
+digest a66bc139e9923bdb (published at once, naive parse)
+published at once, naive parse: p50 375 ns, p99 2.94 µs, p99.9 39.94 µs, max 146.08 µs, mean 564 ns (700,000 ticks)
+  p99.9 of each run: 83.97 µs 5.12 µs 8.96 µs 69.63 µs 8.19 µs 16.13 µs 75.78 µs
+  max of each run: 146.08 µs 15.67 µs 26.42 µs 128.00 µs 23.25 µs 48.04 µs 131.92 µs
+  timed runs from 2.75 s to 3.45 s; the parser allocated 1528 bytes a tick

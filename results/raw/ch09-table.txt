@@ -1,0 +1,25 @@
+# command: the running table after chapter 9, from ch08-table.txt, ch09-live.txt and ch09-java-g1.txt
+# machine: Apple M4 Pro, 12 cores (8 P + 4 E), 48 GiB, page 16384 B, line 128 B, macOS 27.2.1 (arm64), model Mac16,8
+# rust: rustc 1.100.1 (20ddd0171 2026-11-25)
+# build: cargo build --release -j 2, profile release (opt-level 3, codegen-units 1)
+# java: Temurin-25.0.5.1+2
+# seed: BRISK_SEED=fennick
+# date: 2026-12-18
+# runs: 7 after a warm-up (the median, and the fastest and slowest; BRISK_RUNS)
+# timing: measured on one machine with other programs running; a reader's numbers will differ, the shape should not
+# rows 1 to 8: ns per tick, the median of the runs after a warm-up, 100,000 ticks of day.txt (4,290,693 bytes), as chapter 8 left them
+# row 9: latency, not ns per tick: the p99 wait in ns from due to booked of 700,000 ticks (7 runs), one due every µs
+# x naive for row 9: the p99 published every 64 divided by row 9's p99, in one process
+# (Rust: every 64 63490, at once 167;
+#  Java under G1: every 64 63490, at once 125)
+| Ch | What changed | Rust ns/tick | × naive | Java ns/tick | × naive |
+|---|---|---|---|---|---|
+| 1 | the naive replay | 178 | 1.0 | 190 | 1.0 |
+| 2 | the reader reads the day in place | 184 | 1.03 | 193 | 1.06 |
+| 3 | no object per tick: a store of hot and cold arrays | 75.6 | 2.4 | 89.4 | 2.4 |
+| 4 | instrument and kind looked up, the book's side a select | 65.7 | 2.8 | 79.3 | 2.5 |
+| 5 | commas and line ends found 16 bytes at a time | 48.0 | 3.8 | 72.4 | 2.7 |
+| 6 | the parse on 4 threads, each counting on its own 128-byte block | 14.5 | 12.6 | 21.9 | 8.7 |
+| 7 | the day dealt to 4 threads in slices, three joined to the book by rings | 12.5 | 14.9 | 26.7 | 8.2 |
+| 8 | one owner for the book, the statistics kept by each lane; waits spin, then yield | 13.3 | 13.5 | 26.1 | 8.0 |
+| 9 | live, a tick due every µs: published when the feed goes quiet, the book's thread spinning (p99 wait, ns) | 167 | 380 | 125 | 508 |

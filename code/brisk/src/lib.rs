@@ -45,6 +45,8 @@
 
 pub mod bench;
 pub mod branch;
+pub mod latency;
+pub mod live;
 pub mod memory;
 pub mod meter;
 pub mod owner;

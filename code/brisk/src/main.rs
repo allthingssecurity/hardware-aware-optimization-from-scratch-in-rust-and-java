@@ -20,6 +20,11 @@ const COMMANDS: &[(&str, &str, Run)] = &[
         brisk::replay::main,
     ),
     (
+        "live",
+        "play a text tick file live, a tick due every µs, and print each tick's wait as percentiles (--bench: the chapter's seven ways; --every64; --wait spin|yield|park; --naive; --stall; --sent)",
+        brisk::live::main,
+    ),
+    (
         "meter",
         "check the meter on a loop of known instructions and cycles",
         meter_main,

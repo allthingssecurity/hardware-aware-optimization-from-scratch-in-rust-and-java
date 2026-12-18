@@ -1,0 +1,22 @@
+# command: cargo run -q --release -- live --wait yield day.txt (in code/), twice
+# machine: Apple M4 Pro, 12 cores (8 P + 4 E), 48 GiB, page 16384 B, line 128 B, macOS 27.2.1 (arm64), model Mac16,8
+# rust: rustc 1.100.1 (20ddd0171 2026-11-25)
+# build: cargo build --release -j 2, profile release (opt-level 3, codegen-units 1)
+# java: Temurin-25.0.5.1+2
+# seed: BRISK_SEED=fennick
+# input: code/lab/out/ch09/day.txt (4290693 bytes, sha256 6cf314cd3719)
+# date: 2026-12-18
+# runs: 7 after a warm-up (the median, and the fastest and slowest; BRISK_RUNS)
+# timing: measured on one machine with other programs running; a reader's numbers will differ, the shape should not
+# run 1
+100,000 ticks, one due every 1,000 ns; each line: 7 runs after a warm-up, all their ticks in one histogram
+digest a66bc139e9923bdb (this run)
+this run: p50 167 ns, p99 335 ns, p99.9 4.09 µs, max 49.38 µs, mean 171 ns (700,000 ticks) [flagged: run 2, 3, 5 not all on P cores]
+  p99.9 of each run: 1.76 µs 16.89 µs 3.84 µs 463 ns 6.01 µs 927 ns 503 ns
+  max of each run: 13.42 µs 49.38 µs 41.38 µs 10.71 µs 32.83 µs 11.25 µs 9.88 µs
+# run 2
+100,000 ticks, one due every 1,000 ns; each line: 7 runs after a warm-up, all their ticks in one histogram
+digest a66bc139e9923bdb (this run)
+this run: p50 167 ns, p99 335 ns, p99.9 7.29 µs, max 51.46 µs, mean 179 ns (700,000 ticks) [flagged: run 3, 6, 7 not all on P cores]
+  p99.9 of each run: 5.50 µs 2.17 µs 7.04 µs 1.28 µs 5.63 µs 16.13 µs 13.31 µs
+  max of each run: 14.83 µs 10.46 µs 51.46 µs 11.92 µs 13.46 µs 45.12 µs 41.04 µs

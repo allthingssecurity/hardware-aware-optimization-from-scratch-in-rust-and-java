@@ -1,0 +1,39 @@
+# command: cargo run -q --release -- live --bench day.txt (in code/)
+# machine: Apple M4 Pro, 12 cores (8 P + 4 E), 48 GiB, page 16384 B, line 128 B, macOS 27.2.1 (arm64), model Mac16,8
+# rust: rustc 1.100.1 (20ddd0171 2026-11-25)
+# build: cargo build --release -j 2, profile release (opt-level 3, codegen-units 1)
+# java: Temurin-25.0.5.1+2
+# seed: BRISK_SEED=fennick
+# input: code/lab/out/ch09/day.txt (4290693 bytes, sha256 6cf314cd3719)
+# date: 2026-12-18
+# runs: 7 after a warm-up (the median, and the fastest and slowest; BRISK_RUNS)
+# timing: measured on one machine with other programs running; a reader's numbers will differ, the shape should not
+100,000 ticks, one due every 1,000 ns; each line: 7 runs after a warm-up, all their ticks in one histogram
+digest a66bc139e9923bdb (published every 64, spin)
+published every 64, spin: p50 32.77 µs, p99 63.49 µs, p99.9 63.49 µs, max 71.58 µs, mean 32.50 µs (700,000 ticks)
+  p99.9 of each run: 63.38 µs 63.49 µs 63.49 µs 63.49 µs 63.49 µs 63.49 µs 63.49 µs
+  max of each run: 63.38 µs 64.42 µs 68.29 µs 65.12 µs 71.58 µs 64.58 µs 64.17 µs
+digest a66bc139e9923bdb (published at once, spin)
+published at once, spin: p50 125 ns, p99 167 ns, p99.9 335 ns, max 20.25 µs, mean 130 ns (700,000 ticks)
+  p99.9 of each run: 295 ns 295 ns 423 ns 335 ns 639 ns 335 ns 423 ns
+  max of each run: 9.96 µs 5.50 µs 13.46 µs 7.71 µs 20.25 µs 6.29 µs 9.88 µs
+digest a66bc139e9923bdb (published at once, yield)
+published at once, yield: p50 167 ns, p99 423 ns, p99.9 11.78 µs, max 50.54 µs, mean 198 ns (700,000 ticks) [flagged: run 1, 2, 3, 4, 5, 6 not all on P cores]
+  p99.9 of each run: 18.94 µs 9.73 µs 7.29 µs 7.17 µs 17.41 µs 14.34 µs 2.43 µs
+  max of each run: 41.04 µs 50.54 µs 24.12 µs 49.79 µs 46.42 µs 47.08 µs 12.25 µs
+digest a66bc139e9923bdb (published at once, park)
+published at once, park: p50 1.18 µs, p99 7.17 µs, p99.9 434.18 µs, max 1.018 ms, mean 2.68 µs (700,000 ticks) [flagged: run 1, 4, 7 not all on P cores]
+  p99.9 of each run: 23.04 µs 7.04 µs 5.63 µs 966.65 µs 7.81 µs 8.45 µs 14.08 µs
+  max of each run: 61.54 µs 21.04 µs 11.38 µs 1.018 ms 25.29 µs 18.38 µs 40.96 µs
+digest a66bc139e9923bdb (at once, spin, naive parse)
+at once, spin, naive parse: p50 251 ns, p99 375 ns, p99.9 4.61 µs, max 30.54 µs, mean 254 ns (700,000 ticks)
+  p99.9 of each run: 4.22 µs 7.81 µs 5.89 µs 671 ns 5.89 µs 1.18 µs 1.89 µs
+  max of each run: 20.79 µs 30.54 µs 15.71 µs 5.58 µs 23.79 µs 23.42 µs 13.08 µs
+digest a66bc139e9923bdb (a 1 ms stall, timed from due)
+a 1 ms stall, timed from due: p50 125 ns, p99 27.65 µs, p99.9 917.50 µs, max 1.000 ms, mean 5.29 µs (700,000 ticks)
+  p99.9 of each run: 917.50 µs 917.50 µs 917.50 µs 917.50 µs 917.50 µs 917.50 µs 917.50 µs
+  max of each run: 1.000 ms 1.000 ms 1.000 ms 1.000 ms 1.000 ms 1.000 ms 1.000 ms
+digest a66bc139e9923bdb (a 1 ms stall, timed from sent)
+a 1 ms stall, timed from sent: p50 125 ns, p99 375 ns, p99.9 463 ns, max 1.000 ms, mean 162 ns (700,000 ticks)
+  p99.9 of each run: 423 ns 503 ns 423 ns 423 ns 423 ns 423 ns 375 ns
+  max of each run: 1.000 ms 1.000 ms 1.000 ms 1.000 ms 1.000 ms 1.000 ms 1.000 ms

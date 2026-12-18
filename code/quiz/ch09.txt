@@ -1,0 +1,123 @@
+# Chapter 9, "Latency, not just throughput": the questions `brisk quiz ch09`
+# asks. By-hand answers come from code/brisk/examples/ch09_byhand.rs
+# (-- --answers); measured results from the results/raw/ch09-*.txt files
+# named in `from:`, on an M4 Pro Mac. No time is ever an answer.
+
+id: ch09-1
+ask: Ten customers waited 3, 2, 4, 3, 74, 2, 3, 4, 2 and 3 minutes. Which
+  number describes none of them: the average, the median, or the max?
+hint: Add them up and divide by ten. Did anyone wait that long?
+hint: The median and the max are each one customer's wait.
+answer: The average: 100 / 10 = 10 minutes, and nobody waited 10. Nine
+  waited 4 or less and one waited 74; the median (3) and the max (74) are
+  each somebody's wait.
+accept: words average|mean
+from: code/brisk/examples/ch09_byhand.rs
+skill: I can say why an average hides the slow waits.
+
+id: ch09-2
+ask: Twenty waits are measured, sorted: 1, 2, 3, ..., 19 µs, and then one
+  of 200 µs. Which place in the sorted list is p90 (its rank)?
+hint: The rank of pN is n × N / 100, rounded up.
+hint: 20 × 90 / 100.
+answer: The 18th: 20 × 90 / 100 = 18, so p90 is the 18th wait, 18 µs.
+  Two waits are longer than it, and one of them is the 200.
+accept: number 18
+from: code/brisk/examples/ch09_byhand.rs
+skill: I can find a percentile's place in a sorted list.
+
+id: ch09-3
+ask: brisk's histogram cuts each power of two into 32 equal buckets. A
+  tick waited 3,000 ns, which lies between 2,048 and 4,095. Counting the
+  32 buckets of that range from 0, which one holds it?
+hint: The range is 2,048 wide, so each of its 32 buckets is 2,048 / 32 =
+  64 wide.
+hint: 3,000 − 2,048 = 952, and 952 / 64 = 14.9.
+answer: Bucket 14: 3,000 is 952 into the range, and 952 / 64 = 14.9, so it
+  falls in the 15th bucket, number 14, from 2,944 to 3,007. A percentile
+  that lands there is reported as 3,007.
+accept: number 14
+from: code/brisk/examples/ch09_byhand.rs
+skill: I can work out which bucket a wait falls in.
+
+id: ch09-4
+ask: Chapter 8's ring is played live, one tick due every microsecond,
+  and the ring publishes its tail every 64 ticks. The median wait is about:
+  (a) 50 ns, the work a tick needs
+  (b) 1 µs, the gap between ticks
+  (c) 30 µs
+hint: When can the book's thread first see the first tick of a batch?
+hint: Tick 1 of a batch waits for 63 more to arrive, one a microsecond;
+  tick 64 waits for none.
+answer: (c): p50 32.77 µs on an M4 Pro Mac. The waits are spread from 0 to
+  63 µs by where a tick falls in its batch, so the middle one is about 32.
+  Published whenever the feed went quiet, the median was 125 ns.
+accept: choice c
+from: results/raw/ch09-live.txt
+skill: I can say why a batch that waits to fill hurts latency.
+
+id: ch09-5
+ask: A tester sends the next tick only when the book has the last one. The
+  book stops once for 1 ms. Why does the tester's p99.9 barely move? One
+  line.
+hint: During the stop, how many ticks did this tester send?
+hint: A feed would have delivered a tick every microsecond during the stop.
+answer: The tester stopped sending while the book was stopped, so it timed
+  one slow tick instead of the thousand a feed would have sent:
+  coordinated omission (p99.9 463 ns against 917.50 µs timed from due).
+accept: words stopped sending|waited|one slow|one tick|coordinated omission|never sent|not sent|omit|only one
+from: results/raw/ch09-live.txt
+skill: I can say what coordinated omission is and how a schedule avoids it.
+
+id: ch09-6
+ask: With a 1 ms stall and one tick due every microsecond, how many ticks
+  fall due while the book is stopped?
+hint: 1 ms is 1,000 µs.
+hint: One tick each microsecond.
+answer: 1,000: 1,000 µs / 1 µs. The first waits the whole millisecond;
+  about 1 % of a run of 100,000 ticks wait far longer than usual.
+accept: number 1000
+from: code/brisk/examples/ch09_byhand.rs
+skill: I can count the ticks a stall delays.
+
+id: ch09-7
+ask: Live, the book's thread waits most of the time. Which wait strategy
+  gave the smallest p99:
+  (a) spin
+  (b) yield
+  (c) park
+hint: Which strategy never gives up its core?
+hint: Yield and park may be off the core when the tick arrives.
+answer: (a): spin, p99 167 ns on an M4 Pro Mac, against 423 ns for yield
+  and 7.17 µs for park; further out, yield's p99.9 was 7 to 35 times
+  spin's from run to run (35 in the book's run).
+  Spin pays with a core kept busy the whole time.
+accept: choice a
+from: results/raw/ch09-live.txt
+skill: I can choose a wait strategy for latency and say what it costs.
+
+id: ch09-8
+ask: In Java, chapter 1's parser allocates about a kilobyte a tick on the
+  live feed. Under G1, what sets the p99.9? One line.
+hint: Look at the GC log's "Pause Young" lines and their times.
+hint: Every tick due during a pause waits for it to end.
+answer: G1's young pauses of 1.3 to 2.3 ms: every Java thread stops, and
+  the thousand or more ticks due during a pause all wait, so p99.9 lands
+  inside the pauses.
+accept: words pause|stop-the-world|stop the world|stops every|collector stops|GC|garbage
+from: results/raw/ch09-java-g1.txt
+skill: I can read a GC log beside a latency histogram.
+
+id: ch09-9
+ask: Under ZGC with the same allocating parser, p99.9 was:
+  (a) about G1's
+  (b) several times smaller than G1's
+  (c) larger than G1's
+hint: ZGC does most of its work while the program's threads run.
+hint: Its stops are short steps, not a whole collection.
+answer: (b): 39.94 µs against G1's 2.032 ms on an M4 Pro Mac, 51 times
+  smaller. Tom's scan, which allocates nothing, gave either collector
+  nothing to do.
+accept: choice b
+from: results/raw/ch09-java-zgc.txt
+skill: I can say what G1 and ZGC trade for short pauses.

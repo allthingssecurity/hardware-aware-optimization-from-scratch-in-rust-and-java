@@ -1,0 +1,56 @@
+# command: cargo run -q --release --example ch09_byhand -- --answers (in code/)
+# machine: Apple M4 Pro, 12 cores (8 P + 4 E), 48 GiB, page 16384 B, line 128 B, macOS 27.2.1 (arm64), model Mac16,8
+# rust: rustc 1.100.1 (20ddd0171 2026-11-25)
+# build: cargo build --release -j 2, profile release (opt-level 3, codegen-units 1)
+# java: Temurin-25.0.5.1+2
+# seed: BRISK_SEED=fennick
+# date: 2026-12-18
+§9.2 the ten waits add up to 100; the average is 100 / 10 = 10
+§9.2 sorted: [2, 2, 2, 3, 3, 3, 3, 4, 4, 74]
+§9.2 p50: rank 10 × 50 / 100 = 5 rounded up = 5, the 5th: 3
+§9.2 p90: rank 10 × 90 / 100 = 9 rounded up = 9, the 9th: 4
+§9.2 p99: rank 10 × 99 / 100 = 9.9 rounded up = 10, the 10th: 74
+§9.2 100,000 ticks: p99 is rank 99000, p99.9 rank 99900
+§9.3 keeping every time: 700,000 × 8 = 5600000 bytes, 5.3 MiB
+§9.3 1,000 ns: between 512 and 1023, slices of 512 / 32 = 16 ns
+§9.3 (1000 - 512) / 16 = slice 30: from 992 to 1007 ns
+§9.3 ranges from 2^6 = 64 to 2^63: 63 - 6 + 1 = 58
+§9.3 counters: 64 + 58 × 32 = 1920; × 8 bytes = 15360 bytes
+§9.3 counter for 1,000: 64 + 3 × 32 + 30 = 190, counting from 0
+§9.3 in code: 1000 = 1111101000, 54 leading zeros, top = 63 - 54 = 9; shift = 9 - 5 = 4
+§9.3 1000 >> 4 = 62 = 111110; 62 - 32 = slice 30; 4 × 32 + 62 = 190
+§9.4 the first tick of a batch of 64 waits for 63 more: 63 × 1 µs = 63 µs
+§9.4 the middle tick waits for about 32 more: about 32 µs
+§9.4 measured (every 64): p50 32.77 µs, p99 63.49 µs
+§9.5 p50: every 64 / at once = 32770 / 125 = 262.2×
+§9.5 p99: every 64 / at once = 63490 / 167 = 380.2×
+§9.5 p99.9: yield / spin = 11780 / 335 = 35.2×
+§9.5 clock steps of 41.67 ns: 125 ns is 3, 167 ns is 4
+§9.6 1 ms = 1000 µs; one tick due every 1 µs: 1000 ticks fall due in the stall
+§9.6 1000 of 100,000 ticks = 1 %
+§9.6 p99.9 has 100 ticks slower than it; the 100th of the stall's ticks waits about 1000 - 100 = 900 µs
+§9.6 the tester that waits: 1 slow tick of 100,000 = 0.001 %
+§9.6 measured p99.9: from due 917.50 µs, from sent 463 ns
+§9.7 p50: naive parse - scan = 251 - 125 = 126 ns
+§9.8 1080 bytes a tick × 1,000,000 ticks a second = 1.08 GB a second
+§9.8 ZGC: 1528 bytes a tick
+§9.8 a 2.289 ms pause: about 2289 ticks fall due in it, the first waits 2.289 ms
+§9.8 a 2.049 ms pause: about 2049 ticks fall due in it, the first waits 2.049 ms
+§9.8 a 1.253 ms pause: about 1253 ticks fall due in it, the first waits 1.253 ms
+§9.8 the three pauses: about 5591 ticks of 700,000 = 0.80 %, more than the 0.1 % above p99.9
+§9.8 p99.9: G1 2.032 ms against ZGC 39.94 µs: 50.9×
+§9.8 max: G1 2.410 ms against ZGC 146.08 µs
+§9.9 × for the row: p99 every 64 / p99 at once = 380
+-- answers --
+9.G1 chapter 8's ring played live: p50 32.77 µs
+9.G2 p99.9 yield 11.78 µs against spin 335 ns: 35.2×
+9.G3 p99.9 from due 917.50 µs, from sent 463 ns: only the schedule shows the stall
+9.G4 p99.9 G1 2.032 ms against ZGC 39.94 µs: 50.9×
+9.Y1 a 5 ms pause, a tick every 10 µs: 500 ticks wait; the first 5000 µs, the 100th about 4000 µs
+9.Y2 p99.9 with yield 4.09 µs and 7.29 µs: 12.2× and 21.8× spin's 335 ns
+ch09-2 twenty waits, p90: rank 18 -> 18
+ch09-3 3,000 ns: slices of 64 ns, slice 14, from 2944 to 3007
+P4.R1 message 5,000 in a ring of 1,024: 5000 & 1023 = 904
+P4.R2 8-byte counters in one 128-byte line: 128 / 8 = 16
+P4.R3 the average of seven runs: 115 / 7 = 16.4 ms; the median 10 ms
+P4.R4 Mutex in turn / one writer = 7.29 / 1.79 = 4.1×
