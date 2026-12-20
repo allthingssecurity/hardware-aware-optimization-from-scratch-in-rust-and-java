@@ -1,7 +1,7 @@
 # Hardware-Aware Optimization from Scratch in Rust and Java — the code
 
-This is the code for the book **Hardware-Aware Optimization from Scratch in Rust and Java: Caches, Branches, SIMD and
-Lock-Free Queues**. The book is set in London. Fennick & Rowe, a small trading firm, replays each day's price ticks
+This is the code for the book **[Hardware-Aware Optimization from Scratch in Rust and Java: Caches, Branches, SIMD and
+Lock-Free Queues](https://leanpub.com/hardwareawareoptimization)**. The book is set in London. Fennick & Rowe, a small trading firm, replays each day's price ticks
 overnight to check its trading rules, and the replay has become too slow. Hannah, a junior
 engineer, rebuilds it in Rust; Tom, the firm's senior Java developer, ports each step to Java and says "the JIT will
 sort it out"; Margaret, Hannah's aunt, designed processors for thirty years and explains the hardware at her kitchen
